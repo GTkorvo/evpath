@@ -1,5 +1,5 @@
-#if defined (__INTEL_COMPILER)
-#pragma warning (disable:981)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 981)
 #endif
 #include "config.h"
 
@@ -16,7 +16,7 @@
 #include "support.h"
 #ifdef HAVE_WINDOWS_H
 /* windows.h included via support.h */
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x)
 #else
@@ -41,80 +41,77 @@ typedef struct _rec_c {
 } rec_c, *rec_c_ptr;
 
 static FMField a_field_list[] =
-{
-    {"a_field", "integer",
-     sizeof(int), FMOffset(rec_a_ptr, a_field)},
-    {"sequence", "integer",
-     sizeof(int), FMOffset(rec_a_ptr, sequence)},
-    {NULL, NULL, 0, 0}
+    {
+	{"a_field", "integer",
+	 sizeof(int), FMOffset(rec_a_ptr, a_field)},
+	{"sequence", "integer",
+	 sizeof(int), FMOffset(rec_a_ptr, sequence)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMField b_field_list[] =
-{
-    {"b_field", "integer",
-     sizeof(int), FMOffset(rec_b_ptr, b_field)},
-    {"sequence", "integer",
-     sizeof(int), FMOffset(rec_b_ptr, sequence)},
-    {NULL, NULL, 0, 0}
+    {
+	{"b_field", "integer",
+	 sizeof(int), FMOffset(rec_b_ptr, b_field)},
+	{"sequence", "integer",
+	 sizeof(int), FMOffset(rec_b_ptr, sequence)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMField c_field_list[] =
-{
-    {"c_field", "integer",
-     sizeof(int), FMOffset(rec_c_ptr, c_field)},
-    {"sequence_a", "integer",
-     sizeof(int), FMOffset(rec_c_ptr, sequence_a)},
-    {"sequence_b", "integer",
-     sizeof(int), FMOffset(rec_c_ptr, sequence_b)},
-    {NULL, NULL, 0, 0}
+    {
+	{"c_field", "integer",
+	 sizeof(int), FMOffset(rec_c_ptr, c_field)},
+	{"sequence_a", "integer",
+	 sizeof(int), FMOffset(rec_c_ptr, sequence_a)},
+	{"sequence_b", "integer",
+	 sizeof(int), FMOffset(rec_c_ptr, sequence_b)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec a_format_list[] =
-{
-    {"a_rec", a_field_list, sizeof(rec_a), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"a_rec", a_field_list, sizeof(rec_a), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static FMStructDescRec b_format_list[] =
-{
-    {"b_rec", b_field_list, sizeof(rec_b), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"b_rec", b_field_list, sizeof(rec_b), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static FMStructDescRec c_format_list[] =
-{
-    {"c_rec", c_field_list, sizeof(rec_c), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"c_rec", c_field_list, sizeof(rec_c), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static FMStructDescList queue_list[] = {a_format_list, b_format_list, c_format_list, NULL};
 
 
-static
-void
+static void
 generate_a_record(rec_a_ptr event)
 {
     static int sequence = 0;
     /* always even */
-    event->a_field = ((int) lrand48() % 50) * 2;
+    event->a_field = ((int)lrand48() % 50) * 2;
     event->sequence = sequence++;
 }
 
-static
-void
+static void
 generate_b_record(rec_b_ptr event)
 {
     static int sequence = 0;
     /* always odd */
-    event->b_field = ((int) lrand48() % 50) * 2 + 1;
+    event->b_field = ((int)lrand48() % 50) * 2 + 1;
     event->sequence = sequence++;
 }
 
 static int repeat_count = 100;
 char *a_map = NULL;
 char *b_map = NULL;
-static
-int
+static int
 output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     rec_c_ptr event = vevent;
@@ -135,11 +132,12 @@ output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("In the handler, event data is :\n");
 	printf("	c_field = %d\n", event->c_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     if (client_data != NULL) {
-	int tmp = *((int *) client_data);
-	*((int *) client_data) = tmp + 1;
+	int tmp = *((int *)client_data);
+	*((int *)client_data) = tmp + 1;
     }
     return 0;
 }
@@ -183,7 +181,7 @@ static char *trans = "{\n\
 static void
 data_free(void *event_data, void *client_data)
 {
-    (void) client_data;
+    (void)client_data;
     free(event_data);
 }
 
@@ -207,7 +205,7 @@ main(int argc, char **argv)
 	return do_regression_master_test();
     }
     cm = CManager_create();
-/*    (void) CMfork_comm_thread(cm);*/
+    /*    (void) CMfork_comm_thread(cm);*/
 
     if (argc == 1) {
 	attr_list contact_list, listen_list = NULL;
@@ -218,14 +216,16 @@ main(int argc, char **argv)
 	EVstone term, fstone;
 	EVaction faction;
 	if ((transport = getenv("CMTransport")) != NULL) {
-	    if (listen_list == NULL) listen_list = create_attr_list();
+	    if (listen_list == NULL)
+		listen_list = create_attr_list();
 	    add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		     (attr_value) strdup(transport));
+		     (attr_value)strdup(transport));
 	}
 	if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	    if (listen_list == NULL) listen_list = create_attr_list();
+	    if (listen_list == NULL)
+		listen_list = create_attr_list();
 	    add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		     (attr_value) strdup(postfix));
+		     (attr_value)strdup(postfix));
 	}
 	CMlisten_specific(cm, listen_list);
 	contact_list = CMget_contact_list(cm);
@@ -236,15 +236,15 @@ main(int argc, char **argv)
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	    int addr;
-	    (void) inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
+	    (void)inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
 	    contact_list = create_attr_list();
 	    add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		     (attr_value) (long)addr);
+		     (attr_value)(long)addr);
 	    add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		     (attr_value) HELLO_PORT);
+		     (attr_value)HELLO_PORT);
 	    add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		     (attr_value) "multicast");
-/*	    conn = CMinitiate_conn(cm, contact_list);*/
+	    /*	    conn = CMinitiate_conn(cm, contact_list);*/
 	    string_list = attr_list_to_string(contact_list);
 	    free_attr_list(contact_list);
 	}
@@ -291,17 +291,17 @@ main(int argc, char **argv)
 	memset(map, 0, count);
 	/* setup map so that it is half ones and half zeroes */
 	srand48(time(NULL));
-	for (i=0; i < count / 2 ; i++) {
+	for (i = 0; i < count / 2; i++) {
 	    int try = lrand48() % count;
 	    if (map[try] == 0) {
 		map[try] = 1;
 	    } else {
-		i--;  /* try again */
+		i--; /* try again */
 	    }
 	}
 #ifdef NOT_DEF
 	printf("Map : ");
-	for (i=0; i < count ; i++) {
+	for (i = 0; i < count; i++) {
 	    printf("%1d", map[i]);
 	    if (map[i] == 1) {
 		a_count++;
@@ -311,19 +311,24 @@ main(int argc, char **argv)
 	}
 	printf("\n");
 #endif
-	if (a_count != b_count) printf("MAP FUNCTION FAILED TO GENERATE EQUAL MAP\n");
-	for (i=0; i < count ; i++) {
+	if (a_count != b_count)
+	    printf("MAP FUNCTION FAILED TO GENERATE EQUAL MAP\n");
+	for (i = 0; i < count; i++) {
 	    if (map[i] == 1) {
 		rec_a_ptr a = malloc(sizeof(*a));
 		memset(a, 0, sizeof(*a));
 		generate_a_record(a);
-		if (quiet <=0) {printf("submitting a -> %d\n", a->a_field);}
+		if (quiet <= 0) {
+		    printf("submitting a -> %d\n", a->a_field);
+		}
 		EVsubmit(a_handle, a, attrs);
 	    } else {
 		rec_b_ptr b = malloc(sizeof(*b));
 		memset(b, 0, sizeof(*b));
 		generate_b_record(b);
-		if (quiet <=0) {printf("submitting b -> %d\n", b->b_field);}
+		if (quiet <= 0) {
+		    printf("submitting b -> %d\n", b->b_field);
+		}
 		EVsubmit(b_handle, b, attrs);
 	    }
 	}
@@ -365,7 +370,7 @@ do_regression_master_test()
     EVaction faction;
     int i;
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 300*1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 300 * 1000, (TIMERPROC)fail_and_die);
 #else
     struct sigaction sigact;
     sigact.sa_flags = 0;
@@ -380,12 +385,13 @@ do_regression_master_test()
     if ((transport = getenv("CMTransport")) != NULL) {
 	listen_list = create_attr_list();
 	add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup(transport));
+		 (attr_value)strdup(transport));
     }
     if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	if (listen_list == NULL) listen_list = create_attr_list();
+	if (listen_list == NULL)
+	    listen_list = create_attr_list();
 	add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		 (attr_value) strdup(postfix));
+		 (attr_value)strdup(postfix));
     }
     CMlisten_specific(cm, listen_list);
     contact_list = CMget_contact_list(cm);
@@ -397,15 +403,15 @@ do_regression_master_test()
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	int addr;
-	(void) inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
+	(void)inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
 	contact_list = create_attr_list();
 	add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		 (attr_value) (long)addr);
+		 (attr_value)(long)addr);
 	add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		 (attr_value) HELLO_PORT);
+		 (attr_value)HELLO_PORT);
 	add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		 (attr_value) "multicast");
-	(void) CMinitiate_conn(cm, contact_list);
+	(void)CMinitiate_conn(cm, contact_list);
 	string_list = attr_list_to_string(contact_list);
 	free_attr_list(contact_list);
     }
@@ -435,11 +441,12 @@ do_regression_master_test()
     free(args[2]);
 
     /* give him time to start */
-    for (i=0; i< 10; i++) {
-	if (message_count == repeat_count / 2) break;
+    for (i = 0; i < 10; i++) {
+	if (message_count == repeat_count / 2)
+	    break;
 	CMsleep(cm, 1);
     }
-/* stuff */
+    /* stuff */
     if (quiet <= 0) {
 	printf("Waiting for remote....\n");
     }
@@ -460,11 +467,15 @@ do_regression_master_test()
     }
     atl_free(string_list);
     CManager_close(cm);
-    if (message_count != repeat_count / 2) printf("Message count == %d\n", message_count);
-    if (a_map == NULL) return !(message_count == repeat_count / 2);
-    for (i=0; i < repeat_count / 2 ; i++) {
-	if (a_map[i] != 1) printf("A_map[%d] = %d\n", i, a_map[i]);
-	if (b_map[i] != 1) printf("B_map[%d] = %d\n", i, b_map[i]);
+    if (message_count != repeat_count / 2)
+	printf("Message count == %d\n", message_count);
+    if (a_map == NULL)
+	return !(message_count == repeat_count / 2);
+    for (i = 0; i < repeat_count / 2; i++) {
+	if (a_map[i] != 1)
+	    printf("A_map[%d] = %d\n", i, a_map[i]);
+	if (b_map[i] != 1)
+	    printf("B_map[%d] = %d\n", i, b_map[i]);
     }
     free(a_map);
     free(b_map);

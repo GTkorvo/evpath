@@ -3,7 +3,7 @@
 
 #include "evpath.h"
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 /** @defgroup ev_dfg EVdfg functions and types
@@ -147,7 +147,7 @@ extern char *EVmaster_get_contact_list(EVmaster master);
  * \param sink_capabilities The last value returned by
  *  EVclient_register_sink_handle() or EVclient_register_raw_sink_handle, or NULL
  */
-extern EVclient EVclient_assoc(CManager cm, char *node_name, char *master_contact, 
+extern EVclient EVclient_assoc(CManager cm, char *node_name, char *master_contact,
 			       EVclient_sources source_capabilities, EVclient_sinks sink_capabilities);
 
 /*!
@@ -195,7 +195,7 @@ extern EVclient EVclient_assoc_local(CManager cm, char *node_name, EVmaster mast
  * dynamic.
  *
  */
-extern void EVmaster_register_node_list(EVmaster master, char** list);
+extern void EVmaster_register_node_list(EVmaster master, char **list);
 
 /*!
  * The prototype for an EVmaster client-join handling function.
@@ -218,7 +218,7 @@ extern void EVmaster_register_node_list(EVmaster master, char** list);
  * \param available_sinks This parameter is currently a placeholder for
  * information about what sinks the client is capable of hosting.
  */
-typedef void (*EVmasterJoinHandlerFunc) (EVmaster master, char *identifier, void* available_sources, void *available_sinks);
+typedef void (*EVmasterJoinHandlerFunc)(EVmaster master, char *identifier, void *available_sources, void *available_sinks);
 
 /*!
  * The prototype for an EVdfg client-fail handling function.
@@ -239,7 +239,7 @@ typedef void (*EVmasterJoinHandlerFunc) (EVmaster master, char *identifier, void
  * \param failed_stone This is local ID of the failed stone (perhaps not
  * useful to anyone - should change or eliminate this).
  */
-typedef void (*EVmasterFailHandlerFunc) (EVdfg dfg, char *failed_client, int failed_stone);
+typedef void (*EVmasterFailHandlerFunc)(EVdfg dfg, char *failed_client, int failed_stone);
 
 /*!
  * The prototype for an EVdfg voluntary-reconfiguration handling function.
@@ -256,7 +256,7 @@ typedef void (*EVmasterFailHandlerFunc) (EVdfg dfg, char *failed_client, int fai
  * 
  * \param dfg The EVdfg handle with which this handler is associated
  */
-typedef void (*EVmasterReconfigHandlerFunc) (EVdfg dfg);
+typedef void (*EVmasterReconfigHandlerFunc)(EVdfg dfg);
 
 /*!
  * Register a node join handler function to an EVmaster.
@@ -264,7 +264,7 @@ typedef void (*EVmasterReconfigHandlerFunc) (EVdfg dfg);
  * \param master The EVmaster handle with which to associate this handler
  * \param func The handler function to associate
  */
-extern void EVmaster_node_join_handler (EVmaster master, EVmasterJoinHandlerFunc func);
+extern void EVmaster_node_join_handler(EVmaster master, EVmasterJoinHandlerFunc func);
 
 /*!
  * Register a node fail handler function to an EVmaster
@@ -272,7 +272,7 @@ extern void EVmaster_node_join_handler (EVmaster master, EVmasterJoinHandlerFunc
  * \param master The EVmaster handle with which to associate this handler
  * \param func The handler function to associate
  */
-extern void EVmaster_node_fail_handler (EVmaster master, EVmasterFailHandlerFunc func);
+extern void EVmaster_node_fail_handler(EVmaster master, EVmasterFailHandlerFunc func);
 
 /*!
  * Register a voluntary reconfiguration handler function to an EVmaster
@@ -280,7 +280,7 @@ extern void EVmaster_node_fail_handler (EVmaster master, EVmasterFailHandlerFunc
  * \param master The EVmaster handle with which to associate this handler
  * \param func The handler function to associate
  */
-extern void EVmaster_node_reconfig_handler (EVmaster master, EVmasterReconfigHandlerFunc func);
+extern void EVmaster_node_reconfig_handler(EVmaster master, EVmasterReconfigHandlerFunc func);
 
 /*!
  * Cause the instantiation of a virtual DFG.
@@ -361,7 +361,7 @@ EVclient_register_source(char *name, EVsource src);
  *  EVclient_assoc_local().  Prior return values can be ignored.
  */
 extern EVclient_sinks
-EVclient_register_sink_handler(CManager cm, char *name, FMStructDescList list, EVSimpleHandlerFunc handler, void* client_data);
+EVclient_register_sink_handler(CManager cm, char *name, FMStructDescList list, EVSimpleHandlerFunc handler, void *client_data);
 
 /*!
  * Associate a name with a raw sink handle
@@ -464,7 +464,7 @@ extern EVdfg_stone EVdfg_create_stone(EVdfg dfg, char *action_spec);
  *  EVpath create_*_action_spec() routines.  EVdfg takes ownership of the
  *  action_spec string and will free it upon DFG termination. 
  */
-extern void EVdfg_add_action (EVdfg_stone stone, char *action_spec);
+extern void EVdfg_add_action(EVdfg_stone stone, char *action_spec);
 
 /*!
  *  Create an EVdfg stone that will act as an Event source.
@@ -538,7 +538,7 @@ extern void EVdfg_add_sink_action(EVdfg_stone stone, char *handler_name);
  * \param output_index The zero-based index of the output which should be assigned.
  * \param destination The EVdfg_stone which is to receive those events.
  */
-extern void EVdfg_link_port(EVdfg_stone source, int output_index, 
+extern void EVdfg_link_port(EVdfg_stone source, int output_index,
 			    EVdfg_stone destination);
 
 /*!
@@ -614,7 +614,7 @@ extern int EVdfg_assign_node(EVdfg_stone stone, char *node);
  * Autosubmits are initiated on each node just as it is about to return from
  * EVclient_ready_wait(), I.E. with DFG activation.  
  */
-extern void EVdfg_enable_auto_stone(EVdfg_stone stone, int period_sec, 
+extern void EVdfg_enable_auto_stone(EVdfg_stone stone, int period_sec,
 				    int period_usec);
 
 /*!
@@ -771,7 +771,7 @@ typedef enum _EVdfg_state_type {
 extern void
 EVdfg_dump_graph(EVdfg_state_type which, EVdfg dfg);
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 }
 #endif
 

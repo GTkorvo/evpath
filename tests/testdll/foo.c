@@ -1,13 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#if defined (__INTEL_COMPILER)
-#  pragma warning (disable: 1418)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 1418)
 #endif
 #ifdef _MSC_VER
 #include <stdlib.h>
 #define srand48(s) srand(s)
-#define drand48() (rand()*(1./RAND_MAX))
+#define drand48() (rand() * (1. / RAND_MAX))
 #define lrand48() ((long long)rand() << 32 | rand())
 #endif
 typedef struct _complex_rec {
@@ -30,11 +30,12 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 
-int 
-filter(void* input, void* output, void *data)
+int
+filter(void *input, void *output, void *data)
 {
-    (void) output; (void) data;
-    return ((simple_rec_ptr)input)->long_field %2;
+    (void)output;
+    (void)data;
+    return ((simple_rec_ptr)input)->long_field % 2;
 }
 
 typedef struct _output_rec {
@@ -62,4 +63,3 @@ transform(simple_rec_ptr input, output_rec_ptr output)
     output->sum3_field = input->scan_sum;
     return input->long_field % 2;
 }
-

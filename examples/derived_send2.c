@@ -8,14 +8,14 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 typedef struct _second_rec {
@@ -24,19 +24,20 @@ typedef struct _second_rec {
 } second_rec, *second_rec_ptr;
 
 static FMField second_field_list[] =
-{
-    {"data_field", "float", sizeof(double), FMOffset(second_rec_ptr, data_field)},
-    {"data_type", "char", sizeof(char), FMOffset(second_rec_ptr, data_type)},
-    {NULL, NULL, 0, 0}
+    {
+	{"data_field", "float", sizeof(double), FMOffset(second_rec_ptr, data_field)},
+	{"data_type", "char", sizeof(char), FMOffset(second_rec_ptr, data_type)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec second_format_list[] =
-{
-    {"second", second_field_list, sizeof(second_rec), NULL},
-    {NULL, NULL}
+    {
+	{"second", second_field_list, sizeof(second_rec), NULL},
+	{NULL, NULL},
 };
 
 /* this file is evpath/examples/derived_send2.c */
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
     CManager cm;
     simple_rec data;
@@ -52,21 +53,21 @@ int main(int argc, char **argv)
     split_stone = EValloc_stone(cm);
     split_action = EVassoc_split_action(cm, split_stone, NULL);
 
-/* this file is evpath/examples/derived_send2.c */
+    /* this file is evpath/examples/derived_send2.c */
     for (i = 1; i < argc; i++) {
 	char string_list[20480];
 	attr_list contact_list;
 	char **filter_specs = NULL, *filter_spec, *next;
 	EVstone remote_stone, output_stone;
-        if (sscanf(argv[i], "%d:%s", &remote_stone, &string_list[0]) != 2) {
+	if (sscanf(argv[i], "%d:%s", &remote_stone, &string_list[0]) != 2) {
 	    printf("Bad argument \"%s\"\n", argv[i]);
 	    exit(0);
 	}
 	filter_spec = strchr(string_list, ':');
-	if (filter_spec != NULL) {	/* if there is a filter spec */
+	if (filter_spec != NULL) { /* if there is a filter spec */
 	    int filter_count = 0;
-	    *filter_spec = 0;           /* terminate the contact list */
-	    filter_spec++;		/* advance pointer to string start */
+	    *filter_spec = 0; /* terminate the contact list */
+	    filter_spec++; /* advance pointer to string start */
 	    filter_specs = malloc(sizeof(filter_specs[0]) * 2);
 	    while (filter_spec != NULL) {
 		next = strchr(filter_spec, ':');
@@ -74,7 +75,7 @@ int main(int argc, char **argv)
 		    *next = 0;
 		    next++;
 		}
-		atl_base64_decode((unsigned char *)filter_spec, NULL);  /* decode in place */
+		atl_base64_decode((unsigned char *)filter_spec, NULL); /* decode in place */
 		filter_specs = realloc(filter_specs, sizeof(filter_specs[0]) * (filter_count + 2));
 		filter_specs[filter_count++] = filter_spec;
 		filter_spec = next;
@@ -106,7 +107,7 @@ int main(int argc, char **argv)
     data.integer_field = 318;
     data2.data_field = 18.8;
     data2.data_type = 'A';
-    for (i=0; i < 20; i++) {
+    for (i = 0; i < 20; i++) {
 	if ((i % 2) == 0) {
 	    EVsubmit(source, &data, NULL);
 	    data.integer_field++;

@@ -11,7 +11,7 @@
 #include <windows.h>
 #include <process.h>
 #include <time.h>
-#define getpid()	_getpid()
+#define getpid() _getpid()
 #else
 #include <time.h>
 #ifdef HAVE_SYS_TIME_H
@@ -79,13 +79,13 @@
 #define INVALID_SOCKET -1
 #endif
 
-#if defined (__INTEL_COMPILER)
-#  pragma warning (disable: 869)
-#  pragma warning (disable: 310)
-#  pragma warning (disable: 1418)
-#  pragma warning (disable: 180)
-#  pragma warning (disable: 2259)
-#  pragma warning (disable: 177)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 869)
+#pragma warning(disable : 310)
+#pragma warning(disable : 1418)
+#pragma warning(disable : 180)
+#pragma warning(disable : 2259)
+#pragma warning(disable : 177)
 #endif
 
 typedef struct func_list_item {
@@ -104,7 +104,8 @@ typedef struct socket_client_data {
     CMtrans_services svc;
 } *socket_client_data_ptr;
 
-typedef enum {Block, Non_Block} socket_block_state;
+typedef enum { Block,
+	       Non_Block } socket_block_state;
 
 typedef struct socket_connection_data {
     int remote_IP;
@@ -145,8 +146,16 @@ static atom_t CM_IP_PORT = -1;
 static atom_t CM_IP_HOSTNAME = -1;
 static atom_t CM_IP_ADDR = -1;
 
-#define TIMING_GUARD_START {     struct timeval t0,t1,diff; gettimeofday(&t0, NULL);
-#define TIMING_GUARD_STOP gettimeofday(&t1, NULL);    timersub(&t1, &t0, &diff); if (diff.tv_sec > 0) fprintf(stderr, "TIME GUARD at %s:%d exceeded, time was was <%ld.%06ld> secs\n", __FILE__, __LINE__, (long)diff.tv_sec, (long)diff.tv_usec);}
+#define TIMING_GUARD_START           \
+    {                                \
+	struct timeval t0, t1, diff; \
+	gettimeofday(&t0, NULL);
+#define TIMING_GUARD_STOP                                                                                                                            \
+    gettimeofday(&t1, NULL);                                                                                                                         \
+    timersub(&t1, &t0, &diff);                                                                                                                       \
+    if (diff.tv_sec > 0)                                                                                                                             \
+	fprintf(stderr, "TIME GUARD at %s:%d exceeded, time was was <%ld.%06ld> secs\n", __FILE__, __LINE__, (long)diff.tv_sec, (long)diff.tv_usec); \
+    }
 
 static int
 check_host(char *hostname, void *sin_addr)
@@ -156,7 +165,7 @@ check_host(char *hostname, void *sin_addr)
     if (host_addr == NULL) {
 	struct in_addr addr;
 	if (inet_pton(PF_INET, hostname, &addr) == 0) {
-//	if (inet_aton(hostname, &addr) == 0) {
+	    //	if (inet_aton(hostname, &addr) == 0) {
 	    /* 
 	     *  not translatable as a hostname or 
 	     * as a dot-style string IP address
@@ -164,18 +173,18 @@ check_host(char *hostname, void *sin_addr)
 	    return 0;
 	}
 	assert(sizeof(int) == sizeof(struct in_addr));
-	*((int *) sin_addr) = *((int*) &addr);
+	*((int *)sin_addr) = *((int *)&addr);
     } else {
 	memcpy(sin_addr, host_addr->h_addr, host_addr->h_length);
     }
     return 1;
 }
 
-static socket_conn_data_ptr 
+static socket_conn_data_ptr
 create_socket_conn_data(CMtrans_services svc)
 {
     socket_conn_data_ptr socket_conn_data =
-    svc->malloc_func(sizeof(struct socket_connection_data));
+	svc->malloc_func(sizeof(struct socket_connection_data));
     memset(socket_conn_data, 0, sizeof(struct socket_connection_data));
     socket_conn_data->remote_contact_port = -1;
     socket_conn_data->fd = 0;
@@ -184,15 +193,13 @@ create_socket_conn_data(CMtrans_services svc)
 }
 
 #ifdef NOTDEF
-static
-void 
-dump_sockaddr(who, sa)
-char *who;
+static void
+    dump_sockaddr(who, sa) char *who;
 struct sockaddr_in *sa;
 {
     unsigned char *addr;
 
-    addr = (unsigned char *) &(sa->sin_addr.s_addr);
+    addr = (unsigned char *)&(sa->sin_addr.s_addr);
 
     printf("%s: family=%d port=%d addr=%d.%d.%d.%d\n",
 	   who,
@@ -201,10 +208,8 @@ struct sockaddr_in *sa;
 	   addr[0], addr[1], addr[2], addr[3]);
 }
 
-static
-void 
-dump_sockinfo(msg, fd)
-char *msg;
+static void
+    dump_sockinfo(msg, fd) char *msg;
 int fd;
 {
     int nl;
@@ -213,11 +218,11 @@ int fd;
     printf("Dumping sockinfo for fd=%d: %s\n", fd, msg);
 
     nl = sizeof(me);
-    getsockname(fd, (struct sockaddr *) &me, &nl);
+    getsockname(fd, (struct sockaddr *)&me, &nl);
     dump_sockaddr("Me", &me);
 
     nl = sizeof(peer);
-    getpeername(fd, (struct sockaddr *) &peer, &nl);
+    getpeername(fd, (struct sockaddr *)&peer, &nl);
     dump_sockaddr("Peer", &peer);
 }
 
@@ -233,9 +238,9 @@ int fd;
 static void
 socket_accept_conn(void *void_trans, void *void_conn_sock)
 {
-    transport_entry trans = (transport_entry) void_trans;
-    int conn_sock = (int) (intptr_t) void_conn_sock;
-    socket_client_data_ptr sd = (socket_client_data_ptr) trans->trans_data;
+    transport_entry trans = (transport_entry)void_trans;
+    int conn_sock = (int)(intptr_t)void_conn_sock;
+    socket_client_data_ptr sd = (socket_client_data_ptr)trans->trans_data;
     CMtrans_services svc = sd->svc;
     socket_conn_data_ptr socket_conn_data;
     SOCKET sock;
@@ -258,22 +263,22 @@ socket_accept_conn(void *void_trans, void *void_conn_sock)
     svc->trace_out(sd->cm, "Trying to accept something, socket %d\n", conn_sock);
     linger_val.l_onoff = 1;
     linger_val.l_linger = 60;
-    if ((sock = accept(conn_sock, (struct sockaddr *) 0, (socklen_t *) 0)) == SOCKET_ERROR) {
+    if ((sock = accept(conn_sock, (struct sockaddr *)0, (socklen_t *)0)) == SOCKET_ERROR) {
 	perror("Cannot accept socket connection");
 	svc->fd_remove_select(sd->cm, conn_sock);
 	fprintf(stderr, "failure in CMsockets  removing socket connection\n");
 	return;
     }
     sock_opt_val = 1;
-    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (char *) &sock_opt_val,
+    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (char *)&sock_opt_val,
 	       sizeof(sock_opt_val));
-    if (setsockopt(sock, SOL_SOCKET, SO_LINGER, (char *) &linger_val,
+    if (setsockopt(sock, SOL_SOCKET, SO_LINGER, (char *)&linger_val,
 		   sizeof(struct linger)) != 0) {
 	perror("set SO_LINGER");
 	return;
     }
 #ifdef TCP_NODELAY
-    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *) &delay_value,
+    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&delay_value,
 	       sizeof(delay_value));
 #endif
     socket_conn_data = create_socket_conn_data(svc);
@@ -284,49 +289,49 @@ socket_accept_conn(void *void_trans, void *void_conn_sock)
     socket_conn_data->conn = conn;
 
     add_attr(conn_attr_list, CM_FD, Attr_Int4,
-	     (attr_value) (intptr_t)sock);
+	     (attr_value)(intptr_t)sock);
 
     sock_len = sizeof(sock_addr);
     memset(&sock_addr, 0, sock_len);
-    getsockname(sock, (struct sockaddr *) &sock_addr, &sock_len);
-    int_port_num = ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
+    getsockname(sock, (struct sockaddr *)&sock_addr, &sock_len);
+    int_port_num = ntohs(((struct sockaddr_in *)&sock_addr)->sin_port);
     add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
-	     (attr_value) (intptr_t)int_port_num);
+	     (attr_value)(intptr_t)int_port_num);
 
     memset(&sock_addr, 0, sizeof(sock_addr));
     sock_len = sizeof(sock_addr);
     if (getpeername(sock, &sock_addr, &sock_len) == 0) {
-	int_port_num = ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
+	int_port_num = ntohs(((struct sockaddr_in *)&sock_addr)->sin_port);
 	add_attr(conn_attr_list, CM_PEER_CONN_PORT, Attr_Int4,
-		 (attr_value) (intptr_t)int_port_num);
-	socket_conn_data->remote_IP = ntohl(((struct sockaddr_in *) &sock_addr)->sin_addr.s_addr);
+		 (attr_value)(intptr_t)int_port_num);
+	socket_conn_data->remote_IP = ntohl(((struct sockaddr_in *)&sock_addr)->sin_addr.s_addr);
 	add_attr(conn_attr_list, CM_PEER_IP, Attr_Int4,
-		 (attr_value) (intptr_t)socket_conn_data->remote_IP);
+		 (attr_value)(intptr_t)socket_conn_data->remote_IP);
     }
     {
-        char str[INET_ADDRSTRLEN];
+	char str[INET_ADDRSTRLEN];
 
-        inet_ntop(AF_INET, &((struct sockaddr_in *) &sock_addr)->sin_addr, str, INET_ADDRSTRLEN);
-	svc->trace_out(sd->cm, "Accepted TCP/IP socket connection from host at IP %s", 
+	inet_ntop(AF_INET, &((struct sockaddr_in *)&sock_addr)->sin_addr, str, INET_ADDRSTRLEN);
+	svc->trace_out(sd->cm, "Accepted TCP/IP socket connection from host at IP %s",
 		       str);
     }
-    if (read(sock, (char *) &socket_conn_data->remote_contact_port, 4) != 4) {
+    if (read(sock, (char *)&socket_conn_data->remote_contact_port, 4) != 4) {
 	svc->trace_out(sd->cm, "Remote host dropped connection without data");
 	return;
     }
     socket_conn_data->remote_contact_port =
 	ntohs((u_short)socket_conn_data->remote_contact_port);
     add_attr(conn_attr_list, CM_PEER_LISTEN_PORT, Attr_Int4,
-	     (attr_value) (intptr_t)socket_conn_data->remote_contact_port);
+	     (attr_value)(intptr_t)socket_conn_data->remote_contact_port);
     svc->trace_out(sd->cm, "Remote host (IP %x) is listening at port %d\n",
 		   socket_conn_data->remote_IP,
 		   socket_conn_data->remote_contact_port);
 
-/* dump_sockinfo("accept ", sock); */
+    /* dump_sockinfo("accept ", sock); */
     if (trans->data_available) {
-        svc->fd_add_select(sd->cm, sock,
-                           (void (*)(void *, void *)) trans->data_available,
-                           (void *) trans, (void *) conn);
+	svc->fd_add_select(sd->cm, sock,
+			   (void (*)(void *, void *))trans->data_available,
+			   (void *)trans, (void *)conn);
     }
     free_attr_list(conn_attr_list);
 }
@@ -344,19 +349,19 @@ libcmsockets_LTX_shutdown_conn(CMtrans_services svc, socket_conn_data_ptr scd)
 static int
 is_private_192(int IP)
 {
-    return ((IP & 0xffff0000) == 0xC0A80000);	/* equal 192.168.x.x */
+    return ((IP & 0xffff0000) == 0xC0A80000); /* equal 192.168.x.x */
 }
 
 static int
 is_private_182(int IP)
 {
-    return ((IP & 0xffff0000) == 0xB6100000);	/* equal 182.16.x.x */
+    return ((IP & 0xffff0000) == 0xB6100000); /* equal 182.16.x.x */
 }
 
 static int
 is_private_10(int IP)
 {
-    return ((IP & 0xff000000) == 0x0A000000);	/* equal 10.x.x.x */
+    return ((IP & 0xff000000) == 0x0A000000); /* equal 10.x.x.x */
 }
 
 static SOCKET
@@ -371,7 +376,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     int sock_opt_val = 1;
     int int_port_num;
     u_short port_num;
-    socket_client_data_ptr sd = (socket_client_data_ptr) trans->trans_data;
+    socket_client_data_ptr sd = (socket_client_data_ptr)trans->trans_data;
     char *host_name;
     int remote_IP = -1;
     static int host_ip = 0;
@@ -387,29 +392,29 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 	assert(CM_LOCKED(svc, sd->cm));
     }
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_name)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_name)) {
 	svc->trace_out(cm, "TCP/IP transport found no IP_HOST attribute");
 	host_name = NULL;
     } else {
-        svc->trace_out(cm, "TCP/IP transport connect to host %s", host_name);
+	svc->trace_out(cm, "TCP/IP transport connect to host %s", host_name);
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_ip)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_ip)) {
 	svc->trace_out(cm, "TCP/IP transport found no IP_ADDR attribute");
 	/* wasn't there */
 	host_ip = 0;
     } else {
-        svc->trace_out(cm, "TCP/IP transport connect to host_IP %lx", host_ip);
+	svc->trace_out(cm, "TCP/IP transport connect to host_IP %lx", host_ip);
     }
     if ((host_name == NULL) && (host_ip == 0))
 	return INVALID_SOCKET;
 
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "TCP/IP transport found no IP_PORT attribute");
 	return INVALID_SOCKET;
     } else {
-        svc->trace_out(cm, "TCP/IP transport connect to port %d", int_port_num);
+	svc->trace_out(cm, "TCP/IP transport connect to port %d", int_port_num);
     }
     port_num = (u_short)int_port_num;
     linger_val.l_onoff = 1;
@@ -424,7 +429,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 	}
 	sock_addru.sun_family = AF_UNIX;
 	strcpy(sock_addru.sun_path, host_name);
-	if (connect(sock, (struct sockaddr *) &sock_addru,
+	if (connect(sock, (struct sockaddr *)&sock_addru,
 		    sizeof sock_addru) < 0) {
 	    return -1;
 	}
@@ -434,15 +439,15 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 #endif
     } else {
 	/* INET socket connection, host_name is the machine name */
-        char ip_str[INET_ADDRSTRLEN];
+	char ip_str[INET_ADDRSTRLEN];
 
 	if ((sock = socket(AF_INET, SOCK_STREAM, 0)) == SOCKET_ERROR) {
 	    svc->trace_out(cm, " CMSocket connect FAILURE --> Couldn't create socket");
 	    return INVALID_SOCKET;
 	}
-	((struct sockaddr_in *) &sock_addr)->sin_family = AF_INET;
+	((struct sockaddr_in *)&sock_addr)->sin_family = AF_INET;
 	if (host_name != NULL) {
-	    if (check_host(host_name, (void *) &sock_addr.s_I4.sin_addr) == 0) {
+	    if (check_host(host_name, (void *)&sock_addr.s_I4.sin_addr) == 0) {
 		if (host_ip == 0) {
 		    svc->trace_out(cm, "CMSocket connect FAILURE --> Host not found \"%s\", no IP addr supplied in contact list", host_name);
 		} else {
@@ -466,11 +471,11 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 	if (is_private_10(remote_IP)) {
 	    svc->trace_out(cm, "Target IP is on a private 10.x.x.x network");
 	}
-        inet_ntop(AF_INET, &sock_addr.s_I4.sin_addr, ip_str, INET_ADDRSTRLEN);
+	inet_ntop(AF_INET, &sock_addr.s_I4.sin_addr, ip_str, INET_ADDRSTRLEN);
 	svc->trace_out(cm, "Attempting TCP/IP socket connection, host=\"%s\", IP = %s, port %d",
 		       host_name == 0 ? "(unknown)" : host_name, ip_str,
 		       ntohs(sock_addr.s_I4.sin_port));
-	if (connect(sock, (struct sockaddr *) &sock_addr,
+	if (connect(sock, (struct sockaddr *)&sock_addr,
 		    sizeof(sock_addr.s_I4)) == SOCKET_ERROR) {
 #ifdef WSAEWOULDBLOCK
 	    int err = WSAGetLastError();
@@ -485,13 +490,13 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     }
 
     sock_opt_val = 1;
-    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (char *) &sock_opt_val,
+    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (char *)&sock_opt_val,
 	       sizeof(sock_opt_val));
-    setsockopt(sock, SOL_SOCKET, SO_LINGER, (char *) &linger_val,
+    setsockopt(sock, SOL_SOCKET, SO_LINGER, (char *)&linger_val,
 	       sizeof(struct linger));
 
 #ifdef TCP_NODELAY
-    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *) &delay_value,
+    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&delay_value,
 	       sizeof(delay_value));
 #endif
 
@@ -500,7 +505,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 	if (sd->listen_count) {
 	    local_listen_port = htons((u_short)sd->listen_ports[0]);
 	}
-	if (write(sock, (const char *) & local_listen_port, 4) != 4) {
+	if (write(sock, (const char *)&local_listen_port, 4) != 4) {
 	    svc->trace_out(cm, "Write failed\n");
 	    return INVALID_SOCKET;
 	}
@@ -512,14 +517,14 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     socket_conn_data->sd = sd;
 
     add_attr(conn_attr_list, CM_FD, Attr_Int4,
-	     (attr_value) (intptr_t)sock);
+	     (attr_value)(intptr_t)sock);
     sock_len = sizeof(sock_addr);
-    getsockname(sock, (struct sockaddr *) &sock_addr, &sock_len);
-    int_port_num = ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
+    getsockname(sock, (struct sockaddr *)&sock_addr, &sock_len);
+    int_port_num = ntohs(((struct sockaddr_in *)&sock_addr)->sin_port);
     add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
-	     (attr_value) (intptr_t)int_port_num);
+	     (attr_value)(intptr_t)int_port_num);
     add_attr(conn_attr_list, CM_PEER_IP, Attr_Int4,
-	     (attr_value) (intptr_t)socket_conn_data->remote_IP);
+	     (attr_value)(intptr_t)socket_conn_data->remote_IP);
     return sock;
 }
 
@@ -543,25 +548,25 @@ libcmsockets_LTX_initiate_conn(CManager cm, CMtrans_services svc, transport_entr
 	assert(CM_LOCKED(svc, sd->cm));
     }
     if ((sock = initiate_conn(cm, svc, trans, attrs, socket_conn_data, conn_attr_list)) < 0) {
-        free(socket_conn_data);
-        free_attr_list(conn_attr_list);
-        return NULL;
+	free(socket_conn_data);
+	free_attr_list(conn_attr_list);
+	return NULL;
     }
 
     add_attr(conn_attr_list, CM_PEER_LISTEN_PORT, Attr_Int4,
-	     (attr_value) (intptr_t)socket_conn_data->remote_contact_port);
+	     (attr_value)(intptr_t)socket_conn_data->remote_contact_port);
     conn = svc->connection_create(trans, socket_conn_data, conn_attr_list);
     socket_conn_data->conn = conn;
 
     svc->trace_out(cm, "CMSockets Adding trans->data_available as action on fd %d", sock);
     if (trans->data_available) {
-        svc->fd_add_select(cm, sock, (select_list_func) trans->data_available,
-                           (void *) trans, (void *) conn);
+	svc->fd_add_select(cm, sock, (select_list_func)trans->data_available,
+			   (void *)trans, (void *)conn);
     }
 
     free_attr_list(conn_attr_list);
-/* dump_sockinfo("initiate ", sock); */
-    svc->connection_addref(conn);  /* one ref count went to select (and CM), 
+    /* dump_sockinfo("initiate ", sock); */
+    svc->connection_addref(conn); /* one ref count went to select (and CM), 
 				the other to the user */
     return conn;
 }
@@ -587,21 +592,23 @@ libcmsockets_LTX_self_check(CManager cm, CMtrans_services svc, transport_entry t
 		  NULL, svc->trace_out, (void *)cm);
 
     if (IP == 0) {
-	if (IP == 0) IP = INADDR_LOOPBACK;
+	if (IP == 0)
+	    IP = INADDR_LOOPBACK;
     }
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_name)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_name)) {
 	svc->trace_out(cm, "CMself check TCP/IP transport found no IP_HOST attribute");
 	host_name = NULL;
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_addr)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_addr)) {
 	svc->trace_out(cm, "CMself check TCP/IP transport found no IP_ADDR attribute");
-	if (host_name == NULL) return 0;
+	if (host_name == NULL)
+	    return 0;
 	host_addr = 0;
     }
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "CMself check TCP/IP transport found no IP_PORT attribute");
 	return 0;
     }
@@ -637,20 +644,20 @@ libcmsockets_LTX_connection_eq(CManager cm, CMtrans_services svc, transport_entr
     char *host_name = NULL;
 
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_name)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_name)) {
 	svc->trace_out(cm, "TCP/IP transport found no IP_HOST attribute");
     }
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "Conn Eq TCP/IP transport found no IP_PORT attribute");
 	return 0;
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & requested_IP)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&requested_IP)) {
 	svc->trace_out(cm, "TCP/IP transport found no IP_ADDR attribute");
     }
     if (requested_IP == -1) {
-	check_host(host_name, (void *) &requested_IP);
+	check_host(host_name, (void *)&requested_IP);
 	requested_IP = ntohl(requested_IP);
 	svc->trace_out(cm, "IP translation for hostname %s is %x", host_name,
 		       requested_IP);
@@ -693,9 +700,8 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
     /* 
      *  Check to see if a bind to a specific port was requested
      */
-    if (listen_info != NULL
-	&& !query_attr(listen_info, CM_IP_PORT,
-		       NULL, (attr_value *)(intptr_t) & attr_port_num)) {
+    if (listen_info != NULL && !query_attr(listen_info, CM_IP_PORT,
+					   NULL, (attr_value *)(intptr_t)&attr_port_num)) {
 	port_num = 0;
     } else {
 	if (attr_port_num > USHRT_MAX || attr_port_num < 0) {
@@ -706,7 +712,7 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
     }
 
     svc->trace_out(cm, "CMSocket begin listen, requested port %d", attr_port_num);
-    get_IP_config(host_name, sizeof(host_name), &IP, &port_range_low, &port_range_high, 
+    get_IP_config(host_name, sizeof(host_name), &IP, &port_range_low, &port_range_high,
 		  &use_hostname, listen_info, svc->trace_out, (void *)cm);
 
     sock_addr.sin_family = AF_INET;
@@ -728,7 +734,7 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
 	}
 	if (sock_addr.sin_port != 0) {
 	    /* specific port requested. set REUSEADDR, REUSEPORT because previous server might have died badly */
-	    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEADDR, (char *) &sock_opt_val,
+	    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEADDR, (char *)&sock_opt_val,
 			   sizeof(sock_opt_val)) != 0) {
 		fprintf(stderr, "Failed to set REUSEADDR on INET socket before bind\n");
 		perror("setsockopt(SO_REUSEADDR) failed");
@@ -736,14 +742,14 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
 	    }
 #ifdef SO_REUSEPORT
 	    sock_opt_val = 1;
-	    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEPORT, (const char*)&sock_opt_val, sizeof(sock_opt_val)) != 0) {
+	    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEPORT, (const char *)&sock_opt_val, sizeof(sock_opt_val)) != 0) {
 		fprintf(stderr, "Failed to set REUSEADDR on INET socket before bind\n");
 		perror("setsockopt(SO_REUSEPORT) failed");
 		return NULL;
 	    }
 #endif
 	    svc->trace_out(cm, "CMSocket trying to bind selected port %d", port_num);
-	    if (bind(conn_sock, (struct sockaddr *) &sock_addr,
+	    if (bind(conn_sock, (struct sockaddr *)&sock_addr,
 		     sizeof sock_addr) == SOCKET_ERROR) {
 		fprintf(stderr, "Cannot bind INET socket\n");
 		return NULL;
@@ -752,7 +758,7 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
 	    /* bind to any port, range unconstrained */
 	    sock_addr.sin_port = 0;
 	    svc->trace_out(cm, "CMSocket trying to bind to any available port");
-	    if (bind(conn_sock, (struct sockaddr *) &sock_addr,
+	    if (bind(conn_sock, (struct sockaddr *)&sock_addr,
 		     sizeof sock_addr) == SOCKET_ERROR) {
 		fprintf(stderr, "Cannot bind INET socket\n");
 		return NULL;
@@ -770,11 +776,12 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
 		int target = port_range_low + (rand() % size);
 		sock_addr.sin_port = htons((u_short)target);
 		svc->trace_out(cm, "CMSocket trying to bind port %d", target);
-		result = bind(conn_sock, (struct sockaddr *) &sock_addr,
+		result = bind(conn_sock, (struct sockaddr *)&sock_addr,
 			      sizeof sock_addr);
 		tries--;
-		if (result != SOCKET_ERROR) tries = 0;
-		if (tries%5 == 4) {
+		if (result != SOCKET_ERROR)
+		    tries = 0;
+		if (tries % 5 == 4) {
 		    /* try reseeding in case we're in sync with another process */
 		    srand((unsigned int)(seedval ^ (long)clock()));
 		}
@@ -799,23 +806,23 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
 	}
 	svc->trace_out(cm, "CMSockets Adding socket_accept_conn as action on fd %d", conn_sock);
 	svc->fd_add_select(cm, conn_sock, (select_list_func)socket_accept_conn,
-			   (void *) trans, (void *) (intptr_t)conn_sock);
+			   (void *)trans, (void *)(intptr_t)conn_sock);
 
 	length = sizeof(sock_addr);
-	if (getsockname(conn_sock, (struct sockaddr *) &sock_addr, &length) < 0) {
+	if (getsockname(conn_sock, (struct sockaddr *)&sock_addr, &length) < 0) {
 	    fprintf(stderr, "Cannot get socket name\n");
 	    return NULL;
 	}
 	sd->listen_fds = realloc(sd->listen_fds,
-				 sizeof(SOCKET)*(sd->listen_count+1));
+				 sizeof(SOCKET) * (sd->listen_count + 1));
 	sd->listen_ports = realloc(sd->listen_ports,
-				 sizeof(int)*(sd->listen_count+1));
+				   sizeof(int) * (sd->listen_count + 1));
 	sd->listen_fds[sd->listen_count] = conn_sock;
 	sd->listen_ports[sd->listen_count] = ntohs(sock_addr.sin_port);
 	sd->listen_count++;
     } else {
 	length = sizeof(sock_addr);
-	if (getsockname(conn_sock, (struct sockaddr *) &sock_addr, &length) < 0) {
+	if (getsockname(conn_sock, (struct sockaddr *)&sock_addr, &length) < 0) {
 	    fprintf(stderr, "Cannot get socket name\n");
 	    return NULL;
 	}
@@ -835,18 +842,18 @@ libcmsockets_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transpor
 	sd->hostname = strdup(host_name);
 	if ((IP != 0) && (!use_hostname)) {
 	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4,
-		     (attr_value) (intptr_t)IP);
+		     (attr_value)(intptr_t)IP);
 	}
-	if ((getenv("CMSocketsUseHostname") != NULL) || 
+	if ((getenv("CMSocketsUseHostname") != NULL) ||
 	    use_hostname) {
 	    add_attr(ret_list, CM_IP_HOSTNAME, Attr_String,
-		     (attr_value) strdup(host_name));
+		     (attr_value)strdup(host_name));
 	} else if (IP == 0) {
-	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4, 
+	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4,
 		     (attr_value)INADDR_LOOPBACK);
 	}
 	add_attr(ret_list, CM_IP_PORT, Attr_Int4,
-		 (attr_value) (intptr_t)int_port_num);
+		 (attr_value)(intptr_t)int_port_num);
 
 	return ret_list;
     }
@@ -868,12 +875,12 @@ extern void
 libcmsockets_LTX_set_write_notify(transport_entry trans, CMtrans_services svc, socket_conn_data_ptr scd, int enable)
 {
     if (enable != 0) {
-	svc->fd_write_select(trans->cm, scd->fd, (select_list_func) trans->write_possible,
-			     (void *)trans, (void *) scd->conn);
+	svc->fd_write_select(trans->cm, scd->fd, (select_list_func)trans->write_possible,
+			     (void *)trans, (void *)scd->conn);
     } else {
 	/* remove entry */
 	svc->fd_write_select(trans->cm, scd->fd, NULL, NULL, NULL);
-    }	
+    }
 }
 
 
@@ -889,15 +896,15 @@ set_block_state(CMtrans_services svc, socket_conn_data_ptr scd,
     }
     if ((needed_block_state == Block) && (scd->block_state == Non_Block)) {
 	fdflags &= ~O_NONBLOCK;
-	if (fcntl(scd->fd, F_SETFL, fdflags) == -1) 
+	if (fcntl(scd->fd, F_SETFL, fdflags) == -1)
 	    perror("fcntl block");
 	scd->block_state = Block;
 	svc->trace_out(scd->sd->cm, "CMSocket switch fd %d to blocking",
 		       scd->fd);
-    } else if ((needed_block_state == Non_Block) && 
+    } else if ((needed_block_state == Non_Block) &&
 	       (scd->block_state == Block)) {
 	fdflags |= O_NONBLOCK;
-	if (fcntl(scd->fd, F_SETFL, fdflags) == -1) 
+	if (fcntl(scd->fd, F_SETFL, fdflags) == -1)
 	    perror("fcntl nonblock");
 	scd->block_state = Non_Block;
 	svc->trace_out(scd->sd->cm, "CMSocket switch fd %d to nonblocking",
@@ -905,31 +912,31 @@ set_block_state(CMtrans_services svc, socket_conn_data_ptr scd,
     }
 #else
     if ((needed_block_state == Block) && (scd->block_state == Non_Block)) {
-      u_long mode = 0;  // 0 to enable blocking socket
-      int ret = ioctlsocket(scd->fd, FIONBIO, &mode);
-      scd->block_state = Block;
-      if (ret != NO_ERROR)
-	printf("ioctlsocket failed with error: %d\n", ret);
+	u_long mode = 0; // 0 to enable blocking socket
+	int ret = ioctlsocket(scd->fd, FIONBIO, &mode);
+	scd->block_state = Block;
+	if (ret != NO_ERROR)
+	    printf("ioctlsocket failed with error: %d\n", ret);
 
-      svc->trace_out(scd->sd->cm, "CMSocket switch fd %d to blocking WIN properly",
-		     scd->fd);
-    } else if ((needed_block_state == Non_Block) && 
+	svc->trace_out(scd->sd->cm, "CMSocket switch fd %d to blocking WIN properly",
+		       scd->fd);
+    } else if ((needed_block_state == Non_Block) &&
 	       (scd->block_state == Block)) {
-      u_long mode = 1;  // 1 to enable non-blocking socket
-      int ret = ioctlsocket(scd->fd, FIONBIO, &mode);
-      if (ret != NO_ERROR)
-	printf("ioctlsocket failed with error: %d\n", ret);
+	u_long mode = 1; // 1 to enable non-blocking socket
+	int ret = ioctlsocket(scd->fd, FIONBIO, &mode);
+	if (ret != NO_ERROR)
+	    printf("ioctlsocket failed with error: %d\n", ret);
 
-      scd->block_state = Non_Block;
-      svc->trace_out(scd->sd->cm, "CMSocket switch fd %d to nonblocking WIN properly",
-		     scd->fd);
+	scd->block_state = Non_Block;
+	svc->trace_out(scd->sd->cm, "CMSocket switch fd %d to nonblocking WIN properly",
+		       scd->fd);
     }
 #endif
 }
 
 #ifndef MAX_RW_COUNT
 // Not actually defined outside the kernel as far as I know  - GSE
-#define MAX_RW_COUNT 0x7ffff000   
+#define MAX_RW_COUNT 0x7ffff000
 //#define MAX_RW_COUNT 0x3ffff000    // Be more conservative.
 #endif
 
@@ -962,8 +969,9 @@ libcmsockets_LTX_read_to_buffer_func(CMtrans_services svc, socket_conn_data_ptr 
 	set_block_state(svc, scd, Block);
     }
     ssize_t read_len = requested_len;
-    if (read_len > MAX_RW_COUNT) read_len = MAX_RW_COUNT;
-    iget = read(scd->fd, (char *) buffer, (int)read_len);
+    if (read_len > MAX_RW_COUNT)
+	read_len = MAX_RW_COUNT;
+    iget = read(scd->fd, (char *)buffer, (int)read_len);
     if ((iget == -1) || (iget == 0)) {
 	int lerrno = SOCKET_GET_LAST_ERROR();
 	if ((lerrno != 0) && !SOCKET_ERROR_IS_TRANSIENT(lerrno)) {
@@ -974,7 +982,7 @@ libcmsockets_LTX_read_to_buffer_func(CMtrans_services svc, socket_conn_data_ptr 
 	} else {
 	    if (non_blocking) {
 		svc->trace_out(scd->sd->cm, "CMSocket iget was -1, would block, errno is %d",
-			   lerrno);
+			       lerrno);
 		return 0;
 	    }
 	    return -1;
@@ -984,15 +992,16 @@ libcmsockets_LTX_read_to_buffer_func(CMtrans_services svc, socket_conn_data_ptr 
     while (left > 0) {
 	int lerrno;
 	read_len = left;
-	if (left > MAX_RW_COUNT) read_len = MAX_RW_COUNT;
-	iget = read(scd->fd, (char *) buffer + requested_len - left,
+	if (left > MAX_RW_COUNT)
+	    read_len = MAX_RW_COUNT;
+	iget = read(scd->fd, (char *)buffer + requested_len - left,
 		    (int)read_len);
 	lerrno = SOCKET_GET_LAST_ERROR();
 	if (iget == -1) {
 	    if (!SOCKET_ERROR_IS_TRANSIENT(lerrno)) {
 		/* serious error */
 		svc->trace_out(scd->sd->cm, "CMSocket iget was -1, errno is %d, returning %d for read",
-			   lerrno, requested_len - left);
+			       lerrno, requested_len - left);
 		return (requested_len - left);
 	    } else {
 		iget = 0;
@@ -1003,9 +1012,9 @@ libcmsockets_LTX_read_to_buffer_func(CMtrans_services svc, socket_conn_data_ptr 
 		}
 	    }
 	} else if (iget == 0) {
-	    svc->trace_out(scd->sd->cm, "CMSocket iget was 0, errno is %d, returning %d for read", 
+	    svc->trace_out(scd->sd->cm, "CMSocket iget was 0, errno is %d, returning %d for read",
 			   lerrno, requested_len - left);
-	    return requested_len - left;	/* end of file */
+	    return requested_len - left; /* end of file */
 	}
 	left -= iget;
     }
@@ -1019,8 +1028,7 @@ libcmsockets_LTX_read_to_buffer_func(CMtrans_services svc, socket_conn_data_ptr 
 #endif
 
 #ifndef HAVE_WRITEV
-static
-ssize_t
+static ssize_t
 writev(SOCKET fd, struct iovec *iov, size_t iovcnt)
 {
     ssize_t wrote = 0;
@@ -1031,7 +1039,7 @@ writev(SOCKET fd, struct iovec *iov, size_t iovcnt)
 
 	while (left > 0) {
 	    size_t this_write = left;
-	    char *this_base = ((char*)iov[i].iov_base) + iov[i].iov_len - left;
+	    char *this_base = ((char *)iov[i].iov_base) + iov[i].iov_len - left;
 	    iget = write(fd, this_base, (int)this_write);
 	    if (iget == -1) {
 		int lerrno = SOCKET_GET_LAST_ERROR();
@@ -1053,7 +1061,8 @@ writev(SOCKET fd, struct iovec *iov, size_t iovcnt)
 extern ssize_t
 libcmsockets_LTX_writev_func(CMtrans_services svc, socket_conn_data_ptr scd, void *iovs, int iovcnt, attr_list attrs);
 
-static ssize_t long_writev(CMtrans_services svc, socket_conn_data_ptr scd, struct iovec* iov, int iovcnt, attr_list attrs, ssize_t left)
+static ssize_t
+long_writev(CMtrans_services svc, socket_conn_data_ptr scd, struct iovec *iov, int iovcnt, attr_list attrs, ssize_t left)
 {
     int cur_iov_base = 0;
     int cur_iov_cnt = 0;
@@ -1065,26 +1074,26 @@ static ssize_t long_writev(CMtrans_services svc, socket_conn_data_ptr scd, struc
 	while (cur_iov_cnt + cur_iov_base < iovcnt) {
 	    cur_iov_cnt++;
 #define TRAIL_BUFFER 1024
-	    if ((write_size + iov[cur_iov_cnt + cur_iov_base -1].iov_len) + TRAIL_BUFFER > MAX_RW_COUNT) {
-		struct iovec saved_iov_entry = iov[cur_iov_cnt + cur_iov_base -1];
-		ssize_t new_iov_len = MAX_RW_COUNT - write_size - TRAIL_BUFFER;   // give some buffer
-		iov[cur_iov_cnt + cur_iov_base -1].iov_len = new_iov_len;
+	    if ((write_size + iov[cur_iov_cnt + cur_iov_base - 1].iov_len) + TRAIL_BUFFER > MAX_RW_COUNT) {
+		struct iovec saved_iov_entry = iov[cur_iov_cnt + cur_iov_base - 1];
+		ssize_t new_iov_len = MAX_RW_COUNT - write_size - TRAIL_BUFFER; // give some buffer
+		iov[cur_iov_cnt + cur_iov_base - 1].iov_len = new_iov_len;
 		svc->trace_out(scd->sd->cm, "CMSocket doing long intermediate writev of %d buffers on fd %d",
 			       (int)new_iov_len, scd->fd);
 		ret = libcmsockets_LTX_writev_func(svc, scd, &iov[cur_iov_base], cur_iov_cnt, attrs);
 		if (ret != cur_iov_cnt) {
 		    return ret + cur_iov_base;
 		}
-		iov[cur_iov_cnt + cur_iov_base -1].iov_len = saved_iov_entry.iov_len - new_iov_len;
+		iov[cur_iov_cnt + cur_iov_base - 1].iov_len = saved_iov_entry.iov_len - new_iov_len;
 		/* From the saved entry: the writev above advances iov_base in place when a write is partial. */
-		iov[cur_iov_cnt + cur_iov_base -1].iov_base = (char*)saved_iov_entry.iov_base + new_iov_len;
+		iov[cur_iov_cnt + cur_iov_base - 1].iov_base = (char *)saved_iov_entry.iov_base + new_iov_len;
 		write_size += new_iov_len;
 		left -= write_size;
 		cur_iov_base += cur_iov_cnt - 1;
 		cur_iov_cnt = 0;
 		write_size = 0;
 	    } else {
-		write_size += iov[cur_iov_cnt + cur_iov_base -1].iov_len;
+		write_size += iov[cur_iov_cnt + cur_iov_base - 1].iov_len;
 	    }
 	}
 	svc->trace_out(scd->sd->cm, "CMSocket doing long final writev of %zd bytes on fd %d",
@@ -1106,7 +1115,7 @@ libcmsockets_LTX_writev_func(CMtrans_services svc, socket_conn_data_ptr scd, voi
     ssize_t iget = 0;
     ssize_t iovleft, i;
     iovleft = iovcnt;
-    struct iovec * iov = (struct iovec*) iovs;
+    struct iovec *iov = (struct iovec *)iovs;
     /* sum lengths */
     for (i = 0; i < iovcnt; i++) {
 	left += iov[i].iov_len;
@@ -1118,12 +1127,12 @@ libcmsockets_LTX_writev_func(CMtrans_services svc, socket_conn_data_ptr scd, voi
 	// more to write than unix lets us do in one call
 	return long_writev(svc, scd, iovs, iovcnt, attrs, left);
     }
-		    
+
     while (left > 0) {
 	size_t write_count = iovleft;
 	if (write_count > IOV_MAX)
 	    write_count = IOV_MAX;
-	iget = writev(fd, (struct iovec *) &iov[iovcnt - iovleft],
+	iget = writev(fd, (struct iovec *)&iov[iovcnt - iovleft],
 		      write_count);
 	if (iget == -1) {
 	    int lerrno = SOCKET_GET_LAST_ERROR();
@@ -1160,7 +1169,7 @@ libcmsockets_LTX_writev_func(CMtrans_services svc, socket_conn_data_ptr scd, voi
 	    /* adjust count down and base up by number of bytes written */
 	    iov[iovcnt - iovleft].iov_len -= iget;
 	    iov[iovcnt - iovleft].iov_base =
-		(char *) (iov[iovcnt - iovleft].iov_base) + iget;
+		(char *)(iov[iovcnt - iovleft].iov_base) + iget;
 	}
     }
     return iovcnt;
@@ -1175,7 +1184,7 @@ libcmsockets_LTX_NBwritev_func(CMtrans_services svc, socket_conn_data_ptr scd, v
     ssize_t init_bytes, left = 0;
     ssize_t iget = 0;
     ssize_t iovleft, i;
-    struct iovec * iov = (struct iovec*) iovs;
+    struct iovec *iov = (struct iovec *)iovs;
     iovleft = iovcnt;
 
     /* sum lengths */
@@ -1195,12 +1204,12 @@ libcmsockets_LTX_NBwritev_func(CMtrans_services svc, socket_conn_data_ptr scd, v
 	for (i = 0; i < write_count; i++)
 	    this_write_bytes += iov[i].iov_len;
 
-	iget = writev(fd, (struct iovec *) &iov[iovcnt - iovleft],
+	iget = writev(fd, (struct iovec *)&iov[iovcnt - iovleft],
 		      write_count);
 	if (iget == -1) {
 	    int lerrno = SOCKET_GET_LAST_ERROR();
 	    svc->trace_out(scd->sd->cm, "CMSocket writev returned -1, errno %d",
-		   lerrno);
+			   lerrno);
 	    if (!SOCKET_ERROR_IS_WOULDBLOCK(lerrno)) {
 		/* serious error */
 		return -1;
@@ -1212,8 +1221,8 @@ libcmsockets_LTX_NBwritev_func(CMtrans_services svc, socket_conn_data_ptr scd, v
 	left -= iget;
 	if (iget != this_write_bytes) {
 	    /* didn't write everything, the rest would block, return */
-	    svc->trace_out(scd->sd->cm, "CMSocket blocked, return %d", 
-			   init_bytes -left);
+	    svc->trace_out(scd->sd->cm, "CMSocket blocked, return %d",
+			   init_bytes - left);
 	    return init_bytes - left;
 	}
 	iovleft -= write_count;
@@ -1233,12 +1242,12 @@ static void
 free_socket_data(CManager cm, void *sdv)
 {
     (void)cm;
-    socket_client_data_ptr sd = (socket_client_data_ptr) sdv;
+    socket_client_data_ptr sd = (socket_client_data_ptr)sdv;
     CMtrans_services svc = sd->svc;
     if (sd->hostname != NULL)
 	svc->free_func(sd->hostname);
     free_attr_list(sd->characteristics);
-    for(int i = 0 ; i < sd->listen_count; i++) {
+    for (int i = 0; i < sd->listen_count; i++) {
 	close(sd->listen_fds[i]);
     }
     svc->free_func(sd->listen_fds);
@@ -1297,16 +1306,17 @@ libcmsockets_LTX_initialize(CManager cm, CMtrans_services svc, transport_entry t
     socket_data->listen_fds = malloc(sizeof(SOCKET));
     socket_data->listen_ports = malloc(sizeof(int));
     add_int_attr(socket_data->characteristics, CM_TRANSPORT_RELIABLE, 1);
-    svc->add_shutdown_task(cm, free_socket_data, (void *) socket_data, FREE_TASK);
-    return (void *) socket_data;
+    svc->add_shutdown_task(cm, free_socket_data, (void *)socket_data, FREE_TASK);
+    return (void *)socket_data;
 }
 
 extern attr_list
 libcmsockets_LTX_get_transport_characteristics(transport_entry trans, CMtrans_services svc,
-					       void* vsd)
+					       void *vsd)
 {
-    (void)trans; (void)svc;
-    struct socket_client_data * sd = (struct socket_client_data *) vsd;
+    (void)trans;
+    (void)svc;
+    struct socket_client_data *sd = (struct socket_client_data *)vsd;
     add_ref_attr_list(sd->characteristics);
     return sd->characteristics;
 }
@@ -1329,9 +1339,9 @@ cmsockets_add_static_transport(CManager cm, CMtrans_services svc)
     transport->read_block_func = (CMTransport_read_block_func)NULL;
     transport->writev_func = (CMTransport_writev_func)libcmsockets_LTX_writev_func;
     transport->NBwritev_func = (CMTransport_writev_func)libcmsockets_LTX_NBwritev_func;
-    
-    transport->set_write_notify = (CMTransport_set_write_notify_func)    libcmsockets_LTX_set_write_notify;
-    transport->get_transport_characteristics = (CMTransport_get_transport_characteristics) libcmsockets_LTX_get_transport_characteristics;
+
+    transport->set_write_notify = (CMTransport_set_write_notify_func)libcmsockets_LTX_set_write_notify;
+    transport->get_transport_characteristics = (CMTransport_get_transport_characteristics)libcmsockets_LTX_get_transport_characteristics;
     if (transport->transport_init) {
 	transport->trans_data = transport->transport_init(cm, svc, transport);
     }

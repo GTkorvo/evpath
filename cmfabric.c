@@ -74,44 +74,50 @@
 #endif
 
 #define _WITH_IB_
-#define PIGGYBACK 1025*10
+#define PIGGYBACK 1025 * 10
 
 #ifdef _WITH_IB_
 
 
-#if defined (__INTEL_COMPILER)
-#  pragma warning (disable: 869)
-#  pragma warning (disable: 310)
-#  pragma warning (disable: 1418)
-#  pragma warning (disable: 180)
-#  pragma warning (disable: 2259)
-#  pragma warning (disable: 177)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 869)
+#pragma warning(disable : 310)
+#pragma warning(disable : 1418)
+#pragma warning(disable : 180)
+#pragma warning(disable : 2259)
+#pragma warning(disable : 177)
 #endif
 
 
 //   BEGIN from shared.h in fabtests
 
 /* haven't tested with earlier than version 1.2 */
-#define FT_FIVERSION FI_VERSION(1,2)
+#define FT_FIVERSION FI_VERSION(1, 2)
 
 void cq_readerr(struct fid_cq *cq, char *cq_str);
 
 
-#define FT_PRINTERR(call, retv) \
-	do { fprintf(stderr, call "(): %d, %d (%s)\n", __LINE__, (int) retv, fi_strerror((int) -retv)); } while (0)
+#define FT_PRINTERR(call, retv)                                                                  \
+    do {                                                                                         \
+	fprintf(stderr, call "(): %d, %d (%s)\n", __LINE__, (int)retv, fi_strerror((int)-retv)); \
+    } while (0)
 
-#define FT_ERR(fmt, ...) \
-	do { fprintf(stderr, "%s:%d: " fmt, __FILE__, __LINE__, ##__VA_ARGS__); } while (0)
+#define FT_ERR(fmt, ...)                                                   \
+    do {                                                                   \
+	fprintf(stderr, "%s:%d: " fmt, __FILE__, __LINE__, ##__VA_ARGS__); \
+    } while (0)
 
-#define MAX(a,b) (((a)>(b))?(a):(b))
-#define MIN(a,b) (((a)<(b))?(a):(b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 //   END from shared.h in fabtests
 
 
 //all the message types have a queue associated with them
 static char *msg_string[] = {"Request", "Response", "Piggyback"};
-enum {msg_request = 0, msg_response = 1, msg_piggyback = 2} msg_type;
+enum { msg_request = 0,
+       msg_response = 1,
+       msg_piggyback = 2 } msg_type;
 
 struct remote_entry {
     uint64_t remote_addr;
@@ -119,32 +125,28 @@ struct remote_entry {
     uint64_t rkey;
 };
 
-struct request
-{
+struct request {
     uint64_t length;
     uint32_t iovcnt;
     uint32_t piggyback_length;
     uint64_t request_ID;
-    struct remote_entry  read_list[1];
+    struct remote_entry read_list[1];
 };
 
 
-struct response
-{
-    uint64_t max_length;    
+struct response {
+    uint64_t max_length;
     uint64_t request_ID;
 };
 
-struct piggyback
-{
+struct piggyback {
     uint32_t total_length;
     uint32_t padding;
-    char  body[4];
+    char body[4];
 };
 
 
-struct control_message
-{
+struct control_message {
     int type;
     union {
 	struct request req;
@@ -159,7 +161,10 @@ struct control_message
 
 struct msg_item;
 
-typedef enum pull_status_t {PULL_UNSUBMITTED = 0, PULL_SUBMITTED, PULL_COMPLETED, PULL_ACCOUNTED} pull_status_t;
+typedef enum pull_status_t { PULL_UNSUBMITTED = 0,
+			     PULL_SUBMITTED,
+			     PULL_COMPLETED,
+			     PULL_ACCOUNTED } pull_status_t;
 
 struct pull_record {
     struct remote_entry remote;
@@ -220,14 +225,14 @@ typedef struct fabric_client_data {
     struct ibv_cq *recv_cq;
     struct ibv_cq *send_cq;
     struct ibv_srq *srq;
-    int max_sge;    
+    int max_sge;
 
     struct timeval pull_schedule_base;
     struct timeval pull_schedule_period;
     CMavail_period_ptr avail;
 
     mr_list existing_mr_list;
-    
+
     int thread_init;
     msg_item_p pull_queue;
     msg_item_p completed_queue;
@@ -244,14 +249,13 @@ typedef struct fabric_client_data {
 } *fabric_client_data_ptr;
 
 
-typedef struct remote_info
-{
+typedef struct remote_info {
     int iovcnt;
     struct fid_mr **mrlist;
     struct iovec *iov;
     CMcompletion_notify_func notify_func;
     void *notify_client_data;
-}rinfo;
+} rinfo;
 
 typedef struct fabric_connection_data {
     fabric_client_data_ptr fabd;
@@ -271,17 +275,18 @@ typedef struct fabric_connection_data {
     int remote_IP;
     int remote_contact_port;
     int fd;
-    int sfd;   /* fd for the scq */
+    int sfd; /* fd for the scq */
     CMConnection conn;
-    struct ibv_qp *dataqp;    
+    struct ibv_qp *dataqp;
     int infocount;
     rinfo last_write;
-    int max_imm_data;   
+    int max_imm_data;
 } *fabric_conn_data_ptr;
 
-static inline int msg_offset()
+static inline int
+msg_offset()
 {
-	return ((int) (((char *) (&(((struct control_message *)NULL)->u.pb.body[0]))) - ((char *) NULL)));
+    return ((int)(((char *)(&(((struct control_message *)NULL)->u.pb.body[0]))) - ((char *)NULL)));
 }
 
 static int alloc_cm_res(fabric_client_data_ptr fabd);
@@ -309,26 +314,26 @@ static atom_t CM_TRANSPORT = -1;
 static int
 check_host(char *hostname, void *sin_addr)
 {
-	struct hostent *host_addr;
-	host_addr = gethostbyname(hostname);
-	if (host_addr == NULL) {
-		struct in_addr addr;
-		if (inet_aton(hostname, &addr) == 0) {
-			/* 
+    struct hostent *host_addr;
+    host_addr = gethostbyname(hostname);
+    if (host_addr == NULL) {
+	struct in_addr addr;
+	if (inet_aton(hostname, &addr) == 0) {
+	    /* 
 			 *  not translatable as a hostname or 
 			 * as a dot-style string IP address
 			 */
-			return 0;
-		}
-		assert(sizeof(int) == sizeof(struct in_addr));
-		*((int *) sin_addr) = *((int*) &addr);
-	} else {
-		memcpy(sin_addr, host_addr->h_addr, host_addr->h_length);
+	    return 0;
 	}
-	return 1;
+	assert(sizeof(int) == sizeof(struct in_addr));
+	*((int *)sin_addr) = *((int *)&addr);
+    } else {
+	memcpy(sin_addr, host_addr->h_addr, host_addr->h_length);
+    }
+    return 1;
 }
 
-static fabric_conn_data_ptr 
+static fabric_conn_data_ptr
 create_fabric_conn_data(CMtrans_services svc)
 {
     fabric_conn_data_ptr fabric_conn_data = svc->malloc_func(sizeof(struct fabric_connection_data));
@@ -338,7 +343,7 @@ create_fabric_conn_data(CMtrans_services svc)
     fabric_conn_data->fd = 0;
     fabric_conn_data->read_buf = NULL;
     fabric_conn_data->read_buffer_len = 0;
-    
+
     return fabric_conn_data;
 }
 
@@ -347,59 +352,58 @@ static void
 handle_scq_completion(struct fi_cq_data_entry *comp)
 {
     if (comp->flags & FI_READ) {
-	struct pull_record *this_pull = 
+	struct pull_record *this_pull =
 	    (struct pull_record *)comp->op_context;
-//	printf("Got an FI_READ completion\n");
+	//	printf("Got an FI_READ completion\n");
 	this_pull->status = PULL_COMPLETED;
     }
     if (comp->flags & FI_SEND) {
-	*(int*)comp->op_context = 1;
+	*(int *)comp->op_context = 1;
     }
 }
 
-static int internal_write_piggyback(CMtrans_services svc,
-                                    fabric_conn_data_ptr fcd,
-                                    int length, struct iovec *iov, int iovcnt)
+static int
+internal_write_piggyback(CMtrans_services svc,
+			 fabric_conn_data_ptr fcd,
+			 int length, struct iovec *iov, int iovcnt)
 {
     //this function is only called if length < piggyback
     struct control_message *msg;
     char *point;
     int offset = msg_offset();
     int i;
-	
-    if(length >= PIGGYBACK)
-    {
+
+    if (length >= PIGGYBACK) {
 	//should never happen
 	return -1;
     }
 
     msg = malloc(offset + length);
-    memset(msg, 0, offset+length);
+    memset(msg, 0, offset + length);
     msg->type = msg_piggyback;
     msg->u.pb.total_length = length + offset;
     point = &msg->u.pb.body[0];
-    svc->trace_out(fcd->fabd->cm, "CMFABRIC sending piggyback msg of length %d,", 
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC sending piggyback msg of length %d,",
 		   length);
 
-	
-    for (i = 0; i < iovcnt; i++)
-    {
+
+    for (i = 0; i < iovcnt; i++) {
 	memcpy(point, iov[i].iov_base, iov[i].iov_len);
 	point += iov[i].iov_len;
     }
-    
+
     {
-	
+
 	memcpy(fcd->send_buf, msg, msg->u.pb.total_length);
 	int ret, sent = 0;
-	
+
 	svc->trace_out(fcd->fabd->cm, "fi_send on conn_ep, length %d, send_buf %p\n", msg->u.pb.total_length, fcd->send_buf);
 	ret = fi_send(fcd->conn_ep, fcd->send_buf, msg->u.pb.total_length, fi_mr_desc(fcd->send_mr), 0, &sent);
 	if (ret) {
 	    FT_PRINTERR("fi_send", ret);
 	    return ret;
 	}
-	
+
 	/* Read send queue */
 	do {
 	    struct fi_cq_data_entry comp;
@@ -409,19 +413,21 @@ static int internal_write_piggyback(CMtrans_services svc,
 		cq_readerr(fcd->scq, " in internal write piggyback");
 		return ret;
 	    }
-	    if (ret == 1) handle_scq_completion(&comp);
+	    if (ret == 1)
+		handle_scq_completion(&comp);
 	} while (!sent);
     }
-    
+
     free(msg);
     return 0;
 }
 
 
-static int internal_write_response(CMtrans_services svc,
-                                   fabric_conn_data_ptr fcd,
-                                   int length,
-				   int64_t request_ID)
+static int
+internal_write_response(CMtrans_services svc,
+			fabric_conn_data_ptr fcd,
+			int length,
+			int64_t request_ID)
 {
     struct control_message msg;
 
@@ -431,14 +437,14 @@ static int internal_write_response(CMtrans_services svc,
 
     memcpy(fcd->send_buf, &msg, sizeof(msg));
     int ret, sent = 0;
-	
+
     svc->trace_out(fcd->fabd->cm, "fi_send for write response\n");
     ret = fi_send(fcd->conn_ep, fcd->send_buf, sizeof(msg), fi_mr_desc(fcd->send_mr), 0, &sent);
     if (ret) {
 	FT_PRINTERR("fi_send", ret);
 	return ret;
     }
-	
+
     /* Read send queue */
     do {
 	struct fi_cq_data_entry comp;
@@ -450,107 +456,109 @@ static int internal_write_response(CMtrans_services svc,
 	    cq_readerr(fcd->scq, " in internal write response");
 	    return ret;
 	}
-	if (ret == 1) handle_scq_completion(&comp);
+	if (ret == 1)
+	    handle_scq_completion(&comp);
     } while (!sent);
 
     return 0;
 }
 
-static int internal_write_request(CMtrans_services svc,
-                                  fabric_conn_data_ptr fcd,
-                                  int length,
-    				  rinfo *request_info)
+static int
+internal_write_request(CMtrans_services svc,
+		       fabric_conn_data_ptr fcd,
+		       int length,
+		       rinfo *request_info)
 {
-	struct control_message *msg;
-	int ret, i, piggyback_prefix_vectors;
-	int size = sizeof(*msg) + request_info->iovcnt * sizeof(struct remote_entry);
-	msg = malloc(size);
+    struct control_message *msg;
+    int ret, i, piggyback_prefix_vectors;
+    int size = sizeof(*msg) + request_info->iovcnt * sizeof(struct remote_entry);
+    msg = malloc(size);
 
-	msg->type = msg_request;
-	msg->u.req.length = length;
-	msg->u.req.iovcnt = request_info->iovcnt;
-	msg->u.req.request_ID = int64_from_ptr(request_info);
-	msg->u.req.piggyback_length = 0;
+    msg->type = msg_request;
+    msg->u.req.length = length;
+    msg->u.req.iovcnt = request_info->iovcnt;
+    msg->u.req.request_ID = int64_from_ptr(request_info);
+    msg->u.req.piggyback_length = 0;
 
-	piggyback_prefix_vectors = 0;
-	for (i=0; i < request_info->iovcnt; i++) {
-	    if (size + request_info->iov[i].iov_len < PIGGYBACK) {
-		size += request_info->iov[i].iov_len;
-		piggyback_prefix_vectors++;
-	    } else {
-		break;
-	    }
-	}
-	msg->u.req.iovcnt -= piggyback_prefix_vectors;
-	/* redo size */
-	size = sizeof(*msg) + (request_info->iovcnt-piggyback_prefix_vectors) 
-	    * sizeof(struct remote_entry);
-
-	for (i=0; i < piggyback_prefix_vectors; i++) {
-	    msg = realloc(msg, size + request_info->iov[i].iov_len);
-	    memcpy(((char*)msg) + size, request_info->iov[i].iov_base, 
-		   request_info->iov[i].iov_len);
+    piggyback_prefix_vectors = 0;
+    for (i = 0; i < request_info->iovcnt; i++) {
+	if (size + request_info->iov[i].iov_len < PIGGYBACK) {
 	    size += request_info->iov[i].iov_len;
-	    msg->u.req.piggyback_length += request_info->iov[i].iov_len;
+	    piggyback_prefix_vectors++;
+	} else {
+	    break;
 	}
-	/* handle remaining */
-	for (; i < request_info->iovcnt; i++) {
-	    int j = i - piggyback_prefix_vectors;
-	    msg->u.req.read_list[j].remote_addr = int64_from_ptr(request_info->iov[i].iov_base);
-	    msg->u.req.read_list[j].length = request_info->iov[i].iov_len;
-	    msg->u.req.read_list[j].rkey = fi_mr_key(request_info->mrlist[i]);
-	    svc->trace_out(fcd->fabd->cm, "Adding source buffer[%d] %lx, len %d, key %lx\n",
-		   i, msg->u.req.read_list[j].remote_addr, msg->u.req.read_list[j].length,
-		   msg->u.req.read_list[j].rkey);
-	}
+    }
+    msg->u.req.iovcnt -= piggyback_prefix_vectors;
+    /* redo size */
+    size = sizeof(*msg) + (request_info->iovcnt - piggyback_prefix_vectors) * sizeof(struct remote_entry);
 
-	svc->trace_out(fcd->fabd->cm, "Doing internal write request, writing %d bytes", size);
+    for (i = 0; i < piggyback_prefix_vectors; i++) {
+	msg = realloc(msg, size + request_info->iov[i].iov_len);
+	memcpy(((char *)msg) + size, request_info->iov[i].iov_base,
+	       request_info->iov[i].iov_len);
+	size += request_info->iov[i].iov_len;
+	msg->u.req.piggyback_length += request_info->iov[i].iov_len;
+    }
+    /* handle remaining */
+    for (; i < request_info->iovcnt; i++) {
+	int j = i - piggyback_prefix_vectors;
+	msg->u.req.read_list[j].remote_addr = int64_from_ptr(request_info->iov[i].iov_base);
+	msg->u.req.read_list[j].length = request_info->iov[i].iov_len;
+	msg->u.req.read_list[j].rkey = fi_mr_key(request_info->mrlist[i]);
+	svc->trace_out(fcd->fabd->cm, "Adding source buffer[%d] %lx, len %d, key %lx\n",
+		       i, msg->u.req.read_list[j].remote_addr, msg->u.req.read_list[j].length,
+		       msg->u.req.read_list[j].rkey);
+    }
 
-	memcpy(fcd->send_buf, msg, size);
-	int sent = 0;
-	ret = fi_send(fcd->conn_ep, fcd->send_buf, size, fi_mr_desc(fcd->send_mr), 0, &sent);
-	if (ret) {
-	    FT_PRINTERR("fi_send", ret);
+    svc->trace_out(fcd->fabd->cm, "Doing internal write request, writing %d bytes", size);
+
+    memcpy(fcd->send_buf, msg, size);
+    int sent = 0;
+    ret = fi_send(fcd->conn_ep, fcd->send_buf, size, fi_mr_desc(fcd->send_mr), 0, &sent);
+    if (ret) {
+	FT_PRINTERR("fi_send", ret);
+	return ret;
+    }
+
+    /* Read send queue */
+    do {
+	struct fi_cq_data_entry comp;
+	ret = fi_cq_read(fcd->scq, &comp, 1);
+	if (ret < 0 && ret != -FI_EAGAIN) {
+	    FT_PRINTERR("fi_cq_read", ret);
+	    cq_readerr(fcd->scq, " in internal write request");
 	    return ret;
 	}
-	
-	/* Read send queue */
-	do {
-	    struct fi_cq_data_entry comp;
-	    ret = fi_cq_read(fcd->scq, &comp, 1);
-	    if (ret < 0 && ret != -FI_EAGAIN) {
-		FT_PRINTERR("fi_cq_read", ret);
-		cq_readerr(fcd->scq, " in internal write request");
-		return ret;
-	    }
-	    if (ret == 1) handle_scq_completion(&comp);
-	} while (!sent);
-	return 0;
+	if (ret == 1)
+	    handle_scq_completion(&comp);
+    } while (!sent);
+    return 0;
 }
-	
-static int handle_response(CMtrans_services svc,
-                           fabric_conn_data_ptr fcd,
-                           struct control_message *msg)
+
+static int
+handle_response(CMtrans_services svc,
+		fabric_conn_data_ptr fcd,
+		struct control_message *msg)
 {
 
     //read back response
     struct response *rep;
     rinfo *write_request;
-    
+
     rep = &msg->u.resp;
     write_request = ptr_from_int64(rep->request_ID);
-    
+
     if (rep->max_length == -1) {
 	fprintf(stderr, "WRITE FAILED, request %p\n", write_request);
 	return -1;
     }
 
     if (write_request->notify_func) {
-	(write_request->notify_func)( write_request->notify_client_data);
+	(write_request->notify_func)(write_request->notify_client_data);
     }
     svc->wake_any_pending_write(fcd->conn);
-    return 0;   
-    
+    return 0;
 }
 
 static mr_list
@@ -581,7 +589,7 @@ add_mr_to_list(fabric_client_data_ptr fabd, mr_list mr_rec)
     pthread_mutex_unlock(&fabd->pull_queue_mutex);
 }
 
-static void 
+static void
 free_func(void *mr_item_v)
 {
     fabric_client_data_ptr fabd;
@@ -590,7 +598,7 @@ free_func(void *mr_item_v)
     pthread_mutex_lock(&fabd->pull_queue_mutex);
     list = fabd->existing_mr_list;
     while (list != NULL) {
-	if (list ==  mr_item_v) {
+	if (list == mr_item_v) {
 	    list->in_use = 0;
 	    break;
 	}
@@ -601,11 +609,11 @@ free_func(void *mr_item_v)
     }
     pthread_mutex_unlock(&fabd->pull_queue_mutex);
 }
-	
+
 
 static void
-add_to_pull_queue(CMtrans_services svc, fabric_conn_data_ptr fcd, 
-	     struct control_message *msg)
+add_to_pull_queue(CMtrans_services svc, fabric_conn_data_ptr fcd,
+		  struct control_message *msg)
 {
     int i;
     struct request *req = &msg->u.req;
@@ -617,7 +625,7 @@ add_to_pull_queue(CMtrans_services svc, fabric_conn_data_ptr fcd,
     msg_pull_item->buffer = malloc(req->piggyback_length);
     msg_pull_item->cur_buffer_size = req->piggyback_length;
     /* copy portion of msg that was piggybacked */
-    memcpy(msg_pull_item->buffer, (char*)msg + header_size, req->piggyback_length);
+    memcpy(msg_pull_item->buffer, (char *)msg + header_size, req->piggyback_length);
     msg_pull_item->pull_count = req->iovcnt;
     msg_pull_item->pulls = calloc(req->iovcnt, sizeof(struct pull_record));
     msg_pull_item->conn_data = fcd;
@@ -630,7 +638,7 @@ add_to_pull_queue(CMtrans_services svc, fabric_conn_data_ptr fcd,
 }
 
 static int
-perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd, 
+perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd,
 	     struct control_message *msg)
 {
     int ret;
@@ -644,9 +652,9 @@ perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd,
     struct mr_list_item *mr_rec;
     CMbuffer cb;
     req = &msg->u.req;
-    
+
     svc->trace_out(fcd->fabd->cm, "In handle request, len is %ld, iovcnt %d, request_ID %lx, piggyback_length = %d\n",
-	   req->length, req->iovcnt, req->request_ID, req->piggyback_length);
+		   req->length, req->iovcnt, req->request_ID, req->piggyback_length);
     mr_rec = get_free_mr(fcd->fabd, req->length);
     if (mr_rec == NULL) {
 	mr_rec = calloc(1, sizeof(*mr_rec));
@@ -659,7 +667,7 @@ perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd,
 	ret = fi_mr_reg(fcd->fabd->dom, buffer, req->length,
 			FI_REMOTE_READ | FI_REMOTE_WRITE | FI_SEND | FI_RECV,
 			0, 0, 0, &mr, NULL);
-	if(ret) {
+	if (ret) {
 	    FT_PRINTERR("fi_mr_reg", ret);
 	    svc->trace_out(fcd->fabd->cm, "Failed to get memory\n");
 	    internal_write_response(svc, fcd, -1, req->request_ID);
@@ -676,20 +684,20 @@ perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd,
     }
     cb = svc->create_data_and_link_buffer(fcd->fabd->cm, buffer, req->length);
     cb->return_callback = free_func;
-    cb->return_callback_data = (void*)mr_rec;
+    cb->return_callback_data = (void *)mr_rec;
     header_size = sizeof(*msg) + req->iovcnt * sizeof(struct remote_entry);
-    memcpy(cb->buffer, (char*)msg + header_size, req->piggyback_length);
+    memcpy(cb->buffer, (char *)msg + header_size, req->piggyback_length);
 
     ptr = cb->buffer + req->piggyback_length;
     count = req->iovcnt;
-    for (i=0; i < req->iovcnt; i++) {
-    	struct fi_cq_data_entry comp;
+    for (i = 0; i < req->iovcnt; i++) {
+	struct fi_cq_data_entry comp;
 	struct pull_record this_pull;
 	this_pull.status = PULL_SUBMITTED;
 	int call_count = 0;
 	svc->trace_out(fcd->fabd->cm, "fi_read, buffer %p, len %d, (keys.rkey %lx, keys.addr %lx)\n", ptr, req->read_list[i].length, req->read_list[i].rkey, req->read_list[i].remote_addr);
 	ssize_t ret = fi_read(fcd->conn_ep, ptr, req->read_list[i].length, fi_mr_desc(mr),
-			      0, req->read_list[i].remote_addr, req->read_list[i].rkey, (void*)&this_pull);
+			      0, req->read_list[i].remote_addr, req->read_list[i].rkey, (void *)&this_pull);
 	ptr += req->read_list[i].length;
 	do {
 	    /* Read send queue */
@@ -699,19 +707,23 @@ perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd,
 		cq_readerr(fcd->scq, "scq");
 	    }
 	    call_count++;
-	    if (ret == 1) handle_scq_completion(&comp);
+	    if (ret == 1)
+		handle_scq_completion(&comp);
 	} while (this_pull.status != PULL_COMPLETED);
 
-    	if (comp.flags & FI_READ) {
-    	    count--;
+	if (comp.flags & FI_READ) {
+	    count--;
 	}
     }
 
 
     while (count != 0) {
-    	struct fi_cq_data_entry comp;
+	struct fi_cq_data_entry comp;
 	ret = fi_cq_read(fcd->scq, &comp, 1);
-	if (ret == -FI_EAGAIN) {printf("Eagain\n"); continue;}
+	if (ret == -FI_EAGAIN) {
+	    printf("Eagain\n");
+	    continue;
+	}
 	if (ret < 0 && ret != -FI_EAGAIN) {
 	    if (ret == -FI_EAVAIL) {
 		cq_readerr(fcd->scq, "scq");
@@ -722,26 +734,27 @@ perform_pull(CMtrans_services svc, fabric_conn_data_ptr fcd,
 	} else if (ret > 0) {
 	    printf("Successful remote read, Completion size is %ld, data %p\n", comp.len, comp.buf);
 	}
-	if (ret == 1) handle_scq_completion(&comp);
+	if (ret == 1)
+	    handle_scq_completion(&comp);
 
-    	if (comp.flags & FI_READ) {
-    	    count--;
-    	}
+	if (comp.flags & FI_READ) {
+	    count--;
+	}
     }
 
     fcd->read_buf = cb;
-    svc->trace_out(fcd->fabd->cm, "FIrst 16 bytes of receive buffer (len %d) are %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x \n", req->length, ((unsigned char*)cb->buffer)[0], ((unsigned char*)cb->buffer)[1], ((unsigned char*)cb->buffer)[2], ((unsigned char*)cb->buffer)[3], ((unsigned char*)cb->buffer)[4], ((unsigned char*)cb->buffer)[5], ((unsigned char*)cb->buffer)[6], ((unsigned char*)cb->buffer)[7], ((unsigned char*)cb->buffer)[8], ((unsigned char*)cb->buffer)[9], ((unsigned char*)cb->buffer)[10], ((unsigned char*)cb->buffer)[11], ((unsigned char*)cb->buffer)[12], ((unsigned char*)cb->buffer)[13], ((unsigned char*)cb->buffer)[14], ((unsigned char*)cb->buffer)[15]);
+    svc->trace_out(fcd->fabd->cm, "FIrst 16 bytes of receive buffer (len %d) are %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x \n", req->length, ((unsigned char *)cb->buffer)[0], ((unsigned char *)cb->buffer)[1], ((unsigned char *)cb->buffer)[2], ((unsigned char *)cb->buffer)[3], ((unsigned char *)cb->buffer)[4], ((unsigned char *)cb->buffer)[5], ((unsigned char *)cb->buffer)[6], ((unsigned char *)cb->buffer)[7], ((unsigned char *)cb->buffer)[8], ((unsigned char *)cb->buffer)[9], ((unsigned char *)cb->buffer)[10], ((unsigned char *)cb->buffer)[11], ((unsigned char *)cb->buffer)[12], ((unsigned char *)cb->buffer)[13], ((unsigned char *)cb->buffer)[14], ((unsigned char *)cb->buffer)[15]);
     fcd->read_buffer_len = req->length;
-    svc->trace_out(fcd->fabd->cm, "CMFABRIC handle_request completed");    
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC handle_request completed");
     internal_write_response(svc, fcd, req->length, req->request_ID);
     return 0;
 }
 
 
 static void
-wake_pull_thread(fabric_client_data_ptr fabd) 
+wake_pull_thread(fabric_client_data_ptr fabd)
 {
-    static char buffer = 'W';  /* doesn't matter what we write */
+    static char buffer = 'W'; /* doesn't matter what we write */
     if (!fabd->send_waitset) {
 	if (write(fabd->wake_write_fd, &buffer, 1) != 1) {
 	    if (fabd->thread_should_run)
@@ -762,7 +775,8 @@ hand_to_pull_thread(CMtrans_services svc, fabric_client_data_ptr fabd,
     if (fabd->pull_queue == NULL) {
 	fabd->pull_queue = msg;
     } else {
-	while (queue->next) queue = queue->next;
+	while (queue->next)
+	    queue = queue->next;
 	queue->next = msg;
     }
     pthread_mutex_unlock(&fabd->pull_queue_mutex);
@@ -781,7 +795,8 @@ return_completed_pull(CMtrans_services svc, fabric_client_data_ptr fabd,
 	msg->next = NULL;
     } else {
 	struct msg_item *queue = fabd->pull_queue;
-	while (queue->next != msg) queue = queue->next;
+	while (queue->next != msg)
+	    queue = queue->next;
 	queue->next = msg->next;
 	msg->next = NULL;
     }
@@ -791,7 +806,8 @@ return_completed_pull(CMtrans_services svc, fabric_client_data_ptr fabd,
 	fabd->completed_queue = msg;
     } else {
 	struct msg_item *queue = fabd->completed_queue;
-	while (queue->next) queue = queue->next;
+	while (queue->next)
+	    queue = queue->next;
 	queue->next = msg;
     }
     svc->trace_out(fabd->cm, "Returning completed msg to the CM network thread\n");
@@ -801,50 +817,51 @@ return_completed_pull(CMtrans_services svc, fabric_client_data_ptr fabd,
      *  pull completion queue in our handler 
      */
     fabd->svc->wake_comm_thread(fabd->cm);
-
 }
 
 static void
 kill_thread(fabric_client_data_ptr fabd)
 {
     fabd->thread_should_run = 0;
-    if (fabd->thread_init) wake_pull_thread(fabd);
+    if (fabd->thread_init)
+	wake_pull_thread(fabd);
     fabd->thread_init = 0;
 }
 
 static void
 update_period_base(fabric_client_data_ptr fabd, struct timeval *now)
 {
-    
+
     struct timeval next;
     /* add period to base until it's greater than now.  
      * Return base before the last add so that base is just less than now.
      */
-    timeradd(&fabd->pull_schedule_base, &fabd->pull_schedule_period, 
+    timeradd(&fabd->pull_schedule_base, &fabd->pull_schedule_period,
 	     &next);
-    while(timercmp(&next, now, <)) {
+    while (timercmp(&next, now, <)) {
 	fabd->pull_schedule_base = next;
-	timeradd(&fabd->pull_schedule_base, &fabd->pull_schedule_period, 
+	timeradd(&fabd->pull_schedule_base, &fabd->pull_schedule_period,
 		 &next);
     }
 }
-	
+
 static int
 in_pull_period(fabric_client_data_ptr fabd, struct timeval *now)
 {
     int i = 0;
     int period_count = 0;
-    struct timeval cur_offset, zero = {0,0};
+    struct timeval cur_offset, zero = {0, 0};
     timersub(now, &fabd->pull_schedule_base, &cur_offset);
     update_period_base(fabd, now);
-    while (timercmp(&fabd->avail[period_count].duration, &zero, !=))  {
+    while (timercmp(&fabd->avail[period_count].duration, &zero, !=)) {
 	period_count++;
     }
     for (i = 0; i < period_count; i++) {
 	struct timeval end;
 	timeradd(&fabd->avail[i].offset, &fabd->avail[i].duration, &end);
-	if (timercmp(&cur_offset, &end, <) && 
-	    timercmp(&cur_offset, &fabd->avail[i].offset, >)) return 1;
+	if (timercmp(&cur_offset, &end, <) &&
+	    timercmp(&cur_offset, &fabd->avail[i].offset, >))
+	    return 1;
     }
     return 0;
 }
@@ -855,10 +872,10 @@ delay_until_wake(fabric_client_data_ptr fabd, struct timeval *now)
     /* calculate the delay until the next pull period opens */
     int i = 0;
     int period_count = 0;
-    struct timeval cur_offset, zero = {0,0};
+    struct timeval cur_offset, zero = {0, 0};
     timersub(now, &fabd->pull_schedule_base, &cur_offset);
     update_period_base(fabd, now);
-    while (timercmp(&fabd->avail[period_count].duration, &zero, !=))  {
+    while (timercmp(&fabd->avail[period_count].duration, &zero, !=)) {
 	period_count++;
     }
     /* the one we want is the next start time past now */
@@ -882,12 +899,12 @@ add_completion_fd(fabric_client_data_ptr fabd, fabric_conn_data_ptr fcd)
 {
     if (fcd->sfd > fabd->nfds) {
 	fabd->fcd_array_by_sfd = realloc(fabd->fcd_array_by_sfd,
-					 sizeof(fabd->fcd_array_by_sfd[0]) * fcd->sfd+1);
+					 sizeof(fabd->fcd_array_by_sfd[0]) * fcd->sfd + 1);
 	fabd->nfds = fcd->sfd;
     }
     fabd->fcd_array_by_sfd[fcd->sfd] = fcd;
-    fabd->cq_array = realloc(fabd->cq_array, 
-			     sizeof(fabd->cq_array[0]) * (fabd->ncqs+1));
+    fabd->cq_array = realloc(fabd->cq_array,
+			     sizeof(fabd->cq_array[0]) * (fabd->ncqs + 1));
     fabd->cq_array[fabd->ncqs] = &fcd->scq->fid;
     fabd->ncqs++;
     FD_SET(fcd->sfd, &fabd->readset);
@@ -900,7 +917,7 @@ remove_completion_fd(fabric_client_data_ptr fabd, fabric_conn_data_ptr fcd)
     int i;
     for (i = 0; i < fabd->ncqs; i++) {
 	if (fabd->cq_array[i] == &fcd->scq->fid) {
-	    memcpy(&fabd->cq_array[i+1], &fabd->cq_array[i], 
+	    memcpy(&fabd->cq_array[i + 1], &fabd->cq_array[i],
 		   sizeof(fabd->cq_array[0]) * (fabd->ncqs - i - 1));
 	}
     }
@@ -942,7 +959,7 @@ can_do_something(fabric_client_data_ptr fabd)
 		ret = fi_mr_reg(fcd->fabd->dom, buffer, pull->message_size,
 				FI_REMOTE_READ | FI_REMOTE_WRITE | FI_SEND | FI_RECV,
 				0, 0, 0, &mr_rec->mr, NULL);
-		if(ret) {
+		if (ret) {
 		    FT_PRINTERR("fi_mr_reg", ret);
 		    svc->trace_out(fcd->fabd->cm, "Failed to get memory\n");
 		    internal_write_response(svc, fcd, -1, pull->request_ID);
@@ -966,7 +983,7 @@ can_do_something(fabric_client_data_ptr fabd)
 	    /* setup local buffers, now that we have memory */
 	    char *ptr = pull->buffer + pull->cur_buffer_size;
 	    pull->cur_buffer_size = pull->message_size;
-	    for ( i = 0; i < pull->pull_count; i++) {
+	    for (i = 0; i < pull->pull_count; i++) {
 		pull->pulls[i].dest = ptr;
 		ptr += pull->pulls[i].remote.length;
 	    }
@@ -974,53 +991,54 @@ can_do_something(fabric_client_data_ptr fabd)
 	    did_something = 1;
 	}
 	/* at this point we should have an MR and mr_rec */
-	for ( i = 0; i < pull->pull_count; i++) {
+	for (i = 0; i < pull->pull_count; i++) {
 	    if (pull->pulls[i].status == PULL_UNSUBMITTED) {
 
-//		struct fi_cq_data_entry comp;
+		//		struct fi_cq_data_entry comp;
 		struct remote_entry *remote = &pull->pulls[i].remote;
-		struct pull_record *this_pull  = &pull->pulls[i];
+		struct pull_record *this_pull = &pull->pulls[i];
 		if (0 /* can't do more pulls for some reason */) {
 		    continue;
 		}
-		
+
 		svc->trace_out(fcd->fabd->cm, "fi_read, buffer %p, len %d, (keys.rkey %lx, keys.addr %lx)\n", this_pull->dest, remote->length, remote->rkey, remote->remote_addr);
-//		struct pollfd poll_list[1];
-//		poll_list[0].fd = fcd->sfd;
-//		poll_list[0].events = POLLIN|POLLPRI;
-//		int pret = poll(&poll_list[0], (unsigned long)1, 0);
-//		printf("Before read poll list ret %d, revents = %x\n", pret, poll_list[0].revents);
-		ssize_t ret = fi_read(fcd->conn_ep, this_pull->dest, 
+		//		struct pollfd poll_list[1];
+		//		poll_list[0].fd = fcd->sfd;
+		//		poll_list[0].events = POLLIN|POLLPRI;
+		//		int pret = poll(&poll_list[0], (unsigned long)1, 0);
+		//		printf("Before read poll list ret %d, revents = %x\n", pret, poll_list[0].revents);
+		ssize_t ret = fi_read(fcd->conn_ep, this_pull->dest,
 				      remote->length, fi_mr_desc(pull->mr),
-				      0, remote->remote_addr, remote->rkey, 
-				      (void*)this_pull);
-		if (ret) continue;
+				      0, remote->remote_addr, remote->rkey,
+				      (void *)this_pull);
+		if (ret)
+		    continue;
 		this_pull->status = PULL_SUBMITTED;
 		did_something = 1;
-		
+
 		add_completion_fd(fabd, fcd);
-/* 		do { */
-/* 		    /\* Read send queue *\/ */
-/* 		    ret = fi_cq_read(fcd->scq, &comp, 1); */
-/* 		    if (ret < 0 && ret != -FI_EAGAIN) { */
-/* 			FT_PRINTERR("fi_cq_read", ret); */
-/* 			cq_readerr(fcd->scq, "scq"); */
-/* 		    } */
-/* //		    pret = poll(&poll_list[0], (unsigned long)1, 0); */
-/* //		    printf("AFTER read poll list ret %d, revents = %x\n", pret, poll_list[0].revents); */
-/* 		} while (ret == -FI_EAGAIN); */
-/* 		svc->trace_out(fcd->fabd->cm, "FI_READ Completion op_context is %p, flags %lx, len %ld, buf %p, data %lx\n", */
-/* 		       comp.op_context, comp.flags, comp.len, comp.buf, comp.data); */
-/* 		if (ret == 1) { */
-/* 		    printf("Immediate completion\n"); */
-/* 		    handle_scq_completion(&comp); */
-/* 		} */
+		/* 		do { */
+		/* 		    /\* Read send queue *\/ */
+		/* 		    ret = fi_cq_read(fcd->scq, &comp, 1); */
+		/* 		    if (ret < 0 && ret != -FI_EAGAIN) { */
+		/* 			FT_PRINTERR("fi_cq_read", ret); */
+		/* 			cq_readerr(fcd->scq, "scq"); */
+		/* 		    } */
+		/* //		    pret = poll(&poll_list[0], (unsigned long)1, 0); */
+		/* //		    printf("AFTER read poll list ret %d, revents = %x\n", pret, poll_list[0].revents); */
+		/* 		} while (ret == -FI_EAGAIN); */
+		/* 		svc->trace_out(fcd->fabd->cm, "FI_READ Completion op_context is %p, flags %lx, len %ld, buf %p, data %lx\n", */
+		/* 		       comp.op_context, comp.flags, comp.len, comp.buf, comp.data); */
+		/* 		if (ret == 1) { */
+		/* 		    printf("Immediate completion\n"); */
+		/* 		    handle_scq_completion(&comp); */
+		/* 		} */
 	    }
 	}
 	/* if we get to this point, all pulls must have been submitted. */
 	if (pull->mr_rec) {
 	    int all_done = 1;
-	    for ( i = 0; i < pull->pull_count; i++) {
+	    for (i = 0; i < pull->pull_count; i++) {
 		if (pull->pulls[i].status == PULL_COMPLETED) {
 		    pull->pulls[i].status = PULL_ACCOUNTED;
 		}
@@ -1035,7 +1053,8 @@ can_do_something(fabric_client_data_ptr fabd)
 	}
 	pull = next;
     }
-    if (!did_something) svc->trace_out(fabd->cm, "PULL_THREAD Nothing to do\n");
+    if (!did_something)
+	svc->trace_out(fabd->cm, "PULL_THREAD Nothing to do\n");
     return did_something;
 }
 
@@ -1045,7 +1064,7 @@ handle_completions(fabric_client_data_ptr fabd, fd_set *readset)
     /* everything left should be scq completions */
     int i;
     if (readset) {
-	for (i=0; i < fabd->nfds; i++) {
+	for (i = 0; i < fabd->nfds; i++) {
 	    if (FD_ISSET(i, readset)) {
 		int ret;
 		struct fi_cq_data_entry comp;
@@ -1062,11 +1081,11 @@ handle_completions(fabric_client_data_ptr fabd, fd_set *readset)
 	    }
 	}
     } else {
-	for (i=0; i < fabd->ncqs; i++) {
+	for (i = 0; i < fabd->ncqs; i++) {
 	    int ret;
 	    struct fi_cq_data_entry comp;
 	    /* Read send queue */
-	    ret = fi_cq_read((struct fid_cq *) fabd->cq_array[i], &comp, 1);
+	    ret = fi_cq_read((struct fid_cq *)fabd->cq_array[i], &comp, 1);
 	    if (ret < 0 && ret != -FI_EAGAIN) {
 		FT_PRINTERR("fi_cq_read", ret);
 		cq_readerr((struct fid_cq *)fabd->cq_array[i], "scq");
@@ -1077,29 +1096,30 @@ handle_completions(fabric_client_data_ptr fabd, fd_set *readset)
 	}
     }
 }
-		
+
 
 static void
 pull_thread(fabric_client_data_ptr fabd)
 {
-//    thread_setup();  /* extract wait fd, other? */
-//    CMtrans_services svc = fabd->svc;
-    while(fabd->thread_should_run) {
+    //    thread_setup();  /* extract wait fd, other? */
+    //    CMtrans_services svc = fabd->svc;
+    while (fabd->thread_should_run) {
 	struct timeval now, delay;
 	fd_set readset;
 	gettimeofday(&now, NULL);
 	if (in_pull_period(fabd, &now)) {
-	    while (can_do_something(fabd));
-        }
+	    while (can_do_something(fabd))
+		;
+	}
 	/* calculate time to next wake */
-	/* sleep until something happens, *or* the next pull period begins */ 
+	/* sleep until something happens, *or* the next pull period begins */
 	delay = delay_until_wake(fabd, &now);
 	readset = fabd->readset;
 	if (fabd->ncqs == 0) {
 	    /* we're just waiting on wake fd */
-	    select(fabd->nfds+1, &readset, NULL, NULL, &delay);
+	    select(fabd->nfds + 1, &readset, NULL, NULL, &delay);
 	} else if (fi_trywait(fabd->fab, &fabd->cq_array[0], fabd->ncqs) == FI_SUCCESS) {
-	    select(fabd->nfds+1, &readset, NULL, NULL, &delay);
+	    select(fabd->nfds + 1, &readset, NULL, NULL, &delay);
 	    if (FD_ISSET(fabd->wake_read_fd, &readset)) {
 		/* read and discard wake byte */
 		char buffer;
@@ -1114,15 +1134,16 @@ pull_thread(fabric_client_data_ptr fabd)
 	    handle_completions(fabd, NULL);
 	}
     }
-//    thread_free_resources;
+    //    thread_free_resources;
 }
 
 /*
  * handle a pull request message 
  */
-static void handle_request(CMtrans_services svc,
-                           fabric_conn_data_ptr fcd,
-                           struct control_message *msg)
+static void
+handle_request(CMtrans_services svc,
+	       fabric_conn_data_ptr fcd,
+	       struct control_message *msg)
 {
     //handling the request message
     if (fcd->fabd->avail) {
@@ -1130,116 +1151,117 @@ static void handle_request(CMtrans_services svc,
 	wake_pull_thread(fcd->fabd);
     } else {
 	/* immediate pull and handle */
-	(void) perform_pull(svc, fcd, msg);
+	(void)perform_pull(svc, fcd, msg);
     }
 }
 
-void cq_readerr(struct fid_cq *cq, char *cq_str)
-{ 
-	struct fi_cq_err_entry cq_err;
-	const char *err_str;
-	int ret;
+void
+cq_readerr(struct fid_cq *cq, char *cq_str)
+{
+    struct fi_cq_err_entry cq_err;
+    const char *err_str;
+    int ret;
 
-	ret = fi_cq_readerr(cq, &cq_err, 0);
-	if (ret < 0)
-		FT_PRINTERR("fi_cq_readerr", ret);
+    ret = fi_cq_readerr(cq, &cq_err, 0);
+    if (ret < 0)
+	FT_PRINTERR("fi_cq_readerr", ret);
 
-	err_str = fi_cq_strerror(cq, cq_err.prov_errno, cq_err.err_data, NULL, 0);
-	fprintf(stderr, "%s %s (%d)\n", cq_str, err_str, cq_err.prov_errno);
+    err_str = fi_cq_strerror(cq, cq_err.prov_errno, cq_err.err_data, NULL, 0);
+    fprintf(stderr, "%s %s (%d)\n", cq_str, err_str, cq_err.prov_errno);
 }
 
 void
 CMFABRIC_data_available(transport_entry trans, CMConnection conn)
-{    
-	fabric_client_data_ptr fabd = (fabric_client_data_ptr) trans->trans_data;
-	CMtrans_services svc = fabd->svc;
-	struct control_message *msg;
-	fabric_conn_data_ptr fcd;
-	int ret, call_data_available;
-	CMbuffer CMbuffer_to_return = NULL;
-	struct fid **fids = malloc(sizeof(fids[0]));
-	fcd = (fabric_conn_data_ptr) svc->get_transport_data(conn);
-	fids[0] = &fcd->rcq->fid;
-	fabd->trans = trans;
+{
+    fabric_client_data_ptr fabd = (fabric_client_data_ptr)trans->trans_data;
+    CMtrans_services svc = fabd->svc;
+    struct control_message *msg;
+    fabric_conn_data_ptr fcd;
+    int ret, call_data_available;
+    CMbuffer CMbuffer_to_return = NULL;
+    struct fid **fids = malloc(sizeof(fids[0]));
+    fcd = (fabric_conn_data_ptr)svc->get_transport_data(conn);
+    fids[0] = &fcd->rcq->fid;
+    fabd->trans = trans;
 
-	svc->trace_out(fabd->cm, "At the beginning of CMFabric_data_available: ");
-	ret = fi_trywait(fcd->fabd->fab, fids, 1);
-	switch (ret) {
-	case FI_SUCCESS:
-	    svc->trace_out(fabd->cm, "Try wait on rcq returned FI_SUCCESS");
-	    break;
-	case -FI_EAGAIN:
-	    svc->trace_out(fabd->cm, "Try wait on rcq returned FI_EAGAIN, read cq events");
-	    break;
-	default:
-	    svc->trace_out(fabd->cm, "Try wait on rcq returned %d", ret);
+    svc->trace_out(fabd->cm, "At the beginning of CMFabric_data_available: ");
+    ret = fi_trywait(fcd->fabd->fab, fids, 1);
+    switch (ret) {
+    case FI_SUCCESS:
+	svc->trace_out(fabd->cm, "Try wait on rcq returned FI_SUCCESS");
+	break;
+    case -FI_EAGAIN:
+	svc->trace_out(fabd->cm, "Try wait on rcq returned FI_EAGAIN, read cq events");
+	break;
+    default:
+	svc->trace_out(fabd->cm, "Try wait on rcq returned %d", ret);
+    }
+    {
+	struct fi_cq_data_entry comp;
+	ret = fi_cq_read(fcd->rcq, &comp, 1);
+	if (ret == -FI_EAGAIN) {
+	    return;
 	}
-	{
-	    struct fi_cq_data_entry comp;
-		ret = fi_cq_read(fcd->rcq, &comp, 1);
-		if (ret == -FI_EAGAIN) {
-		    return;
-		}
-		if (ret < 0 && ret != -FI_EAGAIN) {
-			if (ret == -FI_EAVAIL) {
-				cq_readerr(fcd->rcq, "rcq");
-			} else {
-				FT_PRINTERR("fi_cq_read", ret);
-				return;
-			}
-			return;
-		} else if (ret > 0) {
-		    //
-		}
-		svc->trace_out(fabd->cm, "FI_RECV Completion op_context is %p, flags %lx, len %ld, buf %p, data %lx\n",
+	if (ret < 0 && ret != -FI_EAGAIN) {
+	    if (ret == -FI_EAVAIL) {
+		cq_readerr(fcd->rcq, "rcq");
+	    } else {
+		FT_PRINTERR("fi_cq_read", ret);
+		return;
+	    }
+	    return;
+	} else if (ret > 0) {
+	    //
+	}
+	svc->trace_out(fabd->cm, "FI_RECV Completion op_context is %p, flags %lx, len %ld, buf %p, data %lx\n",
 		       comp.op_context, comp.flags, comp.len, comp.buf, comp.data);
-	}
+    }
 
-	fcd = (fabric_conn_data_ptr) svc->get_transport_data(conn);
-	msg = (struct control_message *) fcd->mapped_recv_buf;
-	svc->trace_out(fcd->fabd->cm, "CMFABRIC data available type = %s(%d)", 
-		       msg_string[msg->type], msg->type);
+    fcd = (fabric_conn_data_ptr)svc->get_transport_data(conn);
+    msg = (struct control_message *)fcd->mapped_recv_buf;
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC data available type = %s(%d)",
+		   msg_string[msg->type], msg->type);
 
-	call_data_available = 0;
-	CMbuffer_to_return = NULL;
-	switch(msg->type) {
-	case msg_piggyback: {
-	    	int offset = msg_offset();
-		fcd->read_buffer_len = msg->u.pb.total_length - offset;
-		svc->trace_out(fcd->fabd->cm, "CMFABRIC received piggyback msg of length %d, added to read_buffer", 
-			       fcd->read_buffer_len);
-		
-		fcd->read_buf = fcd->fabd->svc->get_data_buffer(trans->cm, fcd->read_buffer_len);
-		memcpy(fcd->read_buf->buffer, &msg->u.pb.body[0], fcd->read_buffer_len);
-		fcd->read_offset = 0;
+    call_data_available = 0;
+    CMbuffer_to_return = NULL;
+    switch (msg->type) {
+    case msg_piggyback: {
+	int offset = msg_offset();
+	fcd->read_buffer_len = msg->u.pb.total_length - offset;
+	svc->trace_out(fcd->fabd->cm, "CMFABRIC received piggyback msg of length %d, added to read_buffer",
+		       fcd->read_buffer_len);
 
-		CMbuffer_to_return = fcd->read_buf;
-		call_data_available = 1;
-		break;
-	}
-	case msg_response:
-		handle_response(svc, fcd, msg);
-		break;
-	case msg_request:
-		handle_request(svc, fcd, msg);
-		call_data_available = 1;
-		CMbuffer_to_return = fcd->read_buf;
-		break;
-	default:
-		printf("Bad message type %d\n", msg->type);
-	}
-	/* post the next receive before relinquishing control */
-	ret = fi_recv(fcd->conn_ep, fcd->mapped_recv_buf, fcd->buffer_size, fi_mr_desc(fcd->read_mr), 0, fcd->mapped_recv_buf);
-	if (ret)
-		FT_PRINTERR("fi_recv", ret);
+	fcd->read_buf = fcd->fabd->svc->get_data_buffer(trans->cm, fcd->read_buffer_len);
+	memcpy(fcd->read_buf->buffer, &msg->u.pb.body[0], fcd->read_buffer_len);
+	fcd->read_offset = 0;
 
-	if (call_data_available) {
-	    trans->data_available(trans, conn);
-	}
-	if (CMbuffer_to_return) {
-	    svc->return_data_buffer(trans->cm, CMbuffer_to_return);
-	}
-	svc->trace_out(fcd->fabd->cm, "CMFABRIC data_available returning");
+	CMbuffer_to_return = fcd->read_buf;
+	call_data_available = 1;
+	break;
+    }
+    case msg_response:
+	handle_response(svc, fcd, msg);
+	break;
+    case msg_request:
+	handle_request(svc, fcd, msg);
+	call_data_available = 1;
+	CMbuffer_to_return = fcd->read_buf;
+	break;
+    default:
+	printf("Bad message type %d\n", msg->type);
+    }
+    /* post the next receive before relinquishing control */
+    ret = fi_recv(fcd->conn_ep, fcd->mapped_recv_buf, fcd->buffer_size, fi_mr_desc(fcd->read_mr), 0, fcd->mapped_recv_buf);
+    if (ret)
+	FT_PRINTERR("fi_recv", ret);
+
+    if (call_data_available) {
+	trans->data_available(trans, conn);
+    }
+    if (CMbuffer_to_return) {
+	svc->return_data_buffer(trans->cm, CMbuffer_to_return);
+    }
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC data_available returning");
 }
 
 static int server_connect(fabric_conn_data_ptr fcd);
@@ -1250,8 +1272,8 @@ static int server_connect(fabric_conn_data_ptr fcd);
 static void
 fabric_accept_conn(void *void_trans, void *void_conn_sock)
 {
-    transport_entry trans = (transport_entry) void_trans;
-    fabric_client_data_ptr fabd = (fabric_client_data_ptr) trans->trans_data;
+    transport_entry trans = (transport_entry)void_trans;
+    fabric_client_data_ptr fabd = (fabric_client_data_ptr)trans->trans_data;
     CMtrans_services svc = fabd->svc;
     fabric_conn_data_ptr fcd;
     int fd, ret;
@@ -1274,10 +1296,10 @@ fabric_accept_conn(void *void_trans, void *void_conn_sock)
 
     sock_len = sizeof(sock_addr);
     memset(&sock_addr, 0, sock_len);
-//    getsockname(sock, (struct sockaddr *) &sock_addr, &sock_len);
-//    int_port_num = ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
-//    add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
-//	     (attr_value) (long)int_port_num);
+    //    getsockname(sock, (struct sockaddr *) &sock_addr, &sock_len);
+    //    int_port_num = ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
+    //    add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
+    //	     (attr_value) (long)int_port_num);
 
     memset(&sock_addr, 0, sizeof(sock_addr));
     sock_len = sizeof(sock_addr);
@@ -1307,21 +1329,21 @@ fabric_accept_conn(void *void_trans, void *void_conn_sock)
 	svc->trace_out(fabd->cm, "Accepted CMFABRIC socket connection from UNKNOWN host");
     }
 
-    
-    if ((ret = fi_control (&fcd->rcq->fid, FI_GETWAIT, (void *) &fd))) {
+
+    if ((ret = fi_control(&fcd->rcq->fid, FI_GETWAIT, (void *)&fd))) {
 	FT_PRINTERR("fi_control(FI_GETWAIT)", ret);
     }
     add_attr(conn_attr_list, CM_FD, Attr_Int4,
-	     (attr_value) (long)fd);
+	     (attr_value)(long)fd);
 
     svc->trace_out(fabd->cm, "Cmfabric Adding trans->data_available as action on fd %d", fd);
-    svc->fd_add_select(fabd->cm, fd, (select_list_func) CMFABRIC_data_available,
-		       (void *) trans, (void *) conn);
+    svc->fd_add_select(fabd->cm, fd, (select_list_func)CMFABRIC_data_available,
+		       (void *)trans, (void *)conn);
 
     svc->trace_out(fabd->cm, "Falling out of accept conn\n");
     free_attr_list(conn_attr_list);
     fcd->fd = fd;
-    if ((ret = fi_control (&fcd->scq->fid, FI_GETWAIT, (void *) &fcd->sfd))) {
+    if ((ret = fi_control(&fcd->scq->fid, FI_GETWAIT, (void *)&fcd->sfd))) {
 	FT_PRINTERR("fi_control(FI_GETWAIT)", ret);
     }
 }
@@ -1332,8 +1354,8 @@ fabric_accept_conn(void *void_trans, void *void_conn_sock)
 static void
 fabric_service_incoming(void *void_trans, void *void_eq)
 {
-    transport_entry trans = (transport_entry) void_trans;
-    fabric_client_data_ptr fabd = (fabric_client_data_ptr) trans->trans_data;
+    transport_entry trans = (transport_entry)void_trans;
+    fabric_client_data_ptr fabd = (fabric_client_data_ptr)trans->trans_data;
     struct fi_eq_cm_entry entry;
     uint32_t event;
     ssize_t rd;
@@ -1345,20 +1367,19 @@ fabric_service_incoming(void *void_trans, void *void_eq)
 	    int rc = fi_eq_readerr(fabd->cmeq, &error, 0);
 	    if (rc) {
 		char buf[1024];
-		fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno,
-      error.err_data, buf, 1024));
+		fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno, error.err_data, buf, 1024));
 	    }
 	} else {
 	    FT_PRINTERR("fi_eq_sread", rd);
 	}
 	return;
     }
-    
+
     if (event == FI_CONNREQ) {
 	fabric_accept_conn(void_trans, void_eq);
     } else {
 	rd = fi_eq_sread(fabd->cmeq, &event, &entry, sizeof entry, -1, 0);
-	if (event == FI_SHUTDOWN){
+	if (event == FI_SHUTDOWN) {
 	    fabd->svc->trace_out(fabd->cm, "CMFABRIC got a shutdown event for some conn, who knows which one?\n");
 	} else {
 	    printf("Unexpected event in service incoming,%s %d\n", fi_tostr(&event, FI_TYPE_EQ_EVENT), event);
@@ -1369,18 +1390,20 @@ fabric_service_incoming(void *void_trans, void *void_eq)
 extern void
 libcmfabric_LTX_shutdown_conn(CMtrans_services svc, fabric_conn_data_ptr fcd)
 {
-	svc->trace_out(fcd->fabd->cm, "CMFABRIC shutdown_conn, removing select %d\n",
-	               fcd->fd);
-	svc->fd_remove_select(fcd->fabd->cm, fcd->fd);
-	close(fcd->fd);
-	//free(fcd->remote_host);
-	//free(fcd->read_buffer);
-	if (fcd->last_write.iov) free(fcd->last_write.iov);
-	free(fcd);
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC shutdown_conn, removing select %d\n",
+		   fcd->fd);
+    svc->fd_remove_select(fcd->fabd->cm, fcd->fd);
+    close(fcd->fd);
+    //free(fcd->remote_host);
+    //free(fcd->read_buffer);
+    if (fcd->last_write.iov)
+	free(fcd->last_write.iov);
+    free(fcd);
 }
 
 
-static int client_connect(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs, fabric_conn_data_ptr fcd)
+static int
+client_connect(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs, fabric_conn_data_ptr fcd)
 {
     fabric_client_data_ptr fabd = fcd->fabd;
     struct fi_eq_cm_entry entry;
@@ -1394,15 +1417,14 @@ static int client_connect(CManager cm, CMtrans_services svc, transport_entry tra
     int i;
 
     /* Get fabric info */
-    if (!get_int_attr(attrs, CM_IP_ADDR,(int*) & dest_ip.s_addr)) {
+    if (!get_int_attr(attrs, CM_IP_ADDR, (int *)&dest_ip.s_addr)) {
 	svc->trace_out(cm, "CMFABRIC transport found no IP_ADDR attribute");
     } else {
 	host_rep = malloc(16);
 	dest_ip.s_addr = htonl(dest_ip.s_addr);
 	sprintf(host_rep, "%s", inet_ntoa(dest_ip));
-
     }
-    if (!get_int_attr(attrs, CM_IP_PORT, (int*) & int_port_num)) {
+    if (!get_int_attr(attrs, CM_IP_PORT, (int *)&int_port_num)) {
 	svc->trace_out(cm, "CMFABRIC transport found no IP_PORT attribute");
     } else {
 	dst_port = malloc(10);
@@ -1412,15 +1434,15 @@ static int client_connect(CManager cm, CMtrans_services svc, transport_entry tra
     if (!get_string_attr(attrs, CM_IP_HOSTNAME, &host_name)) {
 	svc->trace_out(cm, "CMFABRIC transport found no IP_HOSTNAME attribute");
     } else {
-      host_rep = malloc(strlen(host_name));
-      for (i = 0; i < (strlen(host_name)/2); i++) {
-	sscanf(&host_name[i*2], "%2hhx", &host_rep[i]);
-      }
-      /* printf("name len is %d\n", (int)strlen(host_name)/2); */
-      /* for(i = 0; i < strlen(host_name)/2; i++) { */
-      /* 	printf("%02x", (unsigned char) host_rep[i]); */
-      /* } */
-      /* printf(" done\n"); */
+	host_rep = malloc(strlen(host_name));
+	for (i = 0; i < (strlen(host_name) / 2); i++) {
+	    sscanf(&host_name[i * 2], "%2hhx", &host_rep[i]);
+	}
+	/* printf("name len is %d\n", (int)strlen(host_name)/2); */
+	/* for(i = 0; i < strlen(host_name)/2; i++) { */
+	/* 	printf("%02x", (unsigned char) host_rep[i]); */
+	/* } */
+	/* printf(" done\n"); */
     }
     ret = fi_getinfo(FT_FIVERSION, host_rep, dst_port, 0, fabd->hints, &fi);
     svc->trace_out(cm, "%s return value fi is %s\n", "client", fi_tostr(fi, FI_TYPE_INFO));
@@ -1442,7 +1464,7 @@ static int client_connect(CManager cm, CMtrans_services svc, transport_entry tra
 	FT_PRINTERR("fi_domain", ret);
 	goto err2;
     }
-	
+
     ret = alloc_cm_res(fabd);
     if (ret)
 	goto err4;
@@ -1461,7 +1483,7 @@ static int client_connect(CManager cm, CMtrans_services svc, transport_entry tra
 	FT_PRINTERR("fi_connect", ret);
 	goto err6;
     }
-    
+
     /* Wait for the connection to be established */
     rd = fi_eq_sread(fabd->cmeq, &event, &entry, sizeof entry, -1, 0);
     if (rd != sizeof entry) {
@@ -1470,8 +1492,7 @@ static int client_connect(CManager cm, CMtrans_services svc, transport_entry tra
 	    int rc = fi_eq_readerr(fabd->cmeq, &error, 0);
 	    if (rc) {
 		char buf[1024];
-		fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno,
-      error.err_data, buf, 1024));
+		fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno, error.err_data, buf, 1024));
 	    }
 	} else {
 	    FT_PRINTERR("fi_eq_sread", rd);
@@ -1503,65 +1524,64 @@ err0:
 }
 
 static int
-initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs, 
+initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs,
 	      fabric_conn_data_ptr fcd, attr_list conn_attr_list, int no_more_redirect)
 {
-	int int_port_num;
-	fabric_client_data_ptr fabd = (fabric_client_data_ptr) trans->trans_data;
-	char *host_name;
-	int remote_IP = -1;
-	static int host_ip = 0;
+    int int_port_num;
+    fabric_client_data_ptr fabd = (fabric_client_data_ptr)trans->trans_data;
+    char *host_name;
+    int remote_IP = -1;
+    static int host_ip = 0;
 
-	//fabric stuff
+    //fabric stuff
 
-	if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-	                /* value pointer */ (attr_value *)(long) & host_name)) {
-		svc->trace_out(cm, "CMFABRIC transport found no IP_HOST attribute");
-		host_name = NULL;
-	} else {
-		svc->trace_out(cm, "CMFABRIC transport connect to host %s", host_name);
-	}
-	if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-	                /* value pointer */ (attr_value *)(long) & host_ip)) {
-		svc->trace_out(cm, "CMFABRIC transport found no IP_ADDR attribute");
-		/* wasn't there */
-		host_ip = 0;
-	} else {
-		svc->trace_out(cm, "CMFABRIC transport connect to host_IP %lx", host_ip);
-	}
+    if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
+		    /* value pointer */ (attr_value *)(long)&host_name)) {
+	svc->trace_out(cm, "CMFABRIC transport found no IP_HOST attribute");
+	host_name = NULL;
+    } else {
+	svc->trace_out(cm, "CMFABRIC transport connect to host %s", host_name);
+    }
+    if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
+		    /* value pointer */ (attr_value *)(long)&host_ip)) {
+	svc->trace_out(cm, "CMFABRIC transport found no IP_ADDR attribute");
+	/* wasn't there */
+	host_ip = 0;
+    } else {
+	svc->trace_out(cm, "CMFABRIC transport connect to host_IP %lx", host_ip);
+    }
 
-	if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-	                /* value pointer */ (attr_value *)(long) & int_port_num)) {
-		svc->trace_out(cm, "CMFABRIC transport found no IP_PORT attribute");
-//		return -1;
-	} else {
-		svc->trace_out(cm, "CMFABRIC transport connect to port %d", int_port_num);
-	}
+    if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
+		    /* value pointer */ (attr_value *)(long)&int_port_num)) {
+	svc->trace_out(cm, "CMFABRIC transport found no IP_PORT attribute");
+	//		return -1;
+    } else {
+	svc->trace_out(cm, "CMFABRIC transport connect to port %d", int_port_num);
+    }
 
-	client_connect(cm, svc, trans, attrs, fcd);
+    client_connect(cm, svc, trans, attrs, fcd);
 
 
-//here we write out the connection port to the other side. 
-//for sockets thats all thats required. For IB we can use this to exchange information about the 
-//IB parameters for the other side
+    //here we write out the connection port to the other side.
+    //for sockets thats all thats required. For IB we can use this to exchange information about the
+    //IB parameters for the other side
 
-	svc->trace_out(cm, "--> Connection established");
-	fcd->remote_host = host_name == NULL ? NULL : strdup(host_name);
-	fcd->remote_IP = remote_IP;
-	fcd->remote_contact_port = int_port_num;
-	fcd->fd = 0;
-	fcd->fabd = fabd;
+    svc->trace_out(cm, "--> Connection established");
+    fcd->remote_host = host_name == NULL ? NULL : strdup(host_name);
+    fcd->remote_IP = remote_IP;
+    fcd->remote_contact_port = int_port_num;
+    fcd->fd = 0;
+    fcd->fabd = fabd;
 
-	memset(&fcd->last_write, 0, sizeof(rinfo));
-	fcd->infocount = 0;
+    memset(&fcd->last_write, 0, sizeof(rinfo));
+    fcd->infocount = 0;
 
-    
 
-	add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
-	         (attr_value) (long)int_port_num);
-	add_attr(conn_attr_list, CM_PEER_IP, Attr_Int4,
-	         (attr_value) (long)fcd->remote_IP);
-/*	if (getpeername(sock, &sock_addr.s, &sock_len) == 0) {
+    add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
+	     (attr_value)(long)int_port_num);
+    add_attr(conn_attr_list, CM_PEER_IP, Attr_Int4,
+	     (attr_value)(long)fcd->remote_IP);
+    /*	if (getpeername(sock, &sock_addr.s, &sock_len) == 0) {
 		int_port_num = ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
 		add_attr(conn_attr_list, CM_PEER_CONN_PORT, Attr_Int4,
 		         (attr_value) (long)int_port_num);
@@ -1578,8 +1598,8 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 		}
 	}
 */
-	svc->trace_out(fabd->cm, "Falling out of init conn\n");
-	return 1;
+    svc->trace_out(fabd->cm, "Falling out of init conn\n");
+    return 1;
 }
 
 /* 
@@ -1602,19 +1622,19 @@ libcmfabric_LTX_initiate_conn(CManager cm, CMtrans_services svc, transport_entry
 	return NULL;
 
     add_attr(conn_attr_list, CM_PEER_LISTEN_PORT, Attr_Int4,
-	     (attr_value) (long)fcd->remote_contact_port);
+	     (attr_value)(long)fcd->remote_contact_port);
     conn = svc->connection_create(trans, fcd, conn_attr_list);
     fcd->conn = conn;
 
-    if ((ret = fi_control (&fcd->rcq->fid, FI_GETWAIT, (void *) &fd))) {
+    if ((ret = fi_control(&fcd->rcq->fid, FI_GETWAIT, (void *)&fd))) {
 	FT_PRINTERR("fi_control(FI_GETWAIT)", ret);
     }
     svc->trace_out(cm, "Cmfabric Adding trans->data_available as action on fd %d", fd);
-    svc->fd_add_select(cm, fd, (select_list_func) CMFABRIC_data_available,
-		       (void *) trans, (void *) conn);
+    svc->fd_add_select(cm, fd, (select_list_func)CMFABRIC_data_available,
+		       (void *)trans, (void *)conn);
 
     fcd->fd = fd;
-    if ((ret = fi_control (&fcd->scq->fid, FI_GETWAIT, (void *) &fcd->sfd))) {
+    if ((ret = fi_control(&fcd->scq->fid, FI_GETWAIT, (void *)&fcd->sfd))) {
 	FT_PRINTERR("fi_control(FI_GETWAIT)", ret);
     }
     return conn;
@@ -1641,21 +1661,23 @@ libcmfabric_LTX_self_check(CManager cm, CMtrans_services svc, transport_entry tr
 		  NULL, svc->trace_out, (void *)cm);
 
     if (IP == 0) {
-	if (IP == 0) IP = INADDR_LOOPBACK;
+	if (IP == 0)
+	    IP = INADDR_LOOPBACK;
     }
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *)(long) & host_name)) {
+		    /* value pointer */ (attr_value *)(long)&host_name)) {
 	svc->trace_out(cm, "CMself check CMFABRIC transport found no IP_HOST attribute");
 	host_name = NULL;
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *)(long) & host_addr)) {
+		    /* value pointer */ (attr_value *)(long)&host_addr)) {
 	svc->trace_out(cm, "CMself check CMFABRIC transport found no IP_ADDR attribute");
-	if (host_name == NULL) return 0;
+	if (host_name == NULL)
+	    return 0;
 	host_addr = 0;
     }
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *)(long) & int_port_num)) {
+		    /* value pointer */ (attr_value *)(long)&int_port_num)) {
 	svc->trace_out(cm, "CMself check CMFABRIC transport found no IP_PORT attribute");
 	return 0;
     }
@@ -1679,196 +1701,201 @@ extern int
 libcmfabric_LTX_connection_eq(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs, fabric_conn_data_ptr fcd)
 {
 
-	int int_port_num;
-	int requested_IP = -1;
-	char *host_name = NULL;
+    int int_port_num;
+    int requested_IP = -1;
+    char *host_name = NULL;
 
-	if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-	                /* value pointer */ (attr_value *)(long) & host_name)) {
-		svc->trace_out(cm, "CMFABRIC transport found no IP_HOST attribute");
-	}
-	if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-	                /* value pointer */ (attr_value *)(long) & int_port_num)) {
-		svc->trace_out(cm, "Conn Eq CMFABRIC transport found no IP_PORT attribute");
-		return 0;
-	}
-	if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-	                /* value pointer */ (attr_value *)(long) & requested_IP)) {
-		svc->trace_out(cm, "CMFABRIC transport found no IP_ADDR attribute");
-	}
-	if (requested_IP == -1) {
-		check_host(host_name, (void *) &requested_IP);
-		requested_IP = ntohl(requested_IP);
-		svc->trace_out(cm, "IP translation for hostname %s is %x", host_name,
-		               requested_IP);
-	}
-
-	svc->trace_out(cm, "Socket Conn_eq comparing IP/ports %x/%d and %x/%d",
-	               fcd->remote_IP, fcd->remote_contact_port,
-	               requested_IP, int_port_num);
-	if ((fcd->remote_IP == requested_IP) &&
-	    (fcd->remote_contact_port == int_port_num)) {
-		svc->trace_out(cm, "Socket Conn_eq returning TRUE");
-		return 1;
-	}
-	svc->trace_out(cm, "Socket Conn_eq returning FALSE");
+    if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
+		    /* value pointer */ (attr_value *)(long)&host_name)) {
+	svc->trace_out(cm, "CMFABRIC transport found no IP_HOST attribute");
+    }
+    if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
+		    /* value pointer */ (attr_value *)(long)&int_port_num)) {
+	svc->trace_out(cm, "Conn Eq CMFABRIC transport found no IP_PORT attribute");
 	return 0;
+    }
+    if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
+		    /* value pointer */ (attr_value *)(long)&requested_IP)) {
+	svc->trace_out(cm, "CMFABRIC transport found no IP_ADDR attribute");
+    }
+    if (requested_IP == -1) {
+	check_host(host_name, (void *)&requested_IP);
+	requested_IP = ntohl(requested_IP);
+	svc->trace_out(cm, "IP translation for hostname %s is %x", host_name,
+		       requested_IP);
+    }
+
+    svc->trace_out(cm, "Socket Conn_eq comparing IP/ports %x/%d and %x/%d",
+		   fcd->remote_IP, fcd->remote_contact_port,
+		   requested_IP, int_port_num);
+    if ((fcd->remote_IP == requested_IP) &&
+	(fcd->remote_contact_port == int_port_num)) {
+	svc->trace_out(cm, "Socket Conn_eq returning TRUE");
+	return 1;
+    }
+    svc->trace_out(cm, "Socket Conn_eq returning FALSE");
+    return 0;
 }
 
 
-static void free_lres(fabric_client_data_ptr fd)
+static void
+free_lres(fabric_client_data_ptr fd)
 {
-	fi_close(&fd->cmeq->fid);
+    fi_close(&fd->cmeq->fid);
 }
 
-static int alloc_cm_res(fabric_client_data_ptr fd)
+static int
+alloc_cm_res(fabric_client_data_ptr fd)
 {
-	struct fi_eq_attr cm_attr;
-	int ret;
+    struct fi_eq_attr cm_attr;
+    int ret;
 
-	memset(&cm_attr, 0, sizeof cm_attr);
-	cm_attr.wait_obj = FI_WAIT_FD;
-	ret = fi_eq_open(fd->fab, &cm_attr, &fd->cmeq, NULL);
+    memset(&cm_attr, 0, sizeof cm_attr);
+    cm_attr.wait_obj = FI_WAIT_FD;
+    ret = fi_eq_open(fd->fab, &cm_attr, &fd->cmeq, NULL);
+    if (ret)
+	FT_PRINTERR("fi_eq_open", ret);
+
+    return ret;
+}
+
+static void
+free_ep_res(fabric_conn_data_ptr fcd)
+{
+    fi_close(&fcd->conn_ep->fid);
+    fi_close(&fcd->send_mr->fid);
+    fi_close(&fcd->read_mr->fid);
+    fi_close(&fcd->rcq->fid);
+    fi_close(&fcd->scq->fid);
+}
+
+static int
+alloc_ep_res(fabric_conn_data_ptr fcd, struct fi_info *fi)
+{
+    fabric_client_data_ptr fabd = fcd->fabd;
+    struct fi_cq_attr cq_attr;
+    uint64_t access_mode;
+    int ret;
+
+    fcd->buffer_size = PIGGYBACK;
+
+    fcd->read_buf = fabd->svc->get_data_buffer(fabd->cm, MAX(fcd->buffer_size, sizeof(uint64_t)));
+    if (!fcd->read_buf) {
+	perror("malloc");
+	return -1;
+    }
+    fcd->max_credits = 512;
+    memset(&cq_attr, 0, sizeof cq_attr);
+    cq_attr.format = FI_CQ_FORMAT_DATA;
+    cq_attr.size = fcd->max_credits << 1;
+    if (fabd->send_waitset) {
+	cq_attr.wait_obj = FI_WAIT_SET;
+	cq_attr.wait_set = fabd->send_waitset;
+    } else {
+	cq_attr.wait_obj = FI_WAIT_FD;
+    }
+    ret = fi_cq_open(fabd->dom, &cq_attr, &fcd->scq, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_cq_open, on fcd->scq", ret);
+	goto err1;
+    }
+
+    struct fi_cq_attr attrs;
+    memset(&attrs, 0, sizeof(attrs));
+    attrs.format = FI_CQ_FORMAT_DATA;
+    attrs.wait_obj = FI_WAIT_FD;
+    attrs.size = fcd->max_credits << 1;
+    ret = fi_cq_open(fabd->dom, &cq_attr, &fcd->rcq, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_cq_open", ret);
+	goto err2;
+    }
+
+    access_mode = FI_REMOTE_READ;
+    access_mode |= FI_RECV | FI_READ | FI_WRITE | FI_REMOTE_WRITE;
+    fcd->send_buf = malloc(MAX(fcd->buffer_size, sizeof(uint64_t)));
+    fcd->mapped_recv_buf = malloc(MAX(fcd->buffer_size, sizeof(uint64_t)));
+    if (!fcd->send_buf) {
+	perror("malloc");
+	return -1;
+    }
+    ret = fi_mr_reg(fabd->dom, fcd->mapped_recv_buf, MAX(fcd->buffer_size, sizeof(uint64_t)),
+		    access_mode, 0, 0, 0, &fcd->read_mr, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_mr_reg", ret);
+	goto err3;
+    }
+
+    access_mode = FI_REMOTE_WRITE | FI_WRITE;
+    printf("fi_mr_reg length %lu, send_buf %p\n", MAX(fcd->buffer_size, sizeof(uint64_t)), fcd->send_buf);
+    ret = fi_mr_reg(fabd->dom, fcd->send_buf, MAX(fcd->buffer_size, sizeof(uint64_t)),
+		    access_mode, 0, 0, 0, &fcd->send_mr, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_mr_reg", ret);
+	goto err3;
+    }
+
+    ret = fi_endpoint(fabd->dom, fi, &fcd->conn_ep, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_endpoint", ret);
+	goto err4;
+    }
+
+    if (!fabd->cmeq) {
+	ret = alloc_cm_res(fabd);
 	if (ret)
-		FT_PRINTERR("fi_eq_open", ret);
+	    goto err4;
+    }
 
-	return ret;
-}
-
-static void free_ep_res(fabric_conn_data_ptr fcd)
-{
-	fi_close(&fcd->conn_ep->fid);
-	fi_close(&fcd->send_mr->fid);
-	fi_close(&fcd->read_mr->fid);
-	fi_close(&fcd->rcq->fid);
-	fi_close(&fcd->scq->fid);
-}
-
-static int alloc_ep_res(fabric_conn_data_ptr fcd, struct fi_info *fi)
-{
-	fabric_client_data_ptr fabd = fcd->fabd;
-	struct fi_cq_attr cq_attr;
-	uint64_t access_mode;
-	int ret;
-
-	fcd->buffer_size = PIGGYBACK;
-	
-	fcd->read_buf = fabd->svc->get_data_buffer(fabd->cm, MAX(fcd->buffer_size, sizeof(uint64_t)));
-	if (!fcd->read_buf) {
-		perror("malloc");
-		return -1;
-	}
-	fcd->max_credits = 512;
-	memset(&cq_attr, 0, sizeof cq_attr);
-	cq_attr.format = FI_CQ_FORMAT_DATA;
-	cq_attr.size = fcd->max_credits << 1;
-	if (fabd->send_waitset) {
-	    cq_attr.wait_obj = FI_WAIT_SET;
-	    cq_attr.wait_set = fabd->send_waitset;
-	} else {
-	    cq_attr.wait_obj = FI_WAIT_FD;
-	}
-	ret = fi_cq_open(fabd->dom, &cq_attr, &fcd->scq, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_cq_open, on fcd->scq", ret);
-		goto err1;
-	}
-
-	struct fi_cq_attr attrs;
-	memset(&attrs, 0, sizeof(attrs));
-	attrs.format = FI_CQ_FORMAT_DATA;
-	attrs.wait_obj = FI_WAIT_FD;
-	attrs.size = fcd->max_credits << 1;
-	ret = fi_cq_open(fabd->dom, &cq_attr, &fcd->rcq, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_cq_open", ret);
-		goto err2;
-	}
-	
-	access_mode = FI_REMOTE_READ;
-	access_mode |= FI_RECV | FI_READ | FI_WRITE | FI_REMOTE_WRITE;
-	fcd->send_buf = malloc(MAX(fcd->buffer_size, sizeof(uint64_t)));
-	fcd->mapped_recv_buf = malloc(MAX(fcd->buffer_size, sizeof(uint64_t)));
-	if (!fcd->send_buf) {
-		perror("malloc");
-		return -1;
-	}
-	ret = fi_mr_reg(fabd->dom, fcd->mapped_recv_buf, MAX(fcd->buffer_size, sizeof(uint64_t)), 
-			access_mode, 0, 0, 0, &fcd->read_mr, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_mr_reg", ret);
-		goto err3;
-	}
-
-	access_mode = FI_REMOTE_WRITE | FI_WRITE;
-	printf("fi_mr_reg length %lu, send_buf %p\n", MAX(fcd->buffer_size, sizeof(uint64_t)), fcd->send_buf);
-	ret = fi_mr_reg(fabd->dom, fcd->send_buf, MAX(fcd->buffer_size, sizeof(uint64_t)), 
-			access_mode, 0, 0, 0, &fcd->send_mr, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_mr_reg", ret);
-		goto err3;
-	}
-
-	ret = fi_endpoint(fabd->dom, fi, &fcd->conn_ep, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_endpoint", ret);
-		goto err4;
-	}
-
-	if (!fabd->cmeq) {
-		ret = alloc_cm_res(fabd);
-		if (ret)
-			goto err4;
-	}
-
-	return 0;
+    return 0;
 
 err4:
-	fi_close(&fcd->read_mr->fid);
-	fi_close(&fcd->send_mr->fid);
+    fi_close(&fcd->read_mr->fid);
+    fi_close(&fcd->send_mr->fid);
 err3:
-	fi_close(&fcd->rcq->fid);
+    fi_close(&fcd->rcq->fid);
 err2:
-	fi_close(&fcd->scq->fid);
+    fi_close(&fcd->scq->fid);
 err1:
-	free(fcd->send_buf);
-	return ret;
+    free(fcd->send_buf);
+    return ret;
 }
 
-static int bind_ep_res(fabric_conn_data_ptr fcd)
+static int
+bind_ep_res(fabric_conn_data_ptr fcd)
 {
-	int ret;
+    int ret;
 
-	ret = fi_ep_bind(fcd->conn_ep, &fcd->fabd->cmeq->fid, 0);
-	if (ret) {
-		FT_PRINTERR("fi_ep_bind", ret);
-		return ret;
-	}
-
-	ret = fi_ep_bind(fcd->conn_ep, &fcd->scq->fid, FI_SEND);
-	if (ret) {
-		FT_PRINTERR("fi_ep_bind", ret);
-		return ret;
-	}
-
-	ret = fi_ep_bind(fcd->conn_ep, &fcd->rcq->fid, FI_RECV);
-	if (ret) {
-		FT_PRINTERR("fi_ep_bind", ret);
-		return ret;
-	}
-
-	ret = fi_enable(fcd->conn_ep);
-	if (ret) {
-		FT_PRINTERR("fi_enable", ret);
-		return ret;
-	}
-	
-	/* Post the first recv buffer */
-	ret = fi_recv(fcd->conn_ep, fcd->mapped_recv_buf, fcd->buffer_size, fi_mr_desc(fcd->read_mr), 0, fcd->mapped_recv_buf);
-	if (ret)
-		FT_PRINTERR("fi_recv", ret);
-
+    ret = fi_ep_bind(fcd->conn_ep, &fcd->fabd->cmeq->fid, 0);
+    if (ret) {
+	FT_PRINTERR("fi_ep_bind", ret);
 	return ret;
+    }
+
+    ret = fi_ep_bind(fcd->conn_ep, &fcd->scq->fid, FI_SEND);
+    if (ret) {
+	FT_PRINTERR("fi_ep_bind", ret);
+	return ret;
+    }
+
+    ret = fi_ep_bind(fcd->conn_ep, &fcd->rcq->fid, FI_RECV);
+    if (ret) {
+	FT_PRINTERR("fi_ep_bind", ret);
+	return ret;
+    }
+
+    ret = fi_enable(fcd->conn_ep);
+    if (ret) {
+	FT_PRINTERR("fi_enable", ret);
+	return ret;
+    }
+
+    /* Post the first recv buffer */
+    ret = fi_recv(fcd->conn_ep, fcd->mapped_recv_buf, fcd->buffer_size, fi_mr_desc(fcd->read_mr), 0, fcd->mapped_recv_buf);
+    if (ret)
+	FT_PRINTERR("fi_recv", ret);
+
+    return ret;
 }
 
 
@@ -1883,19 +1910,19 @@ typedef struct {
     /* struct fid_cntr   *rma_ctr; */
 
     /* Queryable limits */
-    uint64_t        max_buffered_send;
-    uint64_t        max_buffered_write;
-    uint64_t        max_send;
-    uint64_t        max_write;
-    uint64_t        max_short_send;
-    uint64_t        max_mr_key_size;
-    int             max_windows_bits;
-    int             max_huge_rma_bits;
-    int             max_huge_rmas;
-    int             huge_rma_shift;
-    int             context_shift;
-    size_t          iov_limit;
-    size_t          rma_iov_limit;
+    uint64_t max_buffered_send;
+    uint64_t max_buffered_write;
+    uint64_t max_send;
+    uint64_t max_write;
+    uint64_t max_short_send;
+    uint64_t max_mr_key_size;
+    int max_windows_bits;
+    int max_huge_rma_bits;
+    int max_huge_rmas;
+    int huge_rma_shift;
+    int context_shift;
+    size_t iov_limit;
+    size_t rma_iov_limit;
 
     /* /\* Mutexex and endpoints *\/ */
     /* MPIDI_OFI_cacheline_mutex_t mutexes[4]; */
@@ -1934,9 +1961,10 @@ typedef struct {
     /* int    port_name_tag_mask[MPIR_MAX_CONTEXT_MASK]; */
 } MPIDI_OFI_global_t;
 
-MPIDI_OFI_global_t       MPIDI_Global;
+MPIDI_OFI_global_t MPIDI_Global;
 
-static int server_listen(fabric_client_data_ptr fd, attr_list listen_info)
+static int
+server_listen(fabric_client_data_ptr fd, attr_list listen_info)
 {
     struct fi_info *fi, *prov_use;
     CMtrans_services svc = fd->svc;
@@ -1944,10 +1972,9 @@ static int server_listen(fabric_client_data_ptr fd, attr_list listen_info)
     int attr_port_num;
     char *port_str = NULL;
 
-//    ret = fi_getinfo(FT_FIVERSION, fd->opts.src_addr, fd->opts.src_port, FI_SOURCE,
-//		     fd->hints, &fi);
-    if (listen_info != NULL
-	&& !get_int_attr(listen_info, CM_IP_PORT, &attr_port_num)) {
+    //    ret = fi_getinfo(FT_FIVERSION, fd->opts.src_addr, fd->opts.src_port, FI_SOURCE,
+    //		     fd->hints, &fi);
+    if (listen_info != NULL && !get_int_attr(listen_info, CM_IP_PORT, &attr_port_num)) {
 	attr_port_num = 0;
     } else {
 	if (attr_port_num > USHRT_MAX || attr_port_num < 0) {
@@ -1964,16 +1991,16 @@ static int server_listen(fabric_client_data_ptr fd, attr_list listen_info)
 	(strcmp(fi->fabric_attr->prov_name, "verbs") == 0)) {
 	char host_name[256];
 	fi_freeinfo(fi);
-	
+
 	if (listen_info) {
 	    listen_info = attr_copy_list(listen_info);
 	} else {
 	    listen_info = create_attr_list();
 	}
 	set_string_attr(listen_info, CM_IP_INTERFACE, strdup("ib"));
-	
+
 	svc->trace_out(fd->cm, "CMFabric begin listen, requested port %d", attr_port_num);
-	get_IP_config(host_name, sizeof(host_name), NULL, NULL, NULL, 
+	get_IP_config(host_name, sizeof(host_name), NULL, NULL, NULL,
 		      NULL, listen_info, svc->trace_out, (void *)fd->cm);
 	ret = fi_getinfo(FT_FIVERSION, host_name, port_str, FI_SOURCE, fd->hints, &fi);
 	svc->trace_out(fd->cm, "%s return value fi is %s\n", "server", fi_tostr(fi, FI_TYPE_INFO));
@@ -1982,16 +2009,16 @@ static int server_listen(fabric_client_data_ptr fd, attr_list listen_info)
     } else {
 	svc->trace_out(fd->cm, "%s return value fi is %s\n", "server", fi_tostr(fi, FI_TYPE_INFO));
     }
-	    
+
     prov_use = fi;
-    MPIDI_Global.max_buffered_send  = prov_use->tx_attr->inject_size;
+    MPIDI_Global.max_buffered_send = prov_use->tx_attr->inject_size;
     MPIDI_Global.max_buffered_write = prov_use->tx_attr->inject_size;
-    MPIDI_Global.max_send           = prov_use->ep_attr->max_msg_size;
-    MPIDI_Global.max_write          = prov_use->ep_attr->max_msg_size;
+    MPIDI_Global.max_send = prov_use->ep_attr->max_msg_size;
+    MPIDI_Global.max_write = prov_use->ep_attr->max_msg_size;
     svc->trace_out(fd->cm, "Max send is %ld, max write is %ld\n", MPIDI_Global.max_send, MPIDI_Global.max_write);
     /* MPIDI_Global.iov_limit          = MIN(prov_use->tx_attr->iov_limit,MPIDI_OFI_IOV_MAX); */
     /* MPIDI_Global.rma_iov_limit      = MIN(prov_use->tx_attr->rma_iov_limit,MPIDI_OFI_IOV_MAX); */
-    MPIDI_Global.max_mr_key_size    = prov_use->domain_attr->mr_key_size;
+    MPIDI_Global.max_mr_key_size = prov_use->domain_attr->mr_key_size;
 
     /* if(MPIDI_Global.max_mr_key_size >= 8) { */
     /*     MPIDI_Global.max_windows_bits   = MPIDI_OFI_MAX_WINDOWS_BITS_64; */
@@ -2021,154 +2048,153 @@ static int server_listen(fabric_client_data_ptr fd, attr_list listen_info)
     /*                               FCNAME, */
     /*                               "Key space too small"); */
     /* } */
-	if (ret) {
-		FT_PRINTERR("fi_getinfo", ret);
-		return ret;
-	}
-
-	ret = fi_fabric(fi->fabric_attr, &fd->fab, NULL);
-
-	if (ret) {
-		FT_PRINTERR("fi_fabric", ret);
-		goto err0;
-	}
-
-	struct fi_wait_attr attrs;
-	attrs.wait_obj = FI_WAIT_FD;
-	attrs.flags = 0;
-	ret = fi_wait_open(fd->fab, &attrs, &fd->send_waitset);
-	if (ret) {
-	    /* sigh */
-	    fd->send_waitset = NULL;
-	}
-
-	ret = fi_passive_ep(fd->fab, fi, &fd->listen_ep, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_passive_ep", ret);
-		goto err1;
-	}
-
-	ret = alloc_cm_res(fd);
-	if (ret)
-		goto err2;
-
-	ret = fi_pep_bind(fd->listen_ep, &fd->cmeq->fid, 0);
-	if (ret) {
-		FT_PRINTERR("fi_pep_bind", ret);
-		goto err3;
-	}
-
-
-	ret = fi_listen(fd->listen_ep);
-	if (ret) {
-		FT_PRINTERR("fi_listen", ret);
-		goto err3;
-	}
-
-	fi_freeinfo(fi);
-	return 0;
-err3:
-	free_lres(fd);
-err2:
-	fi_close(&fd->listen_ep->fid);
-err1:
-	fi_close(&fd->fab->fid);
-err0:
-	fi_freeinfo(fi);
+    if (ret) {
+	FT_PRINTERR("fi_getinfo", ret);
 	return ret;
+    }
+
+    ret = fi_fabric(fi->fabric_attr, &fd->fab, NULL);
+
+    if (ret) {
+	FT_PRINTERR("fi_fabric", ret);
+	goto err0;
+    }
+
+    struct fi_wait_attr attrs;
+    attrs.wait_obj = FI_WAIT_FD;
+    attrs.flags = 0;
+    ret = fi_wait_open(fd->fab, &attrs, &fd->send_waitset);
+    if (ret) {
+	/* sigh */
+	fd->send_waitset = NULL;
+    }
+
+    ret = fi_passive_ep(fd->fab, fi, &fd->listen_ep, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_passive_ep", ret);
+	goto err1;
+    }
+
+    ret = alloc_cm_res(fd);
+    if (ret)
+	goto err2;
+
+    ret = fi_pep_bind(fd->listen_ep, &fd->cmeq->fid, 0);
+    if (ret) {
+	FT_PRINTERR("fi_pep_bind", ret);
+	goto err3;
+    }
+
+
+    ret = fi_listen(fd->listen_ep);
+    if (ret) {
+	FT_PRINTERR("fi_listen", ret);
+	goto err3;
+    }
+
+    fi_freeinfo(fi);
+    return 0;
+err3:
+    free_lres(fd);
+err2:
+    fi_close(&fd->listen_ep->fid);
+err1:
+    fi_close(&fd->fab->fid);
+err0:
+    fi_freeinfo(fi);
+    return ret;
 }
 
-static int server_connect(fabric_conn_data_ptr fcd)
+static int
+server_connect(fabric_conn_data_ptr fcd)
 {
-	struct fi_eq_cm_entry entry;
-	uint32_t event;
-	struct fi_info *info = NULL;
-	ssize_t rd;
-	int ret;
-	fabric_client_data_ptr fabd = fcd->fabd;
+    struct fi_eq_cm_entry entry;
+    uint32_t event;
+    struct fi_info *info = NULL;
+    ssize_t rd;
+    int ret;
+    fabric_client_data_ptr fabd = fcd->fabd;
 
-	rd = fi_eq_sread(fabd->cmeq, &event, &entry, sizeof entry, -1, 0);
-	if (rd != sizeof entry) {
-	    if (rd == -FI_EAVAIL) {
-		struct fi_eq_err_entry error = {0};
-		int rc = fi_eq_readerr(fabd->cmeq, &error, 0);
-		if (rc) {
-		    char buf[1024];
-		    fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno,
-									error.err_data, buf, 1024));
-		}
-	    } else {
-		FT_PRINTERR("fi_eq_sread", rd);
+    rd = fi_eq_sread(fabd->cmeq, &event, &entry, sizeof entry, -1, 0);
+    if (rd != sizeof entry) {
+	if (rd == -FI_EAVAIL) {
+	    struct fi_eq_err_entry error = {0};
+	    int rc = fi_eq_readerr(fabd->cmeq, &error, 0);
+	    if (rc) {
+		char buf[1024];
+		fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno, error.err_data, buf, 1024));
 	    }
-	    return (int) rd;
+	} else {
+	    FT_PRINTERR("fi_eq_sread", rd);
 	}
+	return (int)rd;
+    }
 
-	info = entry.info;
-	if (event != FI_CONNREQ) {
-		fprintf(stderr, "Unexpected CM event %d\n", event);
-		ret = -FI_EOTHER;
-		goto err1;
-	}
+    info = entry.info;
+    if (event != FI_CONNREQ) {
+	fprintf(stderr, "Unexpected CM event %d\n", event);
+	ret = -FI_EOTHER;
+	goto err1;
+    }
 
-	ret = fi_domain(fabd->fab, info, &fabd->dom, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_domain", ret);
-		goto err1;
-	}
+    ret = fi_domain(fabd->fab, info, &fabd->dom, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_domain", ret);
+	goto err1;
+    }
 
 
-	ret = fi_endpoint(fabd->dom, info, &fcd->conn_ep, NULL);
-	if (ret) {
-		FT_PRINTERR("fi_endpoint", -ret);
-		goto err1;
-	}
+    ret = fi_endpoint(fabd->dom, info, &fcd->conn_ep, NULL);
+    if (ret) {
+	FT_PRINTERR("fi_endpoint", -ret);
+	goto err1;
+    }
 
-	ret = alloc_ep_res(fcd, info);
-	if (ret)
-		 goto err1;
+    ret = alloc_ep_res(fcd, info);
+    if (ret)
+	goto err1;
 
-	ret = bind_ep_res(fcd);
-	if (ret)
-		goto err3;
+    ret = bind_ep_res(fcd);
+    if (ret)
+	goto err3;
 
-	ret = fi_accept(fcd->conn_ep, NULL, 0);
-	if (ret) {
-		FT_PRINTERR("fi_accept", ret);
-		goto err3;
-	}
+    ret = fi_accept(fcd->conn_ep, NULL, 0);
+    if (ret) {
+	FT_PRINTERR("fi_accept", ret);
+	goto err3;
+    }
 
-	rd = fi_eq_sread(fabd->cmeq, &event, &entry, sizeof entry, -1, 0);
- 	if (rd != sizeof entry) {
-	    if (ret == -FI_EAVAIL) {
-		struct fi_eq_err_entry error = {0};
-		int rc = fi_eq_readerr(fabd->cmeq, &error, 0);
-		if (rc) {
-		    char buf[1024];
-		    fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno,
-									error.err_data, buf, 1024));
-		}
-	    } else {
-		FT_PRINTERR("fi_eq_sread", rd);
+    rd = fi_eq_sread(fabd->cmeq, &event, &entry, sizeof entry, -1, 0);
+    if (rd != sizeof entry) {
+	if (ret == -FI_EAVAIL) {
+	    struct fi_eq_err_entry error = {0};
+	    int rc = fi_eq_readerr(fabd->cmeq, &error, 0);
+	    if (rc) {
+		char buf[1024];
+		fprintf(stderr, "error event: %s\n", fi_eq_strerror(fabd->cmeq, error.prov_errno, error.err_data, buf, 1024));
 	    }
-	    goto err3;
- 	}
+	} else {
+	    FT_PRINTERR("fi_eq_sread", rd);
+	}
+	goto err3;
+    }
 
-	if (event != FI_CONNECTED || entry.fid != &fcd->conn_ep->fid) {
-		fprintf(stderr, "Unexpected CM event %d fid %p (ep %p)\n",
-			event, entry.fid, fcd->conn_ep);
- 		ret = -FI_EOTHER;
- 		goto err3;
- 	}
- 
- 	fi_freeinfo(info);
- 	return 0;
+    if (event != FI_CONNECTED || entry.fid != &fcd->conn_ep->fid) {
+	fprintf(stderr, "Unexpected CM event %d fid %p (ep %p)\n",
+		event, entry.fid, fcd->conn_ep);
+	ret = -FI_EOTHER;
+	goto err3;
+    }
+
+    fi_freeinfo(info);
+    return 0;
 
 err3:
-	free_ep_res(fcd);
+    free_ep_res(fcd);
 err1:
- 	fi_reject(fabd->listen_ep, info->handle, NULL, 0);
- 	fi_freeinfo(info);
- 	return ret;
+    fi_reject(fabd->listen_ep, info->handle, NULL, 0);
+    fi_freeinfo(info);
+    return ret;
 }
 
 /* 
@@ -2194,7 +2220,7 @@ libcmfabric_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transport
     }
 
     addrlen = sizeof(local_addr);
-    ret = fi_getname(&fd->listen_ep->fid, (void*)&local_addr, &addrlen);
+    ret = fi_getname(&fd->listen_ep->fid, (void *)&local_addr, &addrlen);
     IP = ntohl(local_addr.sin_addr.s_addr);
     port_num = ntohs(local_addr.sin_port);
     if (ret) {
@@ -2202,37 +2228,37 @@ libcmfabric_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transport
 	return NULL;
     }
 
-    ret = fi_control (&fd->cmeq->fid, FI_GETWAIT, (void *) &wait_sock);
+    ret = fi_control(&fd->cmeq->fid, FI_GETWAIT, (void *)&wait_sock);
     if (ret) {
 	FT_PRINTERR("fi_control(FI_GETWAIT)", ret);
     } else {
 	svc->trace_out(cm, "Cmfabric Adding fabric_service_incoming as action on fd %d", wait_sock);
 	svc->fd_add_select(cm, wait_sock, fabric_service_incoming,
-			   (void *) trans, (void *) fd->listen_ep);
+			   (void *)trans, (void *)fd->listen_ep);
     }
     {
 	attr_list ret_list;
-	
+
 	svc->trace_out(cm, "CMFABRIC listen succeeded on port %d, fd %d",
 		       port_num, wait_sock);
 	ret_list = create_attr_list();
-	
+
 	fd->listen_port = port_num;
 	add_attr(ret_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup("fabric"));
-	if ((getenv("CMFabricUseHostname") != NULL) || 
+		 (attr_value)strdup("fabric"));
+	if ((getenv("CMFabricUseHostname") != NULL) ||
 	    (getenv("CM_NETWORK") != NULL)) {
 	    add_attr(ret_list, CM_IP_HOSTNAME, Attr_String,
-		     (attr_value) strdup(fd->hostname));
+		     (attr_value)strdup(fd->hostname));
 	} else if (IP == 0) {
-	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4, 
+	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4,
 		     (attr_value)INADDR_LOOPBACK);
 	} else {
 	    add_int_attr(ret_list, CM_IP_ADDR, (int)IP);
 	}
 	add_attr(ret_list, CM_IP_PORT, Attr_Int4,
-		 (attr_value) (long)port_num);
-	
+		 (attr_value)(long)port_num);
+
 	return ret_list;
     }
 }
@@ -2243,8 +2269,8 @@ libcmfabric_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transport
 
 #ifdef NEED_IOVEC_DEFINE
 struct iovec {
-	void *iov_base;
-	size_t iov_len;
+    void *iov_base;
+    size_t iov_len;
 };
 
 #endif
@@ -2252,13 +2278,13 @@ struct iovec {
 extern void
 libcmfabric_LTX_set_write_notify(transport_entry trans, CMtrans_services svc, fabric_conn_data_ptr fcd, int enable)
 {
-	if (enable != 0) {
-		svc->fd_write_select(trans->cm, fcd->fd, (select_list_func) trans->write_possible,
-		                     (void *)trans, (void *) fcd->conn);
-	} else {
-		/* remove entry */
-		svc->fd_write_select(trans->cm, fcd->fd, NULL, NULL, NULL);
-	}   
+    if (enable != 0) {
+	svc->fd_write_select(trans->cm, fcd->fd, (select_list_func)trans->write_possible,
+			     (void *)trans, (void *)fcd->conn);
+    } else {
+	/* remove entry */
+	svc->fd_write_select(trans->cm, fcd->fd, NULL, NULL, NULL);
+    }
 }
 
 
@@ -2270,10 +2296,11 @@ libcmfabric_LTX_read_block_func(CMtrans_services svc, fabric_conn_data_ptr fcd, 
 	CMbuffer tmp = fcd->read_buf;
 	fcd->read_buf = NULL;
 	fcd->read_buffer_len = 0;
-	if (offset_ptr) *offset_ptr = fcd->read_offset;
+	if (offset_ptr)
+	    *offset_ptr = fcd->read_offset;
 	return tmp;
     }
-    return NULL;  
+    return NULL;
 }
 
 
@@ -2283,162 +2310,156 @@ libcmfabric_LTX_read_block_func(CMtrans_services svc, fabric_conn_data_ptr fcd, 
 #endif
 
 extern int
-libcmfabric_LTX_writev_complete_notify_func(CMtrans_services svc, 
-					fabric_conn_data_ptr fcd,
-					void *iovs,
-					int iovcnt,
-					attr_list attrs,
-					CMcompletion_notify_func notify_func,
-					void *notify_client_data)
+libcmfabric_LTX_writev_complete_notify_func(CMtrans_services svc,
+					    fabric_conn_data_ptr fcd,
+					    void *iovs,
+					    int iovcnt,
+					    attr_list attrs,
+					    CMcompletion_notify_func notify_func,
+					    void *notify_client_data)
 {
-    	int fd = fcd->fd;
-	int left = 0;
-	int iget = 0;
-	int i;
-	int can_reuse_mapping = 0;
-	struct iovec * iov = (struct iovec*) iovs, *tmp_iov;
-	rinfo *last_write_request = &fcd->last_write;
-	struct control_message msg; 
-    
-	for (i = 0; i < iovcnt; i++) {
-	    left += iov[i].iov_len;
-	}
+    int fd = fcd->fd;
+    int left = 0;
+    int iget = 0;
+    int i;
+    int can_reuse_mapping = 0;
+    struct iovec *iov = (struct iovec *)iovs, *tmp_iov;
+    rinfo *last_write_request = &fcd->last_write;
+    struct control_message msg;
 
-	svc->trace_out(fcd->fabd->cm, "CMFABRIC writev of %d bytes on fd %d",
-	               left, fd);
-	
-	if (left + msg_offset() < PIGGYBACK)
-	{
-		//total size is less than the piggyback size
-		iget = internal_write_piggyback(svc, fcd, left, iov, iovcnt);
-		if (notify_func) {
-		    (notify_func)(notify_client_data);
-		}
-		if(iget < 0)
-		{
-			svc->trace_out(fcd->fabd->cm, "CMFABRIC error in writing piggyback");
-			return -1;
-		}
-		if(iget == 0)
-		{
-			return iovcnt;
-		}
-		return -1;
-	}
+    for (i = 0; i < iovcnt; i++) {
+	left += iov[i].iov_len;
+    }
 
-	svc->set_pending_write(fcd->conn);
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC writev of %d bytes on fd %d",
+		   left, fd);
 
+    if (left + msg_offset() < PIGGYBACK) {
+	//total size is less than the piggyback size
+	iget = internal_write_piggyback(svc, fcd, left, iov, iovcnt);
 	if (notify_func) {
-	    can_reuse_mapping = 1;
-	    /* OK, we're not going to copy the data */
-	    if (last_write_request->iovcnt == iovcnt) {
-		int i;
-		for(i=0; i < last_write_request->iovcnt; i++) {
-		    if ((iov[i].iov_len != last_write_request->iov[i].iov_len) ||
-			(iov[i].iov_base != last_write_request->iov[i].iov_base)) {
-			can_reuse_mapping = 0;
-			svc->trace_out(fcd->fabd->cm, "CMFABRIC already mapped data, doesn't match write, buf %d, %p vs. %p, %d vs. %d",
-				       i, iov[i].iov_base, last_write_request->iov[i].iov_base, iov[i].iov_len, last_write_request->iov[i].iov_len);
+	    (notify_func)(notify_client_data);
+	}
+	if (iget < 0) {
+	    svc->trace_out(fcd->fabd->cm, "CMFABRIC error in writing piggyback");
+	    return -1;
+	}
+	if (iget == 0) {
+	    return iovcnt;
+	}
+	return -1;
+    }
+
+    svc->set_pending_write(fcd->conn);
+
+    if (notify_func) {
+	can_reuse_mapping = 1;
+	/* OK, we're not going to copy the data */
+	if (last_write_request->iovcnt == iovcnt) {
+	    int i;
+	    for (i = 0; i < last_write_request->iovcnt; i++) {
+		if ((iov[i].iov_len != last_write_request->iov[i].iov_len) ||
+		    (iov[i].iov_base != last_write_request->iov[i].iov_base)) {
+		    can_reuse_mapping = 0;
+		    svc->trace_out(fcd->fabd->cm, "CMFABRIC already mapped data, doesn't match write, buf %d, %p vs. %p, %d vs. %d",
+				   i, iov[i].iov_base, last_write_request->iov[i].iov_base, iov[i].iov_len, last_write_request->iov[i].iov_len);
 		    break;
-		    }
 		}
-	    } else {
-		svc->trace_out(fcd->fabd->cm, "CMFABRIC either no already mapped data, or wrong buffer count");
-		can_reuse_mapping = 0;
 	    }
 	} else {
-	    svc->trace_out(fcd->fabd->cm, "CMFABRIC User-owned data with no notify, so no reuse\n");
+	    svc->trace_out(fcd->fabd->cm, "CMFABRIC either no already mapped data, or wrong buffer count");
+	    can_reuse_mapping = 0;
 	}
+    } else {
+	svc->trace_out(fcd->fabd->cm, "CMFABRIC User-owned data with no notify, so no reuse\n");
+    }
 #ifndef DO_DEREG_ON_FINISH
-	if (last_write_request->iovcnt && !(can_reuse_mapping)) {
-	    for(i = 0; i < last_write_request->iovcnt; i ++)
-	    {
-		fi_close(&last_write_request->mrlist[i]->fid);
-		last_write_request->mrlist[i] = NULL;
-	    }
-	    
-	    free(last_write_request->mrlist);
-	    free(last_write_request->iov);
-	    last_write_request->iov = NULL;
-	    last_write_request->iov = NULL;
-	    last_write_request->mrlist = NULL;
-	    last_write_request->iovcnt = 0;
+    if (last_write_request->iovcnt && !(can_reuse_mapping)) {
+	for (i = 0; i < last_write_request->iovcnt; i++) {
+	    fi_close(&last_write_request->mrlist[i]->fid);
+	    last_write_request->mrlist[i] = NULL;
 	}
+
+	free(last_write_request->mrlist);
+	free(last_write_request->iov);
+	last_write_request->iov = NULL;
+	last_write_request->iov = NULL;
+	last_write_request->mrlist = NULL;
+	last_write_request->iovcnt = 0;
+    }
 #endif
-	if (notify_func == NULL) {
-	    /* 
+    if (notify_func == NULL) {
+	/* 
 	     * Semantics are that *MUST* be done with the data when we return,
 	     * so, for now, copy all data 
 	     */
-	    tmp_iov = malloc(sizeof(tmp_iov[0]) * iovcnt);
-	    for (i = 0; i < iovcnt; i++) {
-		tmp_iov[i].iov_len = iov[i].iov_len;
-		tmp_iov[i].iov_base = malloc(iov[i].iov_len);
-		memcpy(tmp_iov[i].iov_base, iov[i].iov_base, iov[i].iov_len);
-	    }
-	} else {
-	    /*
+	tmp_iov = malloc(sizeof(tmp_iov[0]) * iovcnt);
+	for (i = 0; i < iovcnt; i++) {
+	    tmp_iov[i].iov_len = iov[i].iov_len;
+	    tmp_iov[i].iov_base = malloc(iov[i].iov_len);
+	    memcpy(tmp_iov[i].iov_base, iov[i].iov_base, iov[i].iov_len);
+	}
+    } else {
+	/*
 	     *  Cool.  The app doesn't need the data back right away.  
 	     *  We can keep it and tell the upper levels when we're done.
 	     *  Don't copy.  The reply message will trigger the notification.
 	     */
-	    tmp_iov = iov;
-	}
-	memset(&msg, 0, sizeof(msg));
+	tmp_iov = iov;
+    }
+    memset(&msg, 0, sizeof(msg));
 
-    
-	svc->trace_out(fcd->fabd->cm, "Can reuse mapping is %d\n", can_reuse_mapping);
-	if (!can_reuse_mapping) {
-	    int i;
-	    fcd->last_write.iovcnt = iovcnt;
-	    if (fcd->last_write.iov) free(fcd->last_write.iov);
-	    fcd->last_write.iov = malloc(sizeof(tmp_iov[0]) * iovcnt);
-	    memcpy(fcd->last_write.iov, tmp_iov, sizeof(tmp_iov[0]) * iovcnt);
 
-	    fcd->last_write.mrlist = malloc(iovcnt * sizeof(fcd->last_write.mrlist[0]));
-	    for (i=0; i < iovcnt; i++) {
-		int ret;
-		svc->trace_out(fcd->fabd->cm, "fi_mr_reg %d, addr %p, len %ld, with attrs REMOTE_READ,REMOTE_WRITE, SEND, RECV)\n", i, tmp_iov[i].iov_base, tmp_iov[i].iov_len);
-		ret = fi_mr_reg(fcd->fabd->dom, tmp_iov[i].iov_base, tmp_iov[i].iov_len, 
-				FI_REMOTE_READ | FI_REMOTE_WRITE | FI_SEND | FI_RECV, 0, 0, 0, &fcd->last_write.mrlist[i], NULL);
-		if (ret) {
-		    FT_PRINTERR("fi_mr_reg of elements in bulk write", ret);
-		    return -1;
-		}
+    svc->trace_out(fcd->fabd->cm, "Can reuse mapping is %d\n", can_reuse_mapping);
+    if (!can_reuse_mapping) {
+	int i;
+	fcd->last_write.iovcnt = iovcnt;
+	if (fcd->last_write.iov)
+	    free(fcd->last_write.iov);
+	fcd->last_write.iov = malloc(sizeof(tmp_iov[0]) * iovcnt);
+	memcpy(fcd->last_write.iov, tmp_iov, sizeof(tmp_iov[0]) * iovcnt);
 
+	fcd->last_write.mrlist = malloc(iovcnt * sizeof(fcd->last_write.mrlist[0]));
+	for (i = 0; i < iovcnt; i++) {
+	    int ret;
+	    svc->trace_out(fcd->fabd->cm, "fi_mr_reg %d, addr %p, len %ld, with attrs REMOTE_READ,REMOTE_WRITE, SEND, RECV)\n", i, tmp_iov[i].iov_base, tmp_iov[i].iov_len);
+	    ret = fi_mr_reg(fcd->fabd->dom, tmp_iov[i].iov_base, tmp_iov[i].iov_len,
+			    FI_REMOTE_READ | FI_REMOTE_WRITE | FI_SEND | FI_RECV, 0, 0, 0, &fcd->last_write.mrlist[i], NULL);
+	    if (ret) {
+		FT_PRINTERR("fi_mr_reg of elements in bulk write", ret);
+		return -1;
 	    }
 	}
-	fcd->last_write.notify_func = notify_func;
-	fcd->last_write.notify_client_data = notify_client_data;
-    
-	if(fcd->last_write.mrlist == NULL)
-	{
-		svc->trace_out(fcd->fabd->cm, "CMFABRIC writev error in registereing memory");
-		return -1;
-	}
-	
-	svc->trace_out(fcd->fabd->cm, "FIrst 16 bytes of send buffer (len %d) are %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n", left, ((unsigned char*)iov[0].iov_base)[0], ((unsigned char*)iov[0].iov_base)[1], ((unsigned char*)iov[0].iov_base)[2], ((unsigned char*)iov[0].iov_base)[3], ((unsigned char*)iov[0].iov_base)[4], ((unsigned char*)iov[0].iov_base)[5], ((unsigned char*)iov[0].iov_base)[6], ((unsigned char*)iov[0].iov_base)[7], ((unsigned char*)iov[0].iov_base)[8], ((unsigned char*)iov[0].iov_base)[9], ((unsigned char*)iov[0].iov_base)[10], ((unsigned char*)iov[0].iov_base)[11], ((unsigned char*)iov[0].iov_base)[12], ((unsigned char*)iov[0].iov_base)[13], ((unsigned char*)iov[0].iov_base)[14], ((unsigned char*)iov[0].iov_base)[15]);
-	iget = internal_write_request(svc, fcd, left, &fcd->last_write);
-	if(iget < 0)
-	{
-		svc->trace_out(fcd->fabd->cm, "CMFABRIC error in writing request");
-		return -1;
-	}
+    }
+    fcd->last_write.notify_func = notify_func;
+    fcd->last_write.notify_client_data = notify_client_data;
 
-	return iovcnt;
+    if (fcd->last_write.mrlist == NULL) {
+	svc->trace_out(fcd->fabd->cm, "CMFABRIC writev error in registereing memory");
+	return -1;
+    }
+
+    svc->trace_out(fcd->fabd->cm, "FIrst 16 bytes of send buffer (len %d) are %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x\n", left, ((unsigned char *)iov[0].iov_base)[0], ((unsigned char *)iov[0].iov_base)[1], ((unsigned char *)iov[0].iov_base)[2], ((unsigned char *)iov[0].iov_base)[3], ((unsigned char *)iov[0].iov_base)[4], ((unsigned char *)iov[0].iov_base)[5], ((unsigned char *)iov[0].iov_base)[6], ((unsigned char *)iov[0].iov_base)[7], ((unsigned char *)iov[0].iov_base)[8], ((unsigned char *)iov[0].iov_base)[9], ((unsigned char *)iov[0].iov_base)[10], ((unsigned char *)iov[0].iov_base)[11], ((unsigned char *)iov[0].iov_base)[12], ((unsigned char *)iov[0].iov_base)[13], ((unsigned char *)iov[0].iov_base)[14], ((unsigned char *)iov[0].iov_base)[15]);
+    iget = internal_write_request(svc, fcd, left, &fcd->last_write);
+    if (iget < 0) {
+	svc->trace_out(fcd->fabd->cm, "CMFABRIC error in writing request");
+	return -1;
+    }
+
+    return iovcnt;
 }
 
 extern int
 libcmfabric_LTX_writev_func(CMtrans_services svc, fabric_conn_data_ptr fcd, void *iovs, int iovcnt, attr_list attrs)
 {
-    return libcmfabric_LTX_writev_complete_notify_func(svc, fcd, iovs, iovcnt, 
-						   attrs, NULL, NULL);
+    return libcmfabric_LTX_writev_complete_notify_func(svc, fcd, iovs, iovcnt,
+						       attrs, NULL, NULL);
 }
 
 static void
 free_fabric_data(CManager cm, void *fdv)
 {
-    fabric_client_data_ptr fd = (fabric_client_data_ptr) fdv;
+    fabric_client_data_ptr fd = (fabric_client_data_ptr)fdv;
     CMtrans_services svc = fd->svc;
     kill_thread(fd);
     if (fd->hostname != NULL)
@@ -2452,7 +2473,8 @@ check_completed_pull(CManager cm, fabric_client_data_ptr fabd)
     msg_item_p msg;
     fabric_conn_data_ptr fcd;
     CMtrans_services svc = fabd->svc;
-    if (!fabd->completed_queue) return;
+    if (!fabd->completed_queue)
+	return;
 
     pthread_mutex_lock(&fabd->pull_queue_mutex);
     msg = fabd->completed_queue;
@@ -2463,28 +2485,27 @@ check_completed_pull(CManager cm, fabric_client_data_ptr fabd)
     /* OK, msg is ours alone */
     fcd = msg->conn_data;
     free(msg->pulls);
-    CMbuffer cb = svc->create_data_and_link_buffer(fcd->fabd->cm, 
-						   msg->buffer, 
+    CMbuffer cb = svc->create_data_and_link_buffer(fcd->fabd->cm,
+						   msg->buffer,
 						   msg->message_size);
     cb->return_callback = free_func;
-    cb->return_callback_data = (void*)msg->mr_rec;
+    cb->return_callback_data = (void *)msg->mr_rec;
     fcd->read_buf = cb;
-    svc->trace_out(fcd->fabd->cm, "FIrst 16 bytes of receive buffer (len %d) are %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x \n", msg->message_size, ((unsigned char*)cb->buffer)[0], ((unsigned char*)cb->buffer)[1], ((unsigned char*)cb->buffer)[2], ((unsigned char*)cb->buffer)[3], ((unsigned char*)cb->buffer)[4], ((unsigned char*)cb->buffer)[5], ((unsigned char*)cb->buffer)[6], ((unsigned char*)cb->buffer)[7], ((unsigned char*)cb->buffer)[8], ((unsigned char*)cb->buffer)[9], ((unsigned char*)cb->buffer)[10], ((unsigned char*)cb->buffer)[11], ((unsigned char*)cb->buffer)[12], ((unsigned char*)cb->buffer)[13], ((unsigned char*)cb->buffer)[14], ((unsigned char*)cb->buffer)[15]);
+    svc->trace_out(fcd->fabd->cm, "FIrst 16 bytes of receive buffer (len %d) are %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x \n", msg->message_size, ((unsigned char *)cb->buffer)[0], ((unsigned char *)cb->buffer)[1], ((unsigned char *)cb->buffer)[2], ((unsigned char *)cb->buffer)[3], ((unsigned char *)cb->buffer)[4], ((unsigned char *)cb->buffer)[5], ((unsigned char *)cb->buffer)[6], ((unsigned char *)cb->buffer)[7], ((unsigned char *)cb->buffer)[8], ((unsigned char *)cb->buffer)[9], ((unsigned char *)cb->buffer)[10], ((unsigned char *)cb->buffer)[11], ((unsigned char *)cb->buffer)[12], ((unsigned char *)cb->buffer)[13], ((unsigned char *)cb->buffer)[14], ((unsigned char *)cb->buffer)[15]);
     fcd->read_buffer_len = msg->message_size;
-    svc->trace_out(fcd->fabd->cm, "CMFABRIC handle_request completed");    
+    svc->trace_out(fcd->fabd->cm, "CMFABRIC handle_request completed");
     internal_write_response(svc, fcd, msg->message_size, msg->request_ID);
     fabd->trans->data_available(fabd->trans, fcd->conn);
     svc->return_data_buffer(fabd->trans->cm, cb);
     svc->drop_CM_lock(fabd->cm, __FILE__, __LINE__);
-
 }
 
-extern
-void libcmfabric_LTX_install_pull_schedule(CMtrans_services svc,
-					   transport_entry trans,
-					   struct timeval *base_time, 
-					   struct timeval *period, 
-					   CMavail_period_ptr avail)
+extern void
+libcmfabric_LTX_install_pull_schedule(CMtrans_services svc,
+				      transport_entry trans,
+				      struct timeval *base_time,
+				      struct timeval *period,
+				      CMavail_period_ptr avail)
 {
     fabric_client_data_ptr fabd = trans->trans_data;
     fabd->pull_schedule_base = *base_time;
@@ -2508,11 +2529,11 @@ void libcmfabric_LTX_install_pull_schedule(CMtrans_services svc,
 	    fabd->wake_write_fd = filedes[1];
 	    fabd->nfds = fabd->wake_read_fd;
 	    FD_SET(fabd->wake_read_fd, &fabd->readset);
-	    fabd->fcd_array_by_sfd = malloc(sizeof(char*));
-	    fabd->cq_array = malloc(sizeof(char*));
+	    fabd->fcd_array_by_sfd = malloc(sizeof(char *));
+	    fabd->cq_array = malloc(sizeof(char *));
 	}
-	svc->add_poll(fabd->cm, (CMPollFunc) check_completed_pull, fabd);
-	pthread_create(&thr, NULL, (void*(*)(void*))&pull_thread, fabd);
+	svc->add_poll(fabd->cm, (CMPollFunc)check_completed_pull, fabd);
+	pthread_create(&thr, NULL, (void *(*)(void *)) & pull_thread, fabd);
 	fabd->thread_init = 1;
     }
 }
@@ -2548,30 +2569,30 @@ libcmfabric_LTX_initialize(CManager cm, CMtrans_services svc)
     fabd->listen_port = -1;
     fabd->svc = svc;
     fabd->port = 1; //need to somehow get proper port here
-    
-    fabd->psn = lrand48()%256;
+
+    fabd->psn = lrand48() % 256;
 
     fabd->hints = fi_allocinfo();
-    
-//	fabd->hints->cap		= FI_CONTEXT;
-    fabd->hints->ep_attr->type	= FI_EP_MSG;
-    fabd->hints->caps		= FI_MSG | FI_RMA;
-//	fabd->hints->caps		= FI_MSG;
-    fabd->hints->mode		= FI_CONTEXT | FI_LOCAL_MR | FI_RX_CQ_DATA;
-    fabd->hints->addr_format	= FI_SOCKADDR;
-//	fabd->hints->tx_attr->op_flags  = FI_DELIVERY_COMPLETE | FI_COMPLETION;
-    fabd->hints->tx_attr->op_flags  = FI_COMPLETION;
+
+    //	fabd->hints->cap		= FI_CONTEXT;
+    fabd->hints->ep_attr->type = FI_EP_MSG;
+    fabd->hints->caps = FI_MSG | FI_RMA;
+    //	fabd->hints->caps		= FI_MSG;
+    fabd->hints->mode = FI_CONTEXT | FI_LOCAL_MR | FI_RX_CQ_DATA;
+    fabd->hints->addr_format = FI_SOCKADDR;
+    //	fabd->hints->tx_attr->op_flags  = FI_DELIVERY_COMPLETE | FI_COMPLETION;
+    fabd->hints->tx_attr->op_flags = FI_COMPLETION;
 
     fabd->hints->domain_attr->mr_mode = FI_MR_BASIC;
-    fabd->hints->domain_attr->threading        =  FI_THREAD_SAFE;
-    fabd->hints->domain_attr->control_progress =  FI_PROGRESS_AUTO;
-    fabd->hints->domain_attr->data_progress    =  FI_PROGRESS_AUTO;
-    svc->add_shutdown_task(cm, free_fabric_data, (void *) fabd, FREE_TASK);
-    
+    fabd->hints->domain_attr->threading = FI_THREAD_SAFE;
+    fabd->hints->domain_attr->control_progress = FI_PROGRESS_AUTO;
+    fabd->hints->domain_attr->data_progress = FI_PROGRESS_AUTO;
+    svc->add_shutdown_task(cm, free_fabric_data, (void *)fabd, FREE_TASK);
+
     fabd->wake_read_fd = -1;
     EVPATH_FD_ZERO(&fabd->readset);
     fabd->nfds = 0;
-    return (void *) fabd;
+    return (void *)fabd;
 }
 
 
@@ -2586,8 +2607,8 @@ cmfabric_add_static_transport(CManager cm, CMtrans_services svc)
     transport->transport_init = (CMTransport_func)libcmfabric_LTX_initialize;
     transport->listen = (CMTransport_listen_func)libcmfabric_LTX_non_blocking_listen;
     transport->initiate_conn = (CMConnection(*)())libcmfabric_LTX_initiate_conn;
-    transport->self_check = (int(*)())libcmfabric_LTX_self_check;
-    transport->connection_eq = (int(*)())libcmfabric_LTX_connection_eq;
+    transport->self_check = (int (*)())libcmfabric_LTX_self_check;
+    transport->connection_eq = (int (*)())libcmfabric_LTX_connection_eq;
     transport->shutdown_conn = (CMTransport_shutdown_conn_func)libcmfabric_LTX_shutdown_conn;
     transport->read_block_func = (CMTransport_read_block_func)libcmfabric_LTX_read_block_func;
     transport->read_to_buffer_func = (CMTransport_read_to_buffer_func)NULL;
@@ -2602,4 +2623,3 @@ cmfabric_add_static_transport(CManager cm, CMtrans_services svc)
 }
 
 #endif
-

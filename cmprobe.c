@@ -10,7 +10,7 @@
 #include "evpath.h"
 #include <errno.h>
 #ifdef _MSC_VER
-#define sleep(x) Sleep(x*1000)
+#define sleep(x) Sleep(x * 1000)
 #endif
 
 int
@@ -21,9 +21,9 @@ main(int argc, char **argv)
     static int atom_init = 0;
 
     cm = CManager_create();
-    (void) CMfork_comm_thread(cm);
+    (void)CMfork_comm_thread(cm);
 
-    atom_t CM_REBWM_RLEN=-1, CM_REBWM_REPT=-1, CM_BW_MEASURE_INTERVAL=-1, CM_BW_MEASURE_SIZE=-1, CM_BW_MEASURE_SIZEINC=-1, CM_TRANSPORT=-1;
+    atom_t CM_REBWM_RLEN = -1, CM_REBWM_REPT = -1, CM_BW_MEASURE_INTERVAL = -1, CM_BW_MEASURE_SIZE = -1, CM_BW_MEASURE_SIZEINC = -1, CM_TRANSPORT = -1;
 
     if (atom_init == 0) {
 	CM_REBWM_RLEN = attr_atom_from_string("CM_REBWM_RLEN");
@@ -63,7 +63,7 @@ main(int argc, char **argv)
 	    value = strtol(argv[i], &final, 10);
 	    if ((errno == 0) && (final == (argv[i] + strlen(argv[i])))) {
 		/* valid number as an argument, must be byte size */
-		size = (int) value;
+		size = (int)value;
 	    } else {
 		contact_list = attr_list_from_string(argv[i]);
 		if (contact_list == NULL) {
@@ -82,32 +82,30 @@ main(int argc, char **argv)
 	}
 
 
-	N=3;
-	repeat_time=2;
-	size_inc=200;
-    
-	bw_list = create_attr_list();	    
-	    
+	N = 3;
+	repeat_time = 2;
+	size_inc = 200;
+
+	bw_list = create_attr_list();
+
 	/*Each measurement done by CMregressive_probe_bandwidth uses N streams of different size, each stream is sent out for repeat_time times. */
 	/*For scheduled measurment, Each measurement is done every 2 seconds*/
-	add_int_attr(bw_list, CM_REBWM_RLEN,  N);
-	add_int_attr(bw_list, CM_REBWM_REPT,  repeat_time);
+	add_int_attr(bw_list, CM_REBWM_RLEN, N);
+	add_int_attr(bw_list, CM_REBWM_REPT, repeat_time);
 	add_int_attr(bw_list, CM_BW_MEASURE_INTERVAL, 2);
-	add_int_attr(bw_list, CM_BW_MEASURE_SIZE, size); 
+	add_int_attr(bw_list, CM_BW_MEASURE_SIZE, size);
 	add_int_attr(bw_list, CM_BW_MEASURE_SIZEINC, size_inc);
-		
-/* Example when invoking CMregressive_probe_bandwidth on demand is needed: */
-	for(i=1; i<120; i++)
-	{
+
+	/* Example when invoking CMregressive_probe_bandwidth on demand is needed: */
+	for (i = 1; i < 120; i++) {
 	    double bandwidth;
 
-	    bandwidth=CMprobe_bandwidth(conn, size, bw_list);
+	    bandwidth = CMprobe_bandwidth(conn, size, bw_list);
 	    printf("Estimated bandwidth at size %d is %f Mbps\n", size, bandwidth);
 	    sleep(1);
-	    if(bandwidth>0)
-		size+=size_inc;
+	    if (bandwidth > 0)
+		size += size_inc;
 	}
-	    
     }
     CManager_close(cm);
     return 0;

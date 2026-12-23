@@ -13,13 +13,14 @@ static char **search_list = NULL;
 
 static struct {
     long lasterror;
-    const char* err_rutin;
+    const char *err_rutin;
 } var = {
     0,
-    NULL
+    NULL,
 };
 
-void* dlopen(const char* filename, int flags)
+void *
+dlopen(const char *filename, int flags)
 {
     (void)flags;
     HINSTANCE hInst;
@@ -32,7 +33,8 @@ void* dlopen(const char* filename, int flags)
     return hInst;
 }
 
-int dlclose(void* handle)
+int
+dlclose(void *handle)
 {
     BOOL ok;
     int rc = 0;
@@ -46,7 +48,8 @@ int dlclose(void* handle)
     return rc;
 }
 
-void* dlsym(void* handle, const char* name)
+void *
+dlsym(void *handle, const char *name)
 {
     FARPROC fp;
 
@@ -55,23 +58,24 @@ void* dlsym(void* handle, const char* name)
 	var.lasterror = GetLastError();
 	var.err_rutin = "dlsym";
     }
-    return (void*)(intptr_t)fp;
+    return (void *)(intptr_t)fp;
 }
 
 #ifndef DLFCN_EXPORT
-const char* dlerror(void)
+const char *
+dlerror(void)
 #else
-DLFCN_EXPORT     char* dlerror(void)
+DLFCN_EXPORT char *
+dlerror(void)
 #endif
 {
     static char errstr[88];
 
     if (var.lasterror) {
 	sprintf(errstr, "%s error #%ld", var.err_rutin, var.lasterror);
-	var.lasterror = 0;  /* Clear error after reporting */
+	var.lasterror = 0; /* Clear error after reporting */
 	return errstr;
-    }
-    else {
+    } else {
 	return NULL;
     }
 }
@@ -82,13 +86,14 @@ CMdladdsearchdir(char *string)
 {
     int count = 0;
     if (search_list == NULL) {
-	search_list = malloc(2*sizeof(char*));
+	search_list = malloc(2 * sizeof(char *));
     } else {
-	while(search_list[count] != NULL) count++;
-	search_list = realloc(search_list, (count+2)*sizeof(char*));
+	while (search_list[count] != NULL)
+	    count++;
+	search_list = realloc(search_list, (count + 2) * sizeof(char *));
     }
     search_list[count] = strdup(string);
-    search_list[count+1] = NULL;
+    search_list[count + 1] = NULL;
 }
 
 typedef struct {
@@ -108,7 +113,9 @@ CMset_dlopen_verbose(int verbose)
 void *
 CMdlopen(void *CMTrace_filev, char *in_lib, int mode)
 {
-    (void)CMTrace_filev; (void)in_lib; (void)mode;
+    (void)CMTrace_filev;
+    (void)in_lib;
+    (void)mode;
 #if NO_DYNAMIC_LINKING
     return NULL;
 #else
@@ -116,24 +123,26 @@ CMdlopen(void *CMTrace_filev, char *in_lib, int mode)
     void *handle = NULL;
     char *tmp;
     char *lib;
-    FILE *CMTrace_file = (FILE*)CMTrace_filev;
+    FILE *CMTrace_file = (FILE *)CMTrace_filev;
     if (dlopen_verbose == -1) {
 	dlopen_verbose = (getenv("CMTransportVerbose") != NULL);
     }
     tmp = strrchr(in_lib, '.');
-    if (dlopen_verbose) fprintf(CMTrace_file, "Trying to dlopen %s\n", in_lib);
+    if (dlopen_verbose)
+	fprintf(CMTrace_file, "Trying to dlopen %s\n", in_lib);
     if (tmp && (strcmp(tmp, ".la") == 0)) {
 	/* can't open .la files */
 	lib = malloc(strlen(in_lib) + strlen(MODULE_EXT) + 8);
 	strcpy(lib, in_lib);
 	strcpy(strrchr(lib, '.'), MODULE_EXT);
-	if (dlopen_verbose) fprintf(CMTrace_file, "Dlopen module name replaced, now %s\n", lib);
+	if (dlopen_verbose)
+	    fprintf(CMTrace_file, "Dlopen module name replaced, now %s\n", lib);
     } else {
 	lib = strdup(in_lib);
     }
     char **list = search_list;
-    while(list && (list[0] != NULL)) {
-        char *path = malloc(strlen(list[0]) + strlen(lib) + 2);
+    while (list && (list[0] != NULL)) {
+	char *path = malloc(strlen(list[0]) + strlen(lib) + 2);
 	sprintf(path, "%s/%s", list[0], lib);
 	handle = dlopen(path, RTLD_LAZY);
 	const char *err = dlerror();
@@ -145,11 +154,12 @@ CMdlopen(void *CMTrace_filev, char *in_lib, int mode)
 	    }
 	}
 	free(path);
- 	list++;
-	if (handle) list = NULL; // fall out
+	list++;
+	if (handle)
+	    list = NULL; // fall out
     }
     if (!handle) {
-        handle = dlopen(lib, RTLD_LAZY);
+	handle = dlopen(lib, RTLD_LAZY);
 	const char *err = dlerror();
 	if (dlopen_verbose) {
 	    if (err) {
@@ -159,37 +169,41 @@ CMdlopen(void *CMTrace_filev, char *in_lib, int mode)
 	    }
 	}
     }
-    if (!handle) return NULL;
+    if (!handle)
+	return NULL;
     dlh = malloc(sizeof(*dlh));
     tmp = strrchr(lib, '/'); /* find name start */
-    if (!tmp) tmp = strrchr(lib, '\\'); /* try Windows path separator */
-    if (tmp) tmp++; /* skip past the separator */
-    else tmp = lib;
+    if (!tmp)
+	tmp = strrchr(lib, '\\'); /* try Windows path separator */
+    if (tmp)
+	tmp++; /* skip past the separator */
+    else
+	tmp = lib;
 
     char *cm_lib_prefix;
-    if(strlen(CM_LIBRARY_PREFIX) > 0 &&
-      (cm_lib_prefix = strstr(tmp, CM_LIBRARY_PREFIX))) {
-      dlh->lib_prefix = malloc(strlen(tmp) - strlen(CM_LIBRARY_PREFIX) + 4);
-      strncpy(dlh->lib_prefix, tmp, cm_lib_prefix-tmp);
-      strcpy(dlh->lib_prefix + (cm_lib_prefix - tmp),
-          cm_lib_prefix + strlen(CM_LIBRARY_PREFIX));
-    }
-    else {
-      dlh->lib_prefix = malloc(strlen(tmp) + 4);
-      strcpy(dlh->lib_prefix, tmp);
+    if (strlen(CM_LIBRARY_PREFIX) > 0 &&
+	(cm_lib_prefix = strstr(tmp, CM_LIBRARY_PREFIX))) {
+	dlh->lib_prefix = malloc(strlen(tmp) - strlen(CM_LIBRARY_PREFIX) + 4);
+	strncpy(dlh->lib_prefix, tmp, cm_lib_prefix - tmp);
+	strcpy(dlh->lib_prefix + (cm_lib_prefix - tmp),
+	       cm_lib_prefix + strlen(CM_LIBRARY_PREFIX));
+    } else {
+	dlh->lib_prefix = malloc(strlen(tmp) + 4);
+	strcpy(dlh->lib_prefix, tmp);
     }
     tmp = strrchr(dlh->lib_prefix, '.');
-    strcpy(tmp, "_LTX_");  /* kill postfix, add _LTX_ */
+    strcpy(tmp, "_LTX_"); /* kill postfix, add _LTX_ */
     dlh->dlopen_handle = handle;
     free(lib);
-    return (void*)dlh;
+    return (void *)dlh;
 #endif
 }
 
-void*
+void *
 CMdlsym(void *vdlh, char *sym)
 {
-    (void)vdlh; (void)sym;
+    (void)vdlh;
+    (void)sym;
 #if NO_DYNAMIC_LINKING
     return NULL;
 #else
@@ -200,12 +214,12 @@ CMdlsym(void *vdlh, char *sym)
     strcat(tmp, sym);
     sym_val = dlsym(dlh->dlopen_handle, tmp);
     if (!sym_val) {
-      // try with lib prefix
-      char *tmp2 = malloc(strlen(tmp) + 4);
-      strcpy(tmp2, "lib");
-      strcat(tmp2, tmp);
-      sym_val = dlsym(dlh->dlopen_handle, tmp2);
-      free(tmp2);
+	// try with lib prefix
+	char *tmp2 = malloc(strlen(tmp) + 4);
+	strcpy(tmp2, "lib");
+	strcat(tmp2, tmp);
+	sym_val = dlsym(dlh->dlopen_handle, tmp2);
+	free(tmp2);
     }
     free(tmp);
     if (!sym_val)
@@ -234,8 +248,8 @@ void
 CMdlclearsearchlist()
 {
     int i = 0;
-    while(search_list[i]) {
-        free(search_list[i]);
+    while (search_list[i]) {
+	free(search_list[i]);
 	i++;
     }
     free(search_list);

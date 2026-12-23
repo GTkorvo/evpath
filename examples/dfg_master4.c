@@ -9,14 +9,14 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 EVclient test_client;
@@ -31,7 +31,7 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 }
 
 void
-join_handler_func(EVmaster master, char *identifier, void*cur_unused1, void*cur_unused2)
+join_handler_func(EVmaster master, char *identifier, void *cur_unused1, void *cur_unused2)
 {
     EVdfg_stone src, mid, sink;
     static int i = 0;
@@ -42,7 +42,7 @@ join_handler_func(EVmaster master, char *identifier, void*cur_unused1, void*cur_
     EVmaster_assign_canonical_name(master, identifier, expected_nodes[i]);
     i++;
 
-    if (i < sizeof(expected_nodes)/sizeof(expected_nodes[0])) {
+    if (i < sizeof(expected_nodes) / sizeof(expected_nodes[0])) {
 	/* not everyone is here yet, so return */
 	return;
     }
@@ -66,7 +66,8 @@ join_handler_func(EVmaster master, char *identifier, void*cur_unused1, void*cur_
 }
 
 /* this file is evpath/examples/dfg_master4.c */
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
     CManager cm;
     char *str_contact;
@@ -75,23 +76,24 @@ int main(int argc, char **argv)
     EVclient_sinks sink_capabilities;
     EVclient_sources source_capabilities;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
     test_master = EVmaster_create(cm);
     str_contact = EVmaster_get_contact_list(test_master);
-    EVmaster_node_join_handler (test_master, join_handler_func);
+    EVmaster_node_join_handler(test_master, join_handler_func);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, -1, simple_format_list);
     source_capabilities = EVclient_register_source("event source", source_handle);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
 
-/*
+    /*
 **  DFG CREATION
 */
 
@@ -104,7 +106,7 @@ int main(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_source_active(source_handle)) {
 	simple_rec rec;
 	rec.integer_field = 318;
@@ -124,5 +126,5 @@ int main(int argc, char **argv)
 	}
     }
 
-    return(EVclient_wait_for_shutdown(test_client));
+    return (EVclient_wait_for_shutdown(test_client));
 }

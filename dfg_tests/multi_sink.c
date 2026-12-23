@@ -15,16 +15,16 @@ typedef struct _rec_a {
 } rec_a, *rec_a_ptr;
 
 static FMField a_field_list[] =
-{
-    {"a_field", "integer",
-     sizeof(int), FMOffset(rec_a_ptr, a_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"a_field", "integer",
+	 sizeof(int), FMOffset(rec_a_ptr, a_field)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec a_format_list[] =
-{
-    {"a_rec", a_field_list, sizeof(rec_a), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"a_rec", a_field_list, sizeof(rec_a), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static int status;
@@ -32,8 +32,7 @@ static EVclient test_client;
 
 static int message_count = 0;
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -47,8 +46,7 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     return 0;
 }
 
-static
-int
+static int
 simple_handler_2(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     rec_a_ptr event = vevent;
@@ -60,7 +58,8 @@ simple_handler_2(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("In the handler, event data is :\n");
 	printf("	a_field = %d\n", event->a_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     message_count++;
     if (message_count == 2) {
@@ -82,11 +81,12 @@ be_test_master(int argc, char **argv)
     EVclient_sinks sink_capabilities;
     EVclient_sources source_capabilities;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
@@ -95,11 +95,11 @@ be_test_master(int argc, char **argv)
     (void)EVclient_register_source("master_source", source_handle);
     source_capabilities = EVclient_register_source("a_source", source_handle2);
     (void)EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+					 (EVSimpleHandlerFunc)simple_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler_2", a_format_list,
-				(EVSimpleHandlerFunc) simple_handler_2, NULL);
+						       (EVSimpleHandlerFunc)simple_handler_2, NULL);
 
-/*
+    /*
 **  MASTER and DFG CREATION
 */
     test_master = EVmaster_create(cm);
@@ -119,10 +119,10 @@ be_test_master(int argc, char **argv)
 
     EVdfg_realize(test_dfg);
 
-/* We're node 0 in the process group */
+    /* We're node 0 in the process group */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     free(str_contact);
@@ -131,7 +131,7 @@ be_test_master(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_source_active(source_handle)) {
 	simple_rec rec;
 	generate_simple_record(&rec);
@@ -180,9 +180,9 @@ be_test_child(int argc, char **argv)
     (void)EVclient_register_source("master_source", src);
     source_capabilities = EVclient_register_source("a_source", src2);
     (void)EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+					 (EVSimpleHandlerFunc)simple_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler_2", a_format_list,
-				(EVSimpleHandlerFunc) simple_handler_2, NULL);
+						       (EVSimpleHandlerFunc)simple_handler_2, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 

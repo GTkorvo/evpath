@@ -29,7 +29,8 @@ typedef struct _CMCondition {
 
 static int cm_control_debug_flag = -1;
 
-static void set_debug_flag(CManager cm)
+static void
+set_debug_flag(CManager cm)
 {
     (void)cm;
     if (cm_control_debug_flag == -1) {
@@ -89,14 +90,14 @@ CMCondition_trigger(CManager cm, CMCondition cond, CMControlList cl)
     }
     if (cond->waiting) {
 	if (cm_control_debug_flag) {
-	    fprintf(cm->CMTrace_file, "CMLowLevel Triggering CMcondition %d\n", 
-		   cond->condition_num);
+	    fprintf(cm->CMTrace_file, "CMLowLevel Triggering CMcondition %d\n",
+		    cond->condition_num);
 	}
 	thr_condition_signal(cond->cond_condition);
     }
     if (cm_control_debug_flag) {
-	fprintf(cm->CMTrace_file, "CMLowLevel After trigger for CMcondition %d\n", 
-	       cond->condition_num);
+	fprintf(cm->CMTrace_file, "CMLowLevel After trigger for CMcondition %d\n",
+		cond->condition_num);
     }
 }
 
@@ -107,7 +108,7 @@ CMconn_fail_conditions(CMConnection conn)
     CMCondition cond_list;
     set_debug_flag(conn->cm);
     cond_list = cl->condition_list;
-    while(cond_list != NULL) {
+    while (cond_list != NULL) {
 	if (cond_list->conn == conn) {
 	    cond_list->failed = 1;
 	    CMCondition_trigger(conn->cm, cond_list, cl);
@@ -125,7 +126,8 @@ INT_CMCondition_fail(CManager cm, int condition)
 {
     CMControlList cl = cm->control_list;
     CMCondition cond = CMCondition_find(cl, condition);
-    if (!cond) return;
+    if (!cond)
+	return;
     cond->failed = 1;
     CMCondition_trigger(cm, cond, cm->control_list);
 
@@ -171,8 +173,8 @@ CMCondition_destroy(CMControlList cl, int condition)
 extern void
 internal_condition_free(CMControlList cl)
 {
-    while(cl->condition_list) {
-        CMCondition_destroy(cl, cl->condition_list->condition_num);
+    while (cl->condition_list) {
+	CMCondition_destroy(cl, cl->condition_list->condition_num);
     }
 }
 
@@ -185,9 +187,10 @@ INT_CMCondition_has_signaled(CManager cm, int condition)
     set_debug_flag(cm);
 
     cond = CMCondition_find(cl, condition);
-    if (!cond) return -1;
+    if (!cond)
+	return -1;
     retval = cond->signaled;
-    
+
     return retval;
 }
 
@@ -200,9 +203,10 @@ INT_CMCondition_has_failed(CManager cm, int condition)
     set_debug_flag(cm);
 
     cond = CMCondition_find(cl, condition);
-    if (!cond) return -1;
+    if (!cond)
+	return -1;
     retval = cond->failed;
-    
+
     return retval;
 }
 
@@ -223,7 +227,8 @@ INT_CMCondition_wait(CManager cm, int condition)
     }
     cond = CMCondition_find(cl, condition);
 
-    if (cond == NULL) return -1;
+    if (cond == NULL)
+	return -1;
     if (cond->signaled) {
 	if (cm_control_debug_flag) {
 	    fprintf(cm->CMTrace_file, "CMcondition %d already signalled\n", condition);
@@ -239,10 +244,10 @@ INT_CMCondition_wait(CManager cm, int condition)
     cond->waiting++;
     if (cm_control_debug_flag) {
 	fprintf(cm->CMTrace_file, "CMLowLevel In condition wait, server thread = %p\n",
-	       (void*)(intptr_t)cl->server_thread);
+		(void *)(intptr_t)cl->server_thread);
     }
     if (!cl->has_thread) {
-	if ((cl->server_thread ==  (thr_thread_id) 0) || (cl->server_thread == thr_thread_self())) {
+	if ((cl->server_thread == (thr_thread_id)0) || (cl->server_thread == thr_thread_self())) {
 	    cl->cond_polling = 1;
 	    while (!(cond->signaled || cond->failed)) {
 		if (cm_control_debug_flag) {
@@ -255,26 +260,26 @@ INT_CMCondition_wait(CManager cm, int condition)
 		fprintf(cm->CMTrace_file, "CMLowLevel  after Polling for CMcondition %d\n", condition);
 	    }
 	    /* the poll and handle will set cl->server_thread, restore it */
-	    cl->server_thread =  (thr_thread_id) (intptr_t)NULL;
+	    cl->server_thread = (thr_thread_id)(intptr_t)NULL;
 	    if (cm_control_debug_flag) {
-		fprintf(cm->CMTrace_file, "CMLowLevel  In condition wait, reset server thread = %lx\n", 
-		       (long)cl->server_thread);
+		fprintf(cm->CMTrace_file, "CMLowLevel  In condition wait, reset server thread = %lx\n",
+			(long)cl->server_thread);
 	    }
 	} else {
 	    /* some other thread is servicing the network here 
 	       hopefully they'll keep doing it */
 	    /* some other thread is the server thread */
 	    if (cm_control_debug_flag) {
-		fprintf(cm->CMTrace_file, "CMLowLevel Waiting for CMcondition %d\n", 
-		       condition);
+		fprintf(cm->CMTrace_file, "CMLowLevel Waiting for CMcondition %d\n",
+			condition);
 	    }
 	    assert(CManager_locked(cm));
 	    cm->locked--;
 	    thr_condition_wait(cond->cond_condition, cm->exchange_lock);
 	    cm->locked++;
 	    if (cm_control_debug_flag) {
-		fprintf(cm->CMTrace_file, "CMLowLevel After wait for CMcondition %d\n", 
-		       condition);
+		fprintf(cm->CMTrace_file, "CMLowLevel After wait for CMcondition %d\n",
+			condition);
 	    }
 	}
     } else if (thr_thread_self() == cl->server_thread) {
@@ -285,22 +290,23 @@ INT_CMCondition_wait(CManager cm, int condition)
 		fprintf(cm->CMTrace_file, "CMLowLevel polling for CMcondition %d\n", condition);
 	    }
 	    CMcontrol_list_wait(cl);
-	    if (cl->closed) cond->failed = 1;
+	    if (cl->closed)
+		cond->failed = 1;
 	}
 	cl->cond_polling = 0;
     } else {
 	/* some other thread is the server thread */
 	if (cm_control_debug_flag) {
-	    fprintf(cm->CMTrace_file, "CMLowLevel Waiting for CMcondition %d\n", 
-		   condition);
+	    fprintf(cm->CMTrace_file, "CMLowLevel Waiting for CMcondition %d\n",
+		    condition);
 	}
 	assert(CManager_locked(cm));
 	cm->locked--;
 	thr_condition_wait(cond->cond_condition, cm->exchange_lock);
 	cm->locked++;
 	if (cm_control_debug_flag) {
-	    fprintf(cm->CMTrace_file, "CMLowLevel After wait for CMcondition %d\n", 
-		   condition);
+	    fprintf(cm->CMTrace_file, "CMLowLevel After wait for CMcondition %d\n",
+		    condition);
 	}
     }
     result = cond->signaled;
@@ -316,15 +322,17 @@ INT_CMCondition_signal(CManager cm, int condition)
 {
     CMCondition cond;
     CMControlList cl = cm->control_list;
-    if(!CManager_locked(cm)) {
+    if (!CManager_locked(cm)) {
 	printf("Not LOCKED!\n");
     }
     set_debug_flag(cm);
     cond = CMCondition_find(cl, condition);
-    if (!cond) return;
+    if (!cond)
+	return;
     cond->signaled = 1;
     CMCondition_trigger(cm, cond, cl);
-    if (cl->has_thread == 0) cm->abort_read_ahead = 1;
+    if (cl->has_thread == 0)
+	cm->abort_read_ahead = 1;
     if (cl->cond_polling) {
 	/* wake the server thread in case we're not him */
 	CMwake_server_thread(cm);
@@ -338,7 +346,8 @@ INT_CMCondition_set_client_data(CManager cm, int condition, void *client_data)
     CMControlList cl = cm->control_list;
     set_debug_flag(cm);
     cond = CMCondition_find(cl, condition);
-    if (!cond) return;
+    if (!cond)
+	return;
     cond->client_data = client_data;
 }
 

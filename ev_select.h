@@ -15,10 +15,10 @@
 #endif
 #ifdef USE_MEMSET
 #include <string.h>
-#define EVPATH_FD_ZERO(set) \
-do { \
-    memset((set), 0, sizeof(fd_set)); \
-} while (0)
+#define EVPATH_FD_ZERO(set)               \
+    do {                                  \
+	memset((set), 0, sizeof(fd_set)); \
+    } while (0)
 #endif
 
 #ifndef EVPATH_FD_ZERO

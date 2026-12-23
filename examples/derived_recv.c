@@ -8,14 +8,14 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 static int
@@ -27,7 +27,8 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 }
 
 /* this file is evpath/examples/derived_recv.c */
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
     CManager cm;
     EVstone stone;
@@ -39,9 +40,9 @@ int main(int argc, char **argv)
     stone = EValloc_stone(cm);
     EVassoc_terminal_action(cm, stone, simple_format_list, simple_handler, NULL);
     string_list = attr_list_to_string(CMget_contact_list(cm));
-    filter_spec = create_filter_action_spec(simple_format_list, 
+    filter_spec = create_filter_action_spec(simple_format_list,
 					    "{ return input.integer_field % 2;}");
-    encoded_filter_spec = atl_base64_encode(filter_spec, (unsigned int) strlen(filter_spec) + 1);
+    encoded_filter_spec = atl_base64_encode(filter_spec, (unsigned int)strlen(filter_spec) + 1);
     printf("Contact list \"%d:%s:%s\"\n", stone, string_list, encoded_filter_spec);
     free(filter_spec);
     free(encoded_filter_spec);

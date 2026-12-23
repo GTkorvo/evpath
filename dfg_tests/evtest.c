@@ -9,8 +9,7 @@
 static int status;
 static EVclient test_client;
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -35,27 +34,28 @@ be_test_master(int argc, char **argv)
     EVclient_sources source_capabilities;
     EVclient_sinks sink_capabilities;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", source_handle);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
 
-/*
+    /*
 **  DFG CREATION
 */
-    
+
     test_master = EVmaster_create(cm);
     EVmaster_register_node_list(test_master, &nodes[0]);
 
-/* We're node 0 in the DFG */
+    /* We're node 0 in the DFG */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
     str_contact = EVmaster_get_contact_list(test_master);
@@ -71,7 +71,7 @@ be_test_master(int argc, char **argv)
     EVdfg_realize(test_dfg);
 
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     free(str_contact);
@@ -80,7 +80,7 @@ be_test_master(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_source_active(source_handle)) {
 	simple_rec rec;
 	generate_simple_record(&rec);
@@ -119,7 +119,7 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", src);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 

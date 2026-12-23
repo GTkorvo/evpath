@@ -16,23 +16,22 @@ typedef struct _result {
 } result, *result_ptr;
 
 static FMField tally_list[] =
-{
-    {"tally", "integer",
-     sizeof(int), FMOffset(result_ptr, tally)},
-    {NULL, NULL, 0, 0}
+    {
+	{"tally", "integer",
+	 sizeof(int), FMOffset(result_ptr, tally)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec result_format_list[] =
-{
-    {"result", tally_list, sizeof(result), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"result", tally_list, sizeof(result), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static int status;
 static EVclient test_client;
 
-static
-int
+static int
 event_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     EVstone this_stone;
@@ -42,7 +41,8 @@ event_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     static atom_t MSG_COUNT_ATOM = -1;
     (void)cm;
     (void)client_data;
-    if (quiet <= 0) printf("In handler for stone %d\n", EVexecuting_stone(cm));
+    if (quiet <= 0)
+	printf("In handler for stone %d\n", EVexecuting_stone(cm));
     if (MSG_COUNT_ATOM == -1) {
 	MSG_COUNT_ATOM = attr_atom_from_string("MSG_COUNT");
     }
@@ -61,8 +61,7 @@ event_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     return 0;
 }
 
-static
-int
+static int
 result_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     result_ptr event = vevent;
@@ -71,7 +70,8 @@ result_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("In the handler, event data is :\n");
 	printf("	tally = %d\n", event->tally);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     if (event->tally > 10) {
 	static int shutdown_done = 0;
@@ -97,22 +97,23 @@ be_test_master(int argc, char **argv)
     EVclient_sources source_capabilities;
     char *A1_action_spec;
     attr_list T1_name_attrs;
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", source_handle);
     (void)EVclient_register_sink_handler(cm, "event_handler", simple_format_list,
-				(EVSimpleHandlerFunc) event_handler, NULL);
+					 (EVSimpleHandlerFunc)event_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "result_handler", result_format_list,
-				(EVSimpleHandlerFunc) result_handler, NULL);
+						       (EVSimpleHandlerFunc)result_handler, NULL);
 
-/*
+    /*
 **  MASTER and DFG CREATION
 */
     test_master = EVmaster_create(cm);
@@ -139,7 +140,7 @@ be_test_master(int argc, char **argv)
        node.)
     */
 
-char *COD_monitor = "{\n\
+    char *COD_monitor = "{\n\
     attr_list tmp = EVget_stone_attrs(\"my_data_stone\");\n	\
     int message_count = attr_ivalue(tmp, \"MSG_COUNT\");\n	\
     output.tally = message_count;\n\
@@ -154,7 +155,7 @@ char *COD_monitor = "{\n\
     T1 = EVdfg_create_sink_stone(test_dfg, "event_handler");
     T1_name_attrs = create_attr_list();
     set_string_attr(T1_name_attrs, attr_atom_from_string("EVP_STONE_NAME"), strdup("my_data_stone"));
-    EVdfg_set_attr_list(T1, T1_name_attrs);  /* this one will cause reconfig */
+    EVdfg_set_attr_list(T1, T1_name_attrs); /* this one will cause reconfig */
     free_attr_list(T1_name_attrs);
     T2 = EVdfg_create_sink_stone(test_dfg, "result_handler");
 
@@ -167,14 +168,14 @@ char *COD_monitor = "{\n\
     EVdfg_assign_node(T2, "b");
     EVdfg_link_dest(S1, T1);
     EVdfg_link_dest(A1, T2);
-    EVdfg_enable_auto_stone(A1, 1, 0);  /* 1 sec intervals for monitoring */
+    EVdfg_enable_auto_stone(A1, 1, 0); /* 1 sec intervals for monitoring */
 
     EVdfg_realize(test_dfg);
 
-/* We're node 0 in the process group */
+    /* We're node 0 in the process group */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     free(str_contact);
@@ -221,9 +222,9 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", src);
     (void)EVclient_register_sink_handler(cm, "event_handler", simple_format_list,
-				(EVSimpleHandlerFunc) event_handler, NULL);
+					 (EVSimpleHandlerFunc)event_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "result_handler", result_format_list,
-				(EVSimpleHandlerFunc) result_handler, NULL);
+						       (EVSimpleHandlerFunc)result_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 

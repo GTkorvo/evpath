@@ -23,8 +23,7 @@
 
 #define generate_record generate_simple_record
 
-static
-void
+static void
 simple_handler(CManager cm, CMConnection conn, void *vevent, void *client_data,
 	       attr_list attrs)
 {
@@ -34,15 +33,15 @@ simple_handler(CManager cm, CMConnection conn, void *vevent, void *client_data,
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     scan_sum = event->scan_sum;
     if (sum != scan_sum) {
 	printf("Received record checksum does not match. expected %d, got %d\n",
-	       (int) sum, (int) scan_sum);
+	       (int)sum, (int)scan_sum);
     }
     if ((quiet <= 0) || (sum != scan_sum)) {
 	printf("In the handler, connection is %p, event data is :\n", conn);
@@ -55,8 +54,8 @@ simple_handler(CManager cm, CMConnection conn, void *vevent, void *client_data,
 	dump_attr_list(attrs);
     }
     if (client_data != NULL) {
-	int tmp = *((int *) client_data);
-	*((int *) client_data) = tmp + 1;
+	int tmp = *((int *)client_data);
+	*((int *)client_data) = tmp + 1;
     }
 }
 
@@ -88,21 +87,23 @@ main(int argc, char **argv)
 	return do_regression_master_test();
     }
     cm = CManager_create();
-    (void) CMfork_comm_thread(cm);
+    (void)CMfork_comm_thread(cm);
 
     if (argc == 1) {
 	attr_list contact_list, listen_list = NULL;
 	char *postfix = NULL;
 	char *string_list;
 	if ((transport = getenv("CMTransport")) != NULL) {
-	    if (listen_list == NULL) listen_list = create_attr_list();
+	    if (listen_list == NULL)
+		listen_list = create_attr_list();
 	    add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		     (attr_value) strdup(transport));
+		     (attr_value)strdup(transport));
 	}
 	if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	    if (listen_list == NULL) listen_list = create_attr_list();
+	    if (listen_list == NULL)
+		listen_list = create_attr_list();
 	    add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		     (attr_value) strdup(postfix));
+		     (attr_value)strdup(postfix));
 	}
 	CMlisten(cm);
 	CMlisten_specific(cm, listen_list);
@@ -122,18 +123,18 @@ main(int argc, char **argv)
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	    int addr;
-	    (void) inet_pton(AF_INET, HELLO_GROUP, (struct in_addr *)&addr);
+	    (void)inet_pton(AF_INET, HELLO_GROUP, (struct in_addr *)&addr);
 	    contact_list = create_attr_list();
 	    add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		     (attr_value) (long)addr);
+		     (attr_value)(long)addr);
 	    add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		     (attr_value) HELLO_PORT);
+		     (attr_value)HELLO_PORT);
 	    add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		     (attr_value) "multicast");
 	    conn = CMinitiate_conn(cm, contact_list);
 	    string_list = attr_list_to_string(contact_list);
 	    free_attr_list(contact_list);
-	}	
+	}
 	printf("Contact list \"%s\"\n", string_list);
 	format = CMregister_format(cm, simple_format_list);
 	CMregister_handler(format, simple_handler, NULL);
@@ -196,7 +197,7 @@ do_regression_master_test()
     CMFormat format;
     int message_count = 0, i;
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 300*1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 300 * 1000, (TIMERPROC)fail_and_die);
 #else
     struct sigaction sigact;
     sigact.sa_flags = 0;
@@ -211,22 +212,23 @@ do_regression_master_test()
     if ((transport = getenv("CMTransport")) != NULL) {
 	listen_list = create_attr_list();
 	add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup(transport));
+		 (attr_value)strdup(transport));
     }
     if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	if (listen_list == NULL) listen_list = create_attr_list();
+	if (listen_list == NULL)
+	    listen_list = create_attr_list();
 	add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		 (attr_value) strdup(postfix));
+		 (attr_value)strdup(postfix));
     }
     CMlisten_specific(cm, listen_list);
     contact_list = CMget_contact_list(cm);
     if (transport != NULL) {
-      char *actual_transport = NULL;
-      get_string_attr(contact_list, CM_TRANSPORT, &actual_transport);
-      if (!actual_transport || (strncmp(actual_transport, transport, strlen(actual_transport)) != 0)) {
-	printf("Failed to load transport \"%s\"\n", transport);
-	exit(1);
-      }
+	char *actual_transport = NULL;
+	get_string_attr(contact_list, CM_TRANSPORT, &actual_transport);
+	if (!actual_transport || (strncmp(actual_transport, transport, strlen(actual_transport)) != 0)) {
+	    printf("Failed to load transport \"%s\"\n", transport);
+	    exit(1);
+	}
     }
     if (contact_list) {
 	string_list = attr_list_to_string(contact_list);
@@ -236,18 +238,18 @@ do_regression_master_test()
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	int addr;
-	(void) inet_pton(AF_INET, HELLO_GROUP, (struct in_addr *)&addr);
+	(void)inet_pton(AF_INET, HELLO_GROUP, (struct in_addr *)&addr);
 	contact_list = create_attr_list();
 	add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		 (attr_value) (long)addr);
+		 (attr_value)(long)addr);
 	add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		 (attr_value) HELLO_PORT);
+		 (attr_value)HELLO_PORT);
 	add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		 (attr_value) "multicast");
-	(void) CMinitiate_conn(cm, contact_list);
+	(void)CMinitiate_conn(cm, contact_list);
 	string_list = attr_list_to_string(contact_list);
 	free_attr_list(contact_list);
-    }	
+    }
     args[2] = string_list;
 
     if (quiet <= 0) {
@@ -264,11 +266,12 @@ do_regression_master_test()
     subproc_proc = run_subprocess(args);
 
     /* give him time to start */
-    for (i=0; i< 10; i++) {
-	if (message_count == 1) break;
+    for (i = 0; i < 10; i++) {
+	if (message_count == 1)
+	    break;
 	CMsleep(cm, 1);
     }
-/* stuff */
+    /* stuff */
     if (quiet <= 0) {
 	printf("Waiting for remote....\n");
     }
@@ -289,6 +292,7 @@ do_regression_master_test()
     }
     atl_free(string_list);
     CManager_close(cm);
-    if (message_count != 1) printf("Message count == %d\n", message_count);
+    if (message_count != 1)
+	printf("Message count == %d\n", message_count);
     return !(message_count == 1);
 }

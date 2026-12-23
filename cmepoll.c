@@ -9,7 +9,7 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <sys/timeb.h>
-#define getpid()	_getpid()
+#define getpid() _getpid()
 #else
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
@@ -44,10 +44,10 @@
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
-#define assert(e)  \
-    ((void) ((e) ? 0 : __assert (#e, __FILE__, __LINE__)))
+#define assert(e) \
+    ((void)((e) ? 0 : __assert(#e, __FILE__, __LINE__)))
 #define __assert(e, file, line) \
-    ((void)printf ("%s:%u: failed assertion `%s'\n", file, line, e), abort())
+    ((void)printf("%s:%u: failed assertion `%s'\n", file, line, e), abort())
 #ifdef HAVE_MEMORY_H
 #include <memory.h>
 #endif
@@ -68,12 +68,12 @@
 #ifndef SOCKET_ERROR
 #define SOCKET_ERROR -1
 #endif
-#if defined (__INTEL_COMPILER)
-#  pragma warning (disable: 869)
-#  pragma warning (disable: 310)
-#  pragma warning (disable: 1418)
-#  pragma warning (disable: 180)
-#  pragma warning (disable: 177)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 869)
+#pragma warning(disable : 310)
+#pragma warning(disable : 1418)
+#pragma warning(disable : 180)
+#pragma warning(disable : 177)
 #endif
 
 typedef struct func_list_item {
@@ -86,24 +86,24 @@ typedef struct select_data {
     thr_thread_t server_thread;
     int epfd;
 
-    int 	sel_item_max;
+    int sel_item_max;
     FunctionListElement *select_items;
     FunctionListElement *write_items;
 
     periodic_task_handle periodic_task_list;
 
-    int		closed;
-    CManager	cm;
-    int 	select_consistency_number;
-    int 	wake_read_fd;
-    int 	wake_write_fd;
+    int closed;
+    CManager cm;
+    int select_consistency_number;
+    int wake_read_fd;
+    int wake_write_fd;
 } *select_data_ptr;
 
 static void wake_server_thread(select_data_ptr socket_data);
 static void setup_wake_mechanism(CMtrans_services svcs,
-				       select_data_ptr *sdp);
+				 select_data_ptr *sdp);
 static int remove_periodic_task(select_data_ptr sd,
-				      periodic_task_handle handle);
+				periodic_task_handle handle);
 
 #ifdef HAVE_WINDOWS_H
 /* Winsock init stuff  */
@@ -111,7 +111,7 @@ static int remove_periodic_task(select_data_ptr sd,
 static WORD wVersionRequested = MAKEWORD(1, 1);
 static WSADATA wsaData;
 int nErrorStatus;
-static char*WSAerror_str(int err);
+static char *WSAerror_str(int err);
 #define FD_SETSIZE 1024
 #endif
 
@@ -121,18 +121,18 @@ init_select_data(CMtrans_services svc, select_data_ptr *sdp, CManager cm)
     select_data_ptr sd = malloc(sizeof(struct select_data));
     *sdp = sd;
     sd->epfd = epoll_create(1);
-    sd->server_thread =  (thr_thread_t) NULL;
+    sd->server_thread = (thr_thread_t)NULL;
     sd->closed = 0;
     sd->sel_item_max = 0;
-    sd->select_items = (FunctionListElement *) svc->malloc_func(sizeof(FunctionListElement));
+    sd->select_items = (FunctionListElement *)svc->malloc_func(sizeof(FunctionListElement));
     sd->select_items[0].func = NULL;
     sd->select_items[0].arg1 = NULL;
     sd->select_items[0].arg2 = NULL;
-    sd->write_items = (FunctionListElement *) svc->malloc_func(sizeof(FunctionListElement));
+    sd->write_items = (FunctionListElement *)svc->malloc_func(sizeof(FunctionListElement));
     sd->write_items[0].func = NULL;
     sd->write_items[0].arg1 = NULL;
     sd->write_items[0].arg2 = NULL;
-    
+
     sd->periodic_task_list = NULL;
     sd->select_consistency_number = 0;
     sd->wake_read_fd = -1;
@@ -143,7 +143,7 @@ init_select_data(CMtrans_services svc, select_data_ptr *sdp, CManager cm)
     setup_wake_mechanism(svc, sdp);
 }
 
-	
+
 typedef struct _periodic_task {
     int period_sec;
     int period_usec;
@@ -173,18 +173,18 @@ free_epoll_data(CMtrans_services svc, select_data_ptr *sdp)
 }
 
 #undef timercmp
-#define	timercmp(tvp, uvp, cmp) \
-	/* CSTYLED */ \
-	(((tvp)->tv_sec cmp (uvp)->tv_sec) || \
-	((((tvp)->tv_sec == (uvp)->tv_sec) && \
-	/* CSTYLED */ \
-	((tvp)->tv_usec cmp (uvp)->tv_usec))))
+#define timercmp(tvp, uvp, cmp)                          \
+    /* CSTYLED */                                        \
+    (((tvp)->tv_sec cmp(uvp)->tv_sec) ||                 \
+     ((((tvp)->tv_sec == (uvp)->tv_sec) && /* CSTYLED */ \
+       ((tvp)->tv_usec cmp(uvp)->tv_usec))))
 
 static void
 set_soonest_timeout(struct timeval *timeout, periodic_task_handle task_list, struct timeval now)
 {
     struct timeval this_delay;
-    if (task_list == NULL) return;
+    if (task_list == NULL)
+	return;
     this_delay.tv_sec = task_list->next_time.tv_sec - now.tv_sec;
     this_delay.tv_usec = task_list->next_time.tv_usec - now.tv_usec;
     if (task_list->executing == (thr_thread_t)-1) {
@@ -229,7 +229,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
     int tmp_select_consistency_number = sd->select_consistency_number;
 
     if (sd->closed) {
-	sd->server_thread =  (thr_thread_t) NULL; 
+	sd->server_thread = (thr_thread_t)NULL;
 	return;
     }
 
@@ -237,7 +237,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	/* assert CM is locked */
 	assert(CM_LOCKED(svc, sd->cm));
     }
-    if (sd->server_thread ==  (thr_thread_t) NULL) {
+    if (sd->server_thread == (thr_thread_t)NULL) {
 	/* no server thread set, must be this one */
 	sd->server_thread = thr_thread_self();
     }
@@ -245,7 +245,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	/* What?  We're polling, but we're not the server thread? */
 	fprintf(stderr, "Warning:  Multiple threads calling CManager_socket_select.\n");
 	fprintf(stderr, "          This situation may result in unexpected I/O blocking.\n");
-	fprintf(stderr, "          Server thread set to %lx.\n", (long) thr_thread_self());
+	fprintf(stderr, "          Server thread set to %lx.\n", (long)thr_thread_self());
 	sd->server_thread = thr_thread_self();
     }
     if ((timeout_sec >= 0) || (sd->periodic_task_list != NULL)) {
@@ -267,10 +267,10 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	}
 	timeout.tv_sec = timeout_sec;
 	timeout.tv_usec = timeout_usec;
-	
+
 	set_soonest_timeout(&timeout, sd->periodic_task_list, now);
-        svc->verbose(sd->cm, CMSelectVerbose, "CMSelect with timeout %d sec, %d usec", 
-		       timeout.tv_sec, timeout.tv_usec);
+	svc->verbose(sd->cm, CMSelectVerbose, "CMSelect with timeout %d sec, %d usec",
+		     timeout.tv_sec, timeout.tv_usec);
 
 	if (timeout.tv_sec == -1) {
 	    timeout.tv_usec = 1;
@@ -278,7 +278,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	}
 	DROP_CM_LOCK(svc, sd->cm);
 	ep_timeout = (1000 * timeout.tv_sec) + ((timeout.tv_usec + 999) / 1000);
-        res = epoll_wait(sd->epfd, events, MAX_EVENTS, ep_timeout);
+	res = epoll_wait(sd->epfd, events, MAX_EVENTS, ep_timeout);
 
 	ACQUIRE_CM_LOCK(svc, sd->cm);
     } else {
@@ -289,7 +289,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	ACQUIRE_CM_LOCK(svc, sd->cm);
     }
     if (sd->closed) {
-	sd->server_thread =  (thr_thread_t) NULL; 
+	sd->server_thread = (thr_thread_t)NULL;
 	return;
     }
 #ifndef HAVE_WINDOWS_H
@@ -302,8 +302,9 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	 * has changed, the only safe thing to do is return so 
 	 * that a new select can happen with consistent info.
 	 */
-	if (sd->select_consistency_number != 
-	    tmp_select_consistency_number) return;
+	if (sd->select_consistency_number !=
+	    tmp_select_consistency_number)
+	    return;
 	if (errno == 0) {
 	    /* 
 	     * odd, but x86 Solaris seems to return -1 from select but not set
@@ -331,7 +332,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	if (errno_val == WSAEINTR || errno_val == WSAEINVAL) {
 	    return;
 	} else {
-	    fprintf(stderr, "select failed, errno %d\n", 
+	    fprintf(stderr, "select failed, errno %d\n",
 		    WSAerror_str(errno_val));
 	}
 	return;
@@ -343,40 +344,43 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
      * has changed, the only safe thing to do is return so 
      * that a new select can happen with consistent info.
      */
-    if (sd->select_consistency_number != 
-	tmp_select_consistency_number) return;
+    if (sd->select_consistency_number !=
+	tmp_select_consistency_number)
+	return;
     /* 
      * Careful!  We're reading the control list here without locking!
      * Something bad *might* happen, it's just unlikely.
      */
-    for(i = 0; i < res; i++) {
-    	if (sd->closed) {
-    		sd->server_thread =  (thr_thread_t) NULL;
-    		return;
-    	}
-    	fd = events[i].data.fd;
-    	if(events[i].events & EPOLLIN) {
-    		if(sd->select_items[fd].func != NULL) {
-    			svc->verbose(sd->cm, CMSelectVerbose,
-    				"Running select read action on fd %d", fd);
-    			sd->select_items[fd].func(sd->select_items[fd].arg1,
-    				sd->select_items[fd].arg2);
-    		}
-    	}
-    	if (sd->select_consistency_number !=
-    		tmp_select_consistency_number) return;
-    	if(events[i].events & EPOLLOUT) {
-    		if(sd->write_items[fd].func != NULL) {
-    			svc->verbose(sd->cm, CMSelectVerbose,
-    					"Running select write action on fd %d", fd);
-    			sd->write_items[fd].func(sd->write_items[fd].arg1,
-    				sd->write_items[fd].arg2);
-    		} else {
-    			fprintf(stderr, "FD %d is polled, but no write item function.\n", fd);
-    		}
-    	}
-    	if (sd->select_consistency_number !=
-    		tmp_select_consistency_number) return;
+    for (i = 0; i < res; i++) {
+	if (sd->closed) {
+	    sd->server_thread = (thr_thread_t)NULL;
+	    return;
+	}
+	fd = events[i].data.fd;
+	if (events[i].events & EPOLLIN) {
+	    if (sd->select_items[fd].func != NULL) {
+		svc->verbose(sd->cm, CMSelectVerbose,
+			     "Running select read action on fd %d", fd);
+		sd->select_items[fd].func(sd->select_items[fd].arg1,
+					  sd->select_items[fd].arg2);
+	    }
+	}
+	if (sd->select_consistency_number !=
+	    tmp_select_consistency_number)
+	    return;
+	if (events[i].events & EPOLLOUT) {
+	    if (sd->write_items[fd].func != NULL) {
+		svc->verbose(sd->cm, CMSelectVerbose,
+			     "Running select write action on fd %d", fd);
+		sd->write_items[fd].func(sd->write_items[fd].arg1,
+					 sd->write_items[fd].arg2);
+	    } else {
+		fprintf(stderr, "FD %d is polled, but no write item function.\n", fd);
+	    }
+	}
+	if (sd->select_consistency_number !=
+	    tmp_select_consistency_number)
+	    return;
     }
 
     if (sd->periodic_task_list != NULL) {
@@ -395,7 +399,7 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	now.tv_sec = nowb.time;
 	now.tv_usec = nowb.millitm * 1000;
 #endif
-	while (this_periodic_task != NULL ) {
+	while (this_periodic_task != NULL) {
 	    periodic_task_handle next = this_periodic_task->next;
 	    if (timercmp(&now, &this_periodic_task->next_time, >)) {
 		increment_time(&this_periodic_task->next_time,
@@ -415,10 +419,10 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 					     this_periodic_task->arg2);
 		    ACQUIRE_CM_LOCK(svc, sd->cm);
 		    next = this_periodic_task->next;
-		    this_periodic_task->executing = (thr_thread_t) -1;
+		    this_periodic_task->executing = (thr_thread_t)-1;
 		    if ((this_periodic_task->period_sec == 0) &&
 			(this_periodic_task->period_usec == 0)) {
-		        remove_periodic_task(sd, this_periodic_task);
+			remove_periodic_task(sd, this_periodic_task);
 		    }
 		}
 		if (sd->closed) {
@@ -431,8 +435,9 @@ socket_select(CMtrans_services svc, select_data_ptr sd, int timeout_sec, int tim
 	     * has changed, the only safe thing to do is return so 
 	     * that a new select can happen with consistent info.
 	     */
-	    if (sd->select_consistency_number != 
-		tmp_select_consistency_number) return;
+	    if (sd->select_consistency_number !=
+		tmp_select_consistency_number)
+		return;
 	    this_periodic_task = next;
 	}
     }
@@ -450,17 +455,17 @@ libcmepoll_LTX_add_select(CMtrans_services svc, select_data_ptr *sdp, int fd, se
 	assert(CM_LOCKED(svc, sd->cm));
     }
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)sdp, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)sdp, (CManager)NULL);
 	sd = *((select_data_ptr *)sdp);
     }
     sd->select_consistency_number++;
     if (fd > sd->sel_item_max) {
 	int i;
-	int size = (fd+1)*sizeof(sd->select_items[0]);
-	sd->write_items = 
-	    (FunctionListElement *) svc->realloc_func(sd->write_items, size);
-	sd->select_items = 
-	    (FunctionListElement *) svc->realloc_func(sd->select_items, size);
+	int size = (fd + 1) * sizeof(sd->select_items[0]);
+	sd->write_items =
+	    (FunctionListElement *)svc->realloc_func(sd->write_items, size);
+	sd->select_items =
+	    (FunctionListElement *)svc->realloc_func(sd->select_items, size);
 	if ((sd->select_items == NULL) || (sd->write_items == NULL)) {
 	    perror("Realloc failed\n");
 	    exit(1);
@@ -483,16 +488,17 @@ libcmepoll_LTX_add_select(CMtrans_services svc, select_data_ptr *sdp, int fd, se
 
     memset(&ep_event, 0, sizeof(ep_event));
     ep_event.events = EPOLLIN;
-    if (sd->write_items[fd].func != NULL) ep_event.events |= EPOLLOUT;
+    if (sd->write_items[fd].func != NULL)
+	ep_event.events |= EPOLLOUT;
     ep_event.data.fd = fd;
-    if(epoll_ctl(sd->epfd, EPOLL_CTL_ADD, fd, &ep_event) < 0) {
-    	if(errno == EEXIST) {
-    		if (epoll_ctl(sd->epfd, EPOLL_CTL_MOD, fd, &ep_event) < 0) {
-    			fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
-    		}
-    	} else {
-    		fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
-    	}
+    if (epoll_ctl(sd->epfd, EPOLL_CTL_ADD, fd, &ep_event) < 0) {
+	if (errno == EEXIST) {
+	    if (epoll_ctl(sd->epfd, EPOLL_CTL_MOD, fd, &ep_event) < 0) {
+		fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
+	    }
+	} else {
+	    fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
+	}
     }
     wake_server_thread(sd);
 }
@@ -504,7 +510,7 @@ libcmepoll_LTX_write_select(CMtrans_services svc, select_data_ptr *sdp, int fd, 
     struct epoll_event ep_event;
 
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)sdp, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)sdp, (CManager)NULL);
 	sd = *((select_data_ptr *)sdp);
     }
     if (sd->cm) {
@@ -515,11 +521,11 @@ libcmepoll_LTX_write_select(CMtrans_services svc, select_data_ptr *sdp, int fd, 
     sd->select_consistency_number++;
     if (fd > sd->sel_item_max) {
 	int i;
-	int size = (fd+1)*sizeof(sd->select_items[0]);
-	sd->select_items = 
-	    (FunctionListElement *) svc->realloc_func(sd->select_items, size);
-	sd->write_items = 
-	    (FunctionListElement *) svc->realloc_func(sd->write_items, size);
+	int size = (fd + 1) * sizeof(sd->select_items[0]);
+	sd->select_items =
+	    (FunctionListElement *)svc->realloc_func(sd->select_items, size);
+	sd->write_items =
+	    (FunctionListElement *)svc->realloc_func(sd->write_items, size);
 	if ((sd->select_items == NULL) || (sd->write_items == NULL)) {
 	    perror("Realloc failed\n");
 	    exit(1);
@@ -541,20 +547,22 @@ libcmepoll_LTX_write_select(CMtrans_services svc, select_data_ptr *sdp, int fd, 
 
     ep_event.data.fd = fd;
     ep_event.events = 0;
-    if (sd->select_items[fd].func != NULL) ep_event.events |= EPOLLIN;
-    if (func != NULL) ep_event.events |= EPOLLOUT;
+    if (sd->select_items[fd].func != NULL)
+	ep_event.events |= EPOLLIN;
+    if (func != NULL)
+	ep_event.events |= EPOLLOUT;
     if (ep_event.events == 0) {
-    	if(epoll_ctl(sd->epfd, EPOLL_CTL_DEL, fd, &ep_event) < 0) {
-    	    fprintf(stderr, "Something bad happened in %s. %d\n", __func__, errno);
-    	}
-    } else if(epoll_ctl(sd->epfd, EPOLL_CTL_ADD, fd, &ep_event) < 0) {
-    	if(errno == EEXIST) {
-    	    if (epoll_ctl(sd->epfd, EPOLL_CTL_MOD, fd, &ep_event) < 0) {
-    	    	fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
-    	    }
-    	} else {
-    	    fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
-    	}
+	if (epoll_ctl(sd->epfd, EPOLL_CTL_DEL, fd, &ep_event) < 0) {
+	    fprintf(stderr, "Something bad happened in %s. %d\n", __func__, errno);
+	}
+    } else if (epoll_ctl(sd->epfd, EPOLL_CTL_ADD, fd, &ep_event) < 0) {
+	if (errno == EEXIST) {
+	    if (epoll_ctl(sd->epfd, EPOLL_CTL_MOD, fd, &ep_event) < 0) {
+		fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
+	    }
+	} else {
+	    fprintf(stderr, "Something bad in %s. %d\n", __func__, errno);
+	}
     }
     wake_server_thread(sd);
 }
@@ -565,7 +573,7 @@ libcmepoll_LTX_add_periodic(CMtrans_services svc, select_data_ptr *sdp, int inte
     select_data_ptr sd = *((select_data_ptr *)sdp);
     periodic_task_handle handle = malloc(sizeof(struct _periodic_task));
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)sdp, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)sdp, (CManager)NULL);
 	sd = *((select_data_ptr *)sdp);
     }
 
@@ -575,11 +583,11 @@ libcmepoll_LTX_add_periodic(CMtrans_services svc, select_data_ptr *sdp, int inte
     }
     handle->period_sec = interval_sec;
     handle->period_usec = interval_usec;
-    handle->executing = (thr_thread_t) -1;
+    handle->executing = (thr_thread_t)-1;
 #ifndef HAVE_WINDOWS_H
     gettimeofday(&handle->next_time, NULL);
 #else
-	/* GSE...  No gettimeofday on windows.  
+    /* GSE...  No gettimeofday on windows.  
 	 * Must use _ftime, get millisec time, convert to usec.  Bleh.
 	 */
     {
@@ -612,7 +620,7 @@ libcmepoll_LTX_add_delayed_task(CMtrans_services svc, select_data_ptr *sdp, int 
     select_data_ptr sd = *((select_data_ptr *)sdp);
     periodic_task_handle handle = malloc(sizeof(struct _periodic_task));
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)sdp, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)sdp, (CManager)NULL);
 	sd = *((select_data_ptr *)sdp);
     }
 
@@ -622,7 +630,7 @@ libcmepoll_LTX_add_delayed_task(CMtrans_services svc, select_data_ptr *sdp, int 
     }
     handle->period_sec = 0;
     handle->period_usec = 0;
-    handle->executing = (thr_thread_t) -1;
+    handle->executing = (thr_thread_t)-1;
 #ifndef HAVE_WINDOWS_H
     gettimeofday(&handle->next_time, NULL);
 #else
@@ -657,8 +665,8 @@ remove_periodic_task(select_data_ptr sd, periodic_task_handle handle)
 {
     periodic_task_handle list, last = NULL;
     list = sd->periodic_task_list;
-    
-    while(list != handle) {
+
+    while (list != handle) {
 	last = list;
 	list = list->next;
 	if (list == NULL) {
@@ -673,14 +681,14 @@ remove_periodic_task(select_data_ptr sd, periodic_task_handle handle)
     }
     if (handle->executing != thr_thread_self()) {
 	/* someone besides us executing this ? */
-        int i = 0;
+	int i = 0;
 	while (handle->executing != (thr_thread_t)-1) {
 	    /* wait until they're done */
 	    thr_thread_yield();
 	    i++;
 	    if (i > 1000) {
-	        /* give up */
-	        continue;
+		/* give up */
+		continue;
 	    }
 	}
     }
@@ -694,7 +702,8 @@ extern void
 libcmepoll_LTX_remove_periodic(CMtrans_services svc, select_data_ptr *sdp, periodic_task_handle handle)
 {
     select_data_ptr sd = *((select_data_ptr *)sdp);
-    if (sd == NULL) return;
+    if (sd == NULL)
+	return;
     if (remove_periodic_task(sd, handle) == 0) {
 	fprintf(stderr, "Periodic task not found for removal\n");
     }
@@ -708,21 +717,21 @@ libcmepoll_LTX_remove_select(CMtrans_services svc, select_data_ptr *sdp, int fd)
     struct epoll_event ep_event = {0}; // for a dumb kernel bug that we will never see
 
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)sdp, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)sdp, (CManager)NULL);
 	sd = *((select_data_ptr *)sdp);
     }
     sd->select_consistency_number++;
-    if(sd->write_items[fd].func) {
-    	/* this fd should stay armed for write */
-    	ep_event.data.fd = fd;
-    	ep_event.events = EPOLLOUT;
-    	if (epoll_ctl(sd->epfd, EPOLL_CTL_MOD, fd, &ep_event) < 0) {
-    	    fprintf(stderr, "Something bad happened in %s. %d\n", __func__, errno);
-    	}
+    if (sd->write_items[fd].func) {
+	/* this fd should stay armed for write */
+	ep_event.data.fd = fd;
+	ep_event.events = EPOLLOUT;
+	if (epoll_ctl(sd->epfd, EPOLL_CTL_MOD, fd, &ep_event) < 0) {
+	    fprintf(stderr, "Something bad happened in %s. %d\n", __func__, errno);
+	}
     } else {
-    	if(epoll_ctl(sd->epfd, EPOLL_CTL_DEL, fd, &ep_event) < 0) {
-    		fprintf(stderr, "Something bad happened in %s. %d\n", __func__, errno);
-        }
+	if (epoll_ctl(sd->epfd, EPOLL_CTL_DEL, fd, &ep_event) < 0) {
+	    fprintf(stderr, "Something bad happened in %s. %d\n", __func__, errno);
+	}
     }
 
     sd->select_items[fd].func = NULL;
@@ -734,16 +743,18 @@ libcmepoll_LTX_remove_select(CMtrans_services svc, select_data_ptr *sdp, int fd)
 static void
 shutdown_wake_mechanism(select_data_ptr sd)
 {
-    if (sd->wake_read_fd == -1) return;
+    if (sd->wake_read_fd == -1)
+	return;
     close(sd->wake_read_fd);
     close(sd->wake_write_fd);
     sd->wake_read_fd = sd->wake_write_fd = -1;
 }
 
-static void read_wake_fd(void *fd_as_ptr, void *junk)
+static void
+read_wake_fd(void *fd_as_ptr, void *junk)
 {
     char buffer;
-    int fd = (int) (long)fd_as_ptr;
+    int fd = (int)(long)fd_as_ptr;
 #ifdef HAVE_WINDOWS_H
     recv(fd, &buffer, 1, 0);
 #else
@@ -754,10 +765,10 @@ static void read_wake_fd(void *fd_as_ptr, void *junk)
 }
 
 #ifdef HAVE_WINDOWS_H
-static char*
+static char *
 WSAerror_str(int err)
 {
-    switch(err) {
+    switch (err) {
     case WSAEINTR: return "WSAEINTR";
     case WSAEBADF: return "WSAEBADF";
     case WSAEACCES: return "WSAEACCES";
@@ -819,14 +830,14 @@ WSAerror_str(int err)
 static int
 pipe(int filedes[2])
 {
-    
+
     int length;
     struct sockaddr_in sock_addr;
     int sock_opt_val = 1;
     int sock1, sock2, conn_sock;
     unsigned long block = TRUE;
     int delay_value = 1;
-   
+
     conn_sock = socket(AF_INET, SOCK_STREAM, 0);
     if (conn_sock == SOCKET_ERROR) {
 	fprintf(stderr, "Cannot open INET socket\n");
@@ -835,13 +846,13 @@ pipe(int filedes[2])
     sock_addr.sin_family = PF_INET;
     sock_addr.sin_addr.s_addr = INADDR_ANY;
     sock_addr.sin_port = 0;
-    if (bind(conn_sock, (struct sockaddr *) &sock_addr,
+    if (bind(conn_sock, (struct sockaddr *)&sock_addr,
 	     sizeof sock_addr) == SOCKET_ERROR) {
 	fprintf(stderr, "Cannot bind INET socket\n");
 	return -1;
     }
     length = sizeof sock_addr;
-    if (getsockname(conn_sock, (struct sockaddr *) &sock_addr, &length) < 0) {
+    if (getsockname(conn_sock, (struct sockaddr *)&sock_addr, &length) < 0) {
 	fprintf(stderr, "Cannot get socket name\n");
 	return -1;
     }
@@ -851,16 +862,16 @@ pipe(int filedes[2])
 	return -1;
     }
 
-/* send sock */
+    /* send sock */
     if ((sock1 = socket(AF_INET, SOCK_STREAM, 0)) == SOCKET_ERROR) {
 	return -1;
     }
-    sock_addr.sin_addr.s_addr = 0x0100007f;  /* loopback */
+    sock_addr.sin_addr.s_addr = 0x0100007f; /* loopback */
     sock_addr.sin_family = PF_INET;
     if (ioctlsocket(sock1, FIONBIO, &block) != 0) {
 	printf("ioctl failed\n");
     }
-    if (connect(sock1, (struct sockaddr *) &sock_addr,
+    if (connect(sock1, (struct sockaddr *)&sock_addr,
 		sizeof sock_addr) == SOCKET_ERROR) {
 	int err = WSAGetLastError();
 	if (err != WSAEWOULDBLOCK) {
@@ -868,34 +879,34 @@ pipe(int filedes[2])
 	}
     }
 
-    if ((sock2 = accept(conn_sock, (struct sockaddr *) 0, (int *) 0)) == SOCKET_ERROR) {
-	    int err = WSAGetLastError();
-	    printf("err was %s\n", WSAerror_str(err));
+    if ((sock2 = accept(conn_sock, (struct sockaddr *)0, (int *)0)) == SOCKET_ERROR) {
+	int err = WSAGetLastError();
+	printf("err was %s\n", WSAerror_str(err));
     }
-    
-    setsockopt(sock2, IPPROTO_TCP, TCP_NODELAY, (char *) &delay_value,
+
+    setsockopt(sock2, IPPROTO_TCP, TCP_NODELAY, (char *)&delay_value,
 	       sizeof(delay_value));
     {
-	fd_set stXcptFDS,stWriteFDS;
-	struct timeval stTimeOut;	/* for select() timeout (none) */
+	fd_set stXcptFDS, stWriteFDS;
+	struct timeval stTimeOut; /* for select() timeout (none) */
 	int wRet;
 
-	EVPATH_FD_ZERO((fd_set FAR*)&(stXcptFDS));
-	EVPATH_FD_ZERO((fd_set FAR*)&(stWriteFDS));
-	FD_SET(sock1, (fd_set FAR*)&(stWriteFDS));
-	FD_SET(sock1, (fd_set FAR*)&(stXcptFDS));
-	stTimeOut.tv_sec  = 10;
+	EVPATH_FD_ZERO((fd_set FAR *)&(stXcptFDS));
+	EVPATH_FD_ZERO((fd_set FAR *)&(stWriteFDS));
+	FD_SET(sock1, (fd_set FAR *)&(stWriteFDS));
+	FD_SET(sock1, (fd_set FAR *)&(stXcptFDS));
+	stTimeOut.tv_sec = 10;
 	stTimeOut.tv_usec = 0;
-	wRet = select(-1, NULL, 
-		      (fd_set FAR*)&(stWriteFDS),
-		      (fd_set FAR*)&(stXcptFDS), 
+	wRet = select(-1, NULL,
+		      (fd_set FAR *)&(stWriteFDS),
+		      (fd_set FAR *)&(stXcptFDS),
 		      NULL);
 	if (wRet == SOCKET_ERROR) {
 	    int err = WSAGetLastError();
 	    printf("err was %s\n", WSAerror_str(err));
 	}
     }
-    setsockopt(sock1, IPPROTO_TCP, TCP_NODELAY, (char *) &delay_value,
+    setsockopt(sock1, IPPROTO_TCP, TCP_NODELAY, (char *)&delay_value,
 	       sizeof(delay_value));
 
     filedes[0] = sock1;
@@ -914,7 +925,8 @@ setup_wake_mechanism(CMtrans_services svc, select_data_ptr *sdp)
 	/* assert CM is locked */
 	assert(CM_LOCKED(svc, sd->cm));
     }
-    if (sd->wake_read_fd != -1) return;
+    if (sd->wake_read_fd != -1)
+	return;
     if (pipe(filedes) != 0) {
 	perror("Pipe for wake not created.  Wake mechanism inoperative.");
 	return;
@@ -922,9 +934,9 @@ setup_wake_mechanism(CMtrans_services svc, select_data_ptr *sdp)
     sd->wake_read_fd = filedes[0];
     sd->wake_write_fd = filedes[1];
     svc->verbose(sd->cm, CMSelectVerbose, "CMSelect Adding read_wake_fd as action on fd %d",
-		   sd->wake_read_fd);
-    libcmepoll_LTX_add_select(svc, sdp, sd->wake_read_fd, read_wake_fd, 
-			       (void*)(long)sd->wake_read_fd, NULL);
+		 sd->wake_read_fd);
+    libcmepoll_LTX_add_select(svc, sdp, sd->wake_read_fd, read_wake_fd,
+			      (void *)(long)sd->wake_read_fd, NULL);
 }
 
 extern void
@@ -938,7 +950,7 @@ libcmepoll_LTX_wake_function(CMtrans_services svc, select_data_ptr *sdp)
 static void
 wake_server_thread(select_data_ptr sd)
 {
-    static char buffer = 'W';  /* doesn't matter what we write */
+    static char buffer = 'W'; /* doesn't matter what we write */
     if (sd->wake_write_fd != -1) {
 #ifdef HAVE_WINDOWS_H
 	send(sd->wake_write_fd, &buffer, 1, 0);
@@ -955,7 +967,7 @@ libcmepoll_LTX_blocking_function(CMtrans_services svc, void *client_data)
 {
     select_data_ptr sd = *((select_data_ptr *)client_data);
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)client_data, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)client_data, (CManager)NULL);
 	sd = *((select_data_ptr *)client_data);
     }
     if (sd->cm) {
@@ -970,7 +982,7 @@ libcmepoll_LTX_polling_function(CMtrans_services svc, void *client_data)
 {
     select_data_ptr sd = *((select_data_ptr *)client_data);
     if (sd == NULL) {
-	init_select_data(svc, (select_data_ptr*)client_data, (CManager)NULL);
+	init_select_data(svc, (select_data_ptr *)client_data, (CManager)NULL);
 	sd = *((select_data_ptr *)client_data);
     }
     if (sd->cm) {
@@ -984,7 +996,7 @@ extern void
 libcmepoll_LTX_select_initialize(CMtrans_services svc, CManager cm, void *client_data)
 {
     if (*((select_data_ptr *)client_data) == NULL) {
-	init_select_data(svc, (select_data_ptr*)client_data, cm);
+	init_select_data(svc, (select_data_ptr *)client_data, cm);
     }
 }
 
@@ -1020,7 +1032,7 @@ extern void
 libcmepoll_LTX_select_stop(CMtrans_services svc, void *client_data)
 {
     if (*((select_data_ptr *)client_data) != NULL) {
-	(*((select_data_ptr*)client_data))->closed = 1;
+	(*((select_data_ptr *)client_data))->closed = 1;
     }
 }
 
@@ -1029,16 +1041,16 @@ libcmepoll_init_sel_item(struct _select_item *sel_item)
 {
     sel_item->add_select = (CMAddSelectFunc)libcmepoll_LTX_add_select;
     sel_item->remove_select = (CMRemoveSelectFunc)libcmepoll_LTX_remove_select;
-    sel_item->write_select = (CMAddSelectFunc) libcmepoll_LTX_write_select;
+    sel_item->write_select = (CMAddSelectFunc)libcmepoll_LTX_write_select;
     sel_item->add_periodic = (CMAddPeriodicFunc)libcmepoll_LTX_add_periodic;
-    sel_item->add_delayed_task = 
-	 (CMAddPeriodicFunc)libcmepoll_LTX_add_delayed_task;
+    sel_item->add_delayed_task =
+	(CMAddPeriodicFunc)libcmepoll_LTX_add_delayed_task;
     sel_item->remove_periodic = (CMRemovePeriodicFunc)libcmepoll_LTX_remove_periodic;
     sel_item->wake_function = (CMWakeSelectFunc)libcmepoll_LTX_wake_function;
     sel_item->blocking_function = (CMPollFunc)libcmepoll_LTX_blocking_function;
-    sel_item->polling_function =  (CMPollFunc)libcmepoll_LTX_polling_function;
+    sel_item->polling_function = (CMPollFunc)libcmepoll_LTX_polling_function;
     sel_item->initialize = (SelectInitFunc)libcmepoll_LTX_select_initialize;
-    sel_item->shutdown = (SelectInitFunc) libcmepoll_LTX_select_shutdown;
-    sel_item->free = (SelectInitFunc) libcmepoll_LTX_select_free;
-    sel_item->stop = (CMWakeSelectFunc) libcmepoll_LTX_select_stop;
+    sel_item->shutdown = (SelectInitFunc)libcmepoll_LTX_select_shutdown;
+    sel_item->free = (SelectInitFunc)libcmepoll_LTX_select_free;
+    sel_item->stop = (CMWakeSelectFunc)libcmepoll_LTX_select_stop;
 }

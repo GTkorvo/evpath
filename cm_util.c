@@ -18,7 +18,7 @@
 #include "cm_internal.h"
 
 
-extern void EVfprint_version(FILE* out);
+extern void EVfprint_version(FILE *out);
 extern void CMset_dlopen_verbose(int verbose);
 
 int CMtrace_val[CMLastTraceType] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
@@ -27,17 +27,19 @@ int CMtrace_PID = 0;
 
 static int CMTrace_file_num = -1;
 
-extern void INT_CMTrace_file_id(int ID)
+extern void
+INT_CMTrace_file_id(int ID)
 {
     CMTrace_file_num = ID;
 }
 
-extern int CMtrace_init(CManager cm, CMTraceType trace_type)
+extern int
+CMtrace_init(CManager cm, CMTraceType trace_type)
 {
     int i, trace = 0;
     char *str;
     CMtrace_val[0] = 0;
-    CMtrace_val[EVWarning] = 1;  /* default on */
+    CMtrace_val[EVWarning] = 1; /* default on */
     CMtrace_val[CMControlVerbose] = (getenv("CMControlVerbose") != NULL);
     CMtrace_val[CMConnectionVerbose] = (getenv("CMConnectionVerbose") != NULL);
     CMtrace_val[CMDataVerbose] = (getenv("CMDataVerbose") != NULL);
@@ -47,7 +49,7 @@ extern int CMtrace_init(CManager cm, CMTraceType trace_type)
     CMtrace_val[CMAttrVerbose] = (getenv("CMAttrVerbose") != NULL);
     CMtrace_val[CMBufferVerbose] = (getenv("CMBufferVerbose") != NULL);
     CMtrace_val[EVerbose] = (getenv("EVerbose") != NULL);
-    CMtrace_val[CMSelectVerbose] = (getenv("CMSelectVerbose") != NULL);    
+    CMtrace_val[CMSelectVerbose] = (getenv("CMSelectVerbose") != NULL);
     CMtrace_val[EVdfgVerbose] = (getenv("EVdfgVerbose") != NULL);
     CMtrace_timing = (getenv("CMTraceTiming") != NULL);
     CMtrace_PID = (getenv("CMTracePID") != NULL);
@@ -56,7 +58,7 @@ extern int CMtrace_init(CManager cm, CMTraceType trace_type)
     }
     if (getenv("CMVerbose") != NULL) {
 	int j;
-	for (j=0; j<CMLastTraceType; j++)
+	for (j = 0; j < CMLastTraceType; j++)
 	    CMtrace_val[j] = 1;
     }
     /* for low level verbose, value overrides general CMVerbose */
@@ -80,27 +82,42 @@ extern int CMtrace_init(CManager cm, CMTraceType trace_type)
 	    cm->CMTrace_file = stdout;
 	} else {
 	    fprintf(cm->CMTrace_file, "Trace flags set : \n");
-	    if (CMtrace_val[CMAlwaysTrace]) fprintf(cm->CMTrace_file, "CMAlwaysTrace, ");
-	    if (CMtrace_val[CMControlVerbose]) fprintf(cm->CMTrace_file, "CMControlVerbose, ");
-	    if (CMtrace_val[CMConnectionVerbose]) fprintf(cm->CMTrace_file, "CMConnectionVerbose, ");
-	    if (CMtrace_val[CMLowLevelVerbose]) fprintf(cm->CMTrace_file, "CMLowLevelVerbose, ");
-	    if (CMtrace_val[CMDataVerbose]) fprintf(cm->CMTrace_file, "CMDataVerbose, ");
-	    if (CMtrace_val[CMTransportVerbose]) fprintf(cm->CMTrace_file, "CMTransportVerbose, ");
-	    if (CMtrace_val[CMFormatVerbose]) fprintf(cm->CMTrace_file, "CMFormatVerbose, ");
-	    if (CMtrace_val[CMFreeVerbose]) fprintf(cm->CMTrace_file, "CMFreeVerbose, ");
-	    if (CMtrace_val[CMAttrVerbose]) fprintf(cm->CMTrace_file, "CMAttrVerbose, ");
-	    if (CMtrace_val[CMBufferVerbose]) fprintf(cm->CMTrace_file, "CMBufferVerbose, ");
-	    if (CMtrace_val[EVerbose]) fprintf(cm->CMTrace_file, "EVerbose, ");
-	    if (CMtrace_val[EVWarning]) fprintf(cm->CMTrace_file, "EVWarning, ");
-	    if (CMtrace_val[CMSelectVerbose]) fprintf(cm->CMTrace_file, "CMSelectVerbose, ");
-	    if (CMtrace_val[EVdfgVerbose]) fprintf(cm->CMTrace_file, "EVdfgVerbose, ");
+	    if (CMtrace_val[CMAlwaysTrace])
+		fprintf(cm->CMTrace_file, "CMAlwaysTrace, ");
+	    if (CMtrace_val[CMControlVerbose])
+		fprintf(cm->CMTrace_file, "CMControlVerbose, ");
+	    if (CMtrace_val[CMConnectionVerbose])
+		fprintf(cm->CMTrace_file, "CMConnectionVerbose, ");
+	    if (CMtrace_val[CMLowLevelVerbose])
+		fprintf(cm->CMTrace_file, "CMLowLevelVerbose, ");
+	    if (CMtrace_val[CMDataVerbose])
+		fprintf(cm->CMTrace_file, "CMDataVerbose, ");
+	    if (CMtrace_val[CMTransportVerbose])
+		fprintf(cm->CMTrace_file, "CMTransportVerbose, ");
+	    if (CMtrace_val[CMFormatVerbose])
+		fprintf(cm->CMTrace_file, "CMFormatVerbose, ");
+	    if (CMtrace_val[CMFreeVerbose])
+		fprintf(cm->CMTrace_file, "CMFreeVerbose, ");
+	    if (CMtrace_val[CMAttrVerbose])
+		fprintf(cm->CMTrace_file, "CMAttrVerbose, ");
+	    if (CMtrace_val[CMBufferVerbose])
+		fprintf(cm->CMTrace_file, "CMBufferVerbose, ");
+	    if (CMtrace_val[EVerbose])
+		fprintf(cm->CMTrace_file, "EVerbose, ");
+	    if (CMtrace_val[EVWarning])
+		fprintf(cm->CMTrace_file, "EVWarning, ");
+	    if (CMtrace_val[CMSelectVerbose])
+		fprintf(cm->CMTrace_file, "CMSelectVerbose, ");
+	    if (CMtrace_val[EVdfgVerbose])
+		fprintf(cm->CMTrace_file, "EVdfgVerbose, ");
 	    fprintf(cm->CMTrace_file, "\n");
 	}
     } else {
 	cm->CMTrace_file = stdout;
     }
-    for (i = 0; i < sizeof(CMtrace_val)/sizeof(CMtrace_val[0]); i++) {
-	if (i!=EVWarning) trace |= CMtrace_val[i];
+    for (i = 0; i < sizeof(CMtrace_val) / sizeof(CMtrace_val[0]); i++) {
+	if (i != EVWarning)
+	    trace |= CMtrace_val[i];
     }
     if (CMtrace_val[CMTransportVerbose]) {
 	CMset_dlopen_verbose(1);
@@ -123,7 +140,7 @@ CMtrace_on(CManager cm, CMTraceType trace_type)
     return CMtrace_val[trace_type];
     }*/
 
- /*extern void
+/*extern void
 CMtrace_out(CManager cm, CMTraceType trace_type, char *format, ...)
 {
 #ifndef MODULE
@@ -151,14 +168,14 @@ CMtransport_verbose(CManager cm, CMTraceType trace, const char *format, ...)
 #ifndef MODULE
     va_list ap;
     if (CMtrace_on(cm, trace)) {
-        if (CMtrace_PID) {
-            fprintf(cm->CMTrace_file, "P%lxT%lx - ", (long) getpid(), (long)thr_thread_self());
-        }
-        if (CMtrace_timing) {
-            TRACE_TIME_DECL;
-            TRACE_TIME_GET;
-            fprintf(cm->CMTrace_file, TRACE_TIME_PRINTDETAILS);
-        }
+	if (CMtrace_PID) {
+	    fprintf(cm->CMTrace_file, "P%lxT%lx - ", (long)getpid(), (long)thr_thread_self());
+	}
+	if (CMtrace_timing) {
+	    TRACE_TIME_DECL;
+	    TRACE_TIME_GET;
+	    fprintf(cm->CMTrace_file, TRACE_TIME_PRINTDETAILS);
+	}
 #ifdef STDC_HEADERS
 	va_start(ap, format);
 #else
@@ -178,14 +195,14 @@ CMtransport_trace(CManager cm, const char *format, ...)
 #ifndef MODULE
     va_list ap;
     if (CMtrace_on(cm, CMTransportVerbose)) {
-        if (CMtrace_PID) {
-            fprintf(cm->CMTrace_file, "P%lxT%lx - ", (long) getpid(), (long)thr_thread_self());
-        }
-        if (CMtrace_timing) {
-            TRACE_TIME_DECL;
-            TRACE_TIME_GET;
-            fprintf(cm->CMTrace_file, TRACE_TIME_PRINTDETAILS);
-        }
+	if (CMtrace_PID) {
+	    fprintf(cm->CMTrace_file, "P%lxT%lx - ", (long)getpid(), (long)thr_thread_self());
+	}
+	if (CMtrace_timing) {
+	    TRACE_TIME_DECL;
+	    TRACE_TIME_GET;
+	    fprintf(cm->CMTrace_file, TRACE_TIME_PRINTDETAILS);
+	}
 #ifdef STDC_HEADERS
 	va_start(ap, format);
 #else
@@ -199,51 +216,52 @@ CMtransport_trace(CManager cm, const char *format, ...)
 #endif
 }
 
-extern attr_list 
+extern attr_list
 CMint_create_attr_list(CManager cm, char *file, int line)
 {
     attr_list list = create_attr_list();
     (void)cm;
-    CMtrace_out(cm, CMAttrVerbose, "Creating attr list %p at %s:%d\n", 
+    CMtrace_out(cm, CMAttrVerbose, "Creating attr list %p at %s:%d\n",
 		list, file, line);
     return list;
 }
 
-extern void 
+extern void
 CMint_free_attr_list(CManager cm, attr_list l, char *file, int line)
 {
     int count = attr_list_ref_count(l);
     (void)cm;
-    CMtrace_out(cm, CMAttrVerbose, "Freeing attr list %p at %s:%d, ref count was %d\n", 
+    CMtrace_out(cm, CMAttrVerbose, "Freeing attr list %p at %s:%d, ref count was %d\n",
 		l, file, line, count);
     free_attr_list(l);
 }
 
 
-extern attr_list 
+extern attr_list
 CMint_add_ref_attr_list(CManager cm, attr_list l, char *file, int line)
 {
     int count;
     (void)cm;
-    if (l == NULL) return NULL;
+    if (l == NULL)
+	return NULL;
     count = attr_list_ref_count(l);
-    CMtrace_out(cm, CMAttrVerbose, "Adding ref attr list %p at %s:%d, ref count now %d\n", 
-		l, file, line, count+1);
+    CMtrace_out(cm, CMAttrVerbose, "Adding ref attr list %p at %s:%d, ref count now %d\n",
+		l, file, line, count + 1);
     return add_ref_attr_list(l);
 }
 
-extern attr_list 
+extern attr_list
 CMint_attr_copy_list(CManager cm, attr_list l, char *file, int line)
 {
     attr_list ret = attr_copy_list(l);
     (void)cm;
-    CMtrace_out(cm, CMAttrVerbose, "Copy attr list %p at %s:%d, new list %p\n", 
+    CMtrace_out(cm, CMAttrVerbose, "Copy attr list %p at %s:%d, new list %p\n",
 		l, file, line, ret);
     return ret;
 }
 
 extern void
-CMint_attr_merge_lists(CManager cm, attr_list l1, attr_list l2, 
+CMint_attr_merge_lists(CManager cm, attr_list l1, attr_list l2,
 		       char *file, int line)
 {
     (void)cm;
@@ -252,19 +270,19 @@ CMint_attr_merge_lists(CManager cm, attr_list l1, attr_list l2,
     attr_merge_lists(l1, l2);
 }
 
-extern attr_list 
-CMint_decode_attr_from_xmit(CManager cm, void * buf, size_t len, char *file, int line)
+extern attr_list
+CMint_decode_attr_from_xmit(CManager cm, void *buf, size_t len, char *file, int line)
 {
     attr_list l = decode_attr_from_xmit_len(buf, len);
     (void)cm;
-    CMtrace_out(cm, CMAttrVerbose, "decode attr list from xmit at %s:%d, new list %p\n", 
+    CMtrace_out(cm, CMAttrVerbose, "decode attr list from xmit at %s:%d, new list %p\n",
 		file, line, l);
     return l;
 }
 #undef realloc
 #undef malloc
 
-extern void*
+extern void *
 INT_CMrealloc(void *ptr, size_t size)
 {
     void *tmp = realloc(ptr, size);
@@ -275,10 +293,10 @@ INT_CMrealloc(void *ptr, size_t size)
     return tmp;
 }
 
-extern void*
+extern void *
 INT_CMmalloc(size_t size)
 {
-    void* tmp = malloc(size);
+    void *tmp = malloc(size);
     if ((tmp == 0) && (size != 0)) {
 	printf("Malloc failed on size %zd\n", size);
 	perror("malloc");
@@ -303,59 +321,71 @@ win_thread_create(HANDLE *threadp, void *attr, void *startfunc, void *arg)
     (*threadp) = h;
     return 0;
 }
-void win_mutex_init(SRWLOCK *m)
+void
+win_mutex_init(SRWLOCK *m)
 {
     InitializeSRWLock(m);
 }
 
 
-void win_mutex_lock(SRWLOCK *m)
+void
+win_mutex_lock(SRWLOCK *m)
 {
     AcquireSRWLockExclusive(m);
 }
-void win_mutex_unlock(SRWLOCK *m)
+void
+win_mutex_unlock(SRWLOCK *m)
 {
     ReleaseSRWLockExclusive(m);
 }
-void win_mutex_free(SRWLOCK *m)
+void
+win_mutex_free(SRWLOCK *m)
 {
     (void)m;
-  // nothing necessary
+    // nothing necessary
 }
-extern void win_condition_init(CONDITION_VARIABLE *c)
+extern void
+win_condition_init(CONDITION_VARIABLE *c)
 {
     InitializeConditionVariable(c);
 }
-extern void win_condition_wait(CONDITION_VARIABLE *c, SRWLOCK* m)
+extern void
+win_condition_wait(CONDITION_VARIABLE *c, SRWLOCK *m)
 {
     SleepConditionVariableSRW(c, m, INFINITE, 0);
 }
 
-extern void win_condition_signal(CONDITION_VARIABLE *c)
+extern void
+win_condition_signal(CONDITION_VARIABLE *c)
 {
     WakeConditionVariable(c);
 }
-extern void win_condition_free(CONDITION_VARIABLE *c)
+extern void
+win_condition_free(CONDITION_VARIABLE *c)
 {
     (void)c;
-  // nothing necessary
+    // nothing necessary
 }
-extern void win_condition_broadcast(CONDITION_VARIABLE *c)
+extern void
+win_condition_broadcast(CONDITION_VARIABLE *c)
 {
     WakeAllConditionVariable(c);
 }
-extern void win_thread_join(HANDLE thread, void **status)
+extern void
+win_thread_join(HANDLE thread, void **status)
 {
     if (thread) {
-        WaitForSingleObject(thread, INFINITE);
-        CloseHandle(thread);
+	WaitForSingleObject(thread, INFINITE);
+	CloseHandle(thread);
     }
-    if (status) *status = NULL;
+    if (status)
+	*status = NULL;
 }
-extern void win_thread_detach(HANDLE thread)
+extern void
+win_thread_detach(HANDLE thread)
 {
     if (thread) {
-        CloseHandle(thread);
+	CloseHandle(thread);
     }
 }
 #endif

@@ -9,8 +9,7 @@
 static int status;
 static EVclient test_client = NULL;
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -32,17 +31,18 @@ be_test_master(int argc, char **argv)
     EVmaster test_master;
     EVdfg test_dfg;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMfork_comm_thread(cm);
     CMlisten(cm);
 
-/*
+    /*
 **  DFG CREATION
 */
-    
+
     test_master = EVmaster_create(cm);
-    EVmaster_register_node_list(test_master, &nodes[1]);  /* looking only for the last two nodes */
+    EVmaster_register_node_list(test_master, &nodes[1]); /* looking only for the last two nodes */
     str_contact = EVmaster_get_contact_list(test_master);
 
 
@@ -85,7 +85,7 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", src);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 

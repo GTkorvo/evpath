@@ -15,8 +15,7 @@ static EVclient test_client;
 
 static int message_count[2] = {0, 0};
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -66,11 +65,12 @@ be_test_master(int argc, char **argv)
     DFG_SINK_ID = attr_atom_from_string("dfg_sink_id");
     attr_list attrs1, attrs2;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
@@ -78,9 +78,9 @@ be_test_master(int argc, char **argv)
     (void)EVclient_register_source("master_source", source_handle);
     source_capabilities = EVclient_register_source("a_source", source_handle);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
 
-/*
+    /*
 **  MASTER and DFG CREATION
 */
     test_master = EVmaster_create(cm);
@@ -106,10 +106,10 @@ be_test_master(int argc, char **argv)
     free_attr_list(attrs2);
     EVdfg_realize(test_dfg);
 
-/* We're node 0 in the process group */
+    /* We're node 0 in the process group */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     free(str_contact);
@@ -118,7 +118,7 @@ be_test_master(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_source_active(source_handle)) {
 	simple_rec rec;
 	generate_simple_record(&rec);
@@ -158,7 +158,7 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("a_source", src);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 
@@ -171,7 +171,6 @@ be_test_child(int argc, char **argv)
 	generate_simple_record(&rec);
 	/* submit would be quietly ignored if source is not active */
 	EVsubmit(src, &rec, NULL);
-
     }
 
     EVfree_source(src);

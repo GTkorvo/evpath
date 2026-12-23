@@ -1,0 +1,28 @@
+# Format with clang-format 16.0.6 (pipx install clang-format==16.0.6):
+#   git ls-files "*.c" "*.h" "*.cpp" | grep -v -e pregen-source/ -e zpl-enet/ -e cmake/ | xargs clang-format -i
+---
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 8
+UseTab: ForContinuationAndIndentation
+ColumnLimit: 0
+BreakBeforeBraces: Linux
+AlwaysBreakAfterReturnType: TopLevelDefinitions
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+IndentCaseLabels: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+SortIncludes: Never
+IndentPPDirectives: None
+AlignAfterOpenBracket: Align
+AlignConsecutiveMacros: None
+AlignTrailingComments: false
+ReflowComments: false
+MaxEmptyLinesToKeep: 2
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortEnumsOnASingleLine: true
+...

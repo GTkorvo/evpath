@@ -41,36 +41,37 @@
 #include "evpath.h"
 #include "cm_transport.h"
 
-#if defined (__INTEL_COMPILER)
+#if defined(__INTEL_COMPILER)
 /*  Allow unordered operations */
-#  pragma warning (disable: 981)
+#pragma warning(disable : 981)
 //  allow int conversions
-#  pragma warning (disable: 2259)
+#pragma warning(disable : 2259)
 #endif
 
 static int atom_init = 0;
 static int CM_IP_INTERFACE = 0;
 static int CM_IP_PORT = 0;
 
-static int ipv4_is_loopback(int addr)
+static int
+ipv4_is_loopback(int addr)
 {
-  return (htonl(addr) & htonl(0xff000000)) == htonl(0x7f000000);
+    return (htonl(addr) & htonl(0xff000000)) == htonl(0x7f000000);
 }
 
 static void dump_output(int length_estimate, char *format, ...);
 
 static int
-get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
+get_self_ip_iface(CMTransport_trace trace_func, void *trace_data, char *iface)
 {
     (void)iface;
     struct hostent *host = NULL;
     char hostname_buf[256];
     char **p;
 #ifdef HAVE_GETIFADDRS
-  struct ifaddrs *if_addrs = NULL;
-  struct ifaddrs *if_addr = NULL;
-  void *tmp = NULL;
-  char buf[INET6_ADDRSTRLEN];
+    struct ifaddrs *if_addrs = NULL;
+    struct ifaddrs *if_addr = NULL;
+    void *tmp = NULL;
+    char buf[INET6_ADDRSTRLEN];
 #endif
 #ifdef SIOCGIFCONF
     char *ifreqs;
@@ -85,18 +86,20 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 #endif
     int rv = 0;
 #ifdef HAVE_GETIFADDRS
-    if (getifaddrs(&if_addrs) == 0) {    
+    if (getifaddrs(&if_addrs) == 0) {
 	// Print possible addresses
 	for (if_addr = if_addrs; if_addr != NULL; if_addr = if_addr->ifa_next) {
 	    int family;
-	    if (!if_addr->ifa_addr) continue;
+	    if (!if_addr->ifa_addr)
+		continue;
 	    family = if_addr->ifa_addr->sa_family;
-	    if ((family != AF_INET) && (family != AF_INET6)) continue;
+	    if ((family != AF_INET) && (family != AF_INET6))
+		continue;
 	    if (if_addr->ifa_addr->sa_family == AF_INET) {
-	        tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
+		tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
 		ipv4_count++;
 	    } else {
-	        tmp = &((struct sockaddr_in6 *)if_addr->ifa_addr)->sin6_addr;
+		tmp = &((struct sockaddr_in6 *)if_addr->ifa_addr)->sin6_addr;
 		ipv6_count++;
 	    }
 	    trace_func(trace_data, "CM<IP_CONFIG> IP possibility -> %s : %s",
@@ -113,32 +116,37 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 		//	    inet_ntop(family, tmp, buf, sizeof(buf)));
 	    }
 	}
-	if (!iface) iface = getenv(IPCONFIG_ENVVAR_PREFIX "INTERFACE");
+	if (!iface)
+	    iface = getenv(IPCONFIG_ENVVAR_PREFIX "INTERFACE");
 	if (iface != NULL) {
 	    trace_func(trace_data, "CM<IP_CONFIG> searching for interface %s\n", iface);
-	    if (first_call) dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG interface %s requested\n", iface);
+	    if (first_call)
+		dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG interface %s requested\n", iface);
 	    for (if_addr = if_addrs; if_addr != NULL; if_addr = if_addr->ifa_next) {
-	        int family;
+		int family;
 		uint32_t IP;
-	        if (!if_addr->ifa_addr) continue;
+		if (!if_addr->ifa_addr)
+		    continue;
 		family = if_addr->ifa_addr->sa_family;
-		if (family != AF_INET) continue;  /* currently not looking for ipv6 */
-		if (strncmp(if_addr->ifa_name, iface, strlen(iface)) != 0) continue;
+		if (family != AF_INET)
+		    continue; /* currently not looking for ipv6 */
+		if (strncmp(if_addr->ifa_name, iface, strlen(iface)) != 0)
+		    continue;
 		tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
 		trace_func(trace_data, "CM<IP_CONFIG> Interface specified, returning ->%s : %s",
 			   if_addr->ifa_name,
 			   inet_ntop(family, tmp, buf, sizeof(buf)));
 		if (first_call)
-		dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG interface %s found, using IP %s\n", iface,
-			   inet_ntop(family, tmp, buf, sizeof(buf)));
-		IP = ntohl(*(uint32_t*)tmp);
+		    dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG interface %s found, using IP %s\n", iface,
+				inet_ntop(family, tmp, buf, sizeof(buf)));
+		IP = ntohl(*(uint32_t *)tmp);
 		free(if_addrs);
 		first_call = 0;
 		return IP;
 	    }
 	    printf("Warning!  " IPCONFIG_ENVVAR_PREFIX "INTERFACE specified as \"%s\", but no active interface by that name found\n", iface);
 	}
-	    
+
 	first_call = 0;
 	gethostname(hostname_buf, sizeof(hostname_buf));
 	if (index(hostname_buf, '.') != NULL) {
@@ -147,10 +155,10 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 	}
 	if (host != NULL) {
 	    for (p = host->h_addr_list; *p != 0; p++) {
-		struct in_addr *in = *(struct in_addr **) p;
+		struct in_addr *in = *(struct in_addr **)p;
 		if (!ipv4_is_loopback(ntohl(in->s_addr))) {
 		    char str[INET_ADDRSTRLEN];
-					      
+
 		    inet_ntop(AF_INET, &(in->s_addr), str, sizeof(str));
 		    trace_func(trace_data, "CM<IP_CONFIG> Prefer IP associated with hostname net -> %s", str);
 		    free(if_addrs);
@@ -162,20 +170,23 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 	for (if_addr = if_addrs; if_addr != NULL; if_addr = if_addr->ifa_next) {
 	    int family;
 	    uint32_t ret_ip;
-	    if (!if_addr->ifa_addr) continue;
+	    if (!if_addr->ifa_addr)
+		continue;
 	    family = if_addr->ifa_addr->sa_family;
-	    if (family != AF_INET) continue;  /* currently not looking for ipv6 */
-	    if ((if_addr->ifa_flags & IFF_LOOPBACK) != 0)  continue;
+	    if (family != AF_INET)
+		continue; /* currently not looking for ipv6 */
+	    if ((if_addr->ifa_flags & IFF_LOOPBACK) != 0)
+		continue;
 	    tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
 	    trace_func(trace_data, "CM<IP_CONFIG> get_self_ip_addr returning first avail -> %s : %s",
-			       if_addr->ifa_name,
-			       inet_ntop(family, tmp, buf, sizeof(buf)));
-	    ret_ip = (ntohl(*(uint32_t*)tmp));
+		       if_addr->ifa_name,
+		       inet_ntop(family, tmp, buf, sizeof(buf)));
+	    ret_ip = (ntohl(*(uint32_t *)tmp));
 	    free(if_addrs);
 	    return ret_ip;
 	}
     }
-#endif	
+#endif
     gethostname(hostname_buf, sizeof(hostname_buf));
     if (strchr(hostname_buf, '.') != NULL) {
 	/* don't even check for host if not fully qualified */
@@ -183,10 +194,10 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
     }
     if (host != NULL) {
 	for (p = host->h_addr_list; *p != 0; p++) {
-	    struct in_addr *in = *(struct in_addr **) p;
+	    struct in_addr *in = *(struct in_addr **)p;
 	    if (!ipv4_is_loopback(ntohl(in->s_addr))) {
-	        char str[INET_ADDRSTRLEN];
-					      
+		char str[INET_ADDRSTRLEN];
+
 		inet_ntop(AF_INET, &(in->s_addr), str, sizeof(str));
 		trace_func(trace_data, "CM<IP_CONFIG> - Get self IP addr %lx, net %s",
 			   ntohl(in->s_addr), str);
@@ -218,7 +229,7 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 	     *   up, running, not loopback, address family is INET.
 	     */
 	    ioctl(ss, SIOCGIFFLAGS, ifr);
-	    sai = (struct sockaddr_in *) &(ifr->ifr_addr);
+	    sai = (struct sockaddr_in *)&(ifr->ifr_addr);
 	    if (ifr->ifr_flags & IFF_LOOPBACK) {
 		trace_func(trace_data, "CM<IP_CONFIG> - Get self IP addr %s, rejected, loopback",
 			   inet_ntoa(sai->sin_addr));
@@ -244,7 +255,7 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 	    if (sai->sin_addr.s_addr == INADDR_LOOPBACK)
 		continue;
 	    rv = ntohl(sai->sin_addr.s_addr);
-					      
+
 	    inet_ntop(AF_INET, &(sai->sin_addr.s_addr), str, sizeof(str));
 	    trace_func(trace_data, "CM<IP_CONFIG> - Get self IP addr DHCP %lx, net %s",
 		       ntohl(sai->sin_addr.s_addr), str);
@@ -274,7 +285,7 @@ get_self_ip_iface(CMTransport_trace trace_func, void* trace_data, char *iface)
 }
 
 static int
-get_self_ip_addr(CMTransport_trace trace_func, void* trace_data)
+get_self_ip_addr(CMTransport_trace trace_func, void *trace_data)
 {
     return get_self_ip_iface(trace_func, trace_data, NULL);
 }
@@ -282,9 +293,12 @@ get_self_ip_addr(CMTransport_trace trace_func, void* trace_data)
 static int
 is_private_IP(int IP)
 {
-    if ((IP & 0xffff0000) == 0xC0A80000) return 1;	/* equal 192.168.x.x */
-    if ((IP & 0xffff0000) == 0xB6100000) return 1;	/* equal 182.16.x.x */
-    if ((IP & 0xff000000) == 0x0A000000) return 1;	/* equal 10.x.x.x */
+    if ((IP & 0xffff0000) == 0xC0A80000)
+	return 1; /* equal 192.168.x.x */
+    if ((IP & 0xffff0000) == 0xB6100000)
+	return 1; /* equal 182.16.x.x */
+    if ((IP & 0xff000000) == 0x0A000000)
+	return 1; /* equal 10.x.x.x */
     return 0;
 }
 
@@ -309,7 +323,7 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	int end = strlen(buf);
 	buf[end] = '.';
 	if (getdomainname((&buf[end]) + 1, len - end - 1) == -1) {
-	    buf[end+1]=0;
+	    buf[end + 1] = 0;
 	}
 	if (buf[end + 1] == 0) {
 	    char *tmp_name;
@@ -319,7 +333,7 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	    if (host) {
 		tmp_name = host->h_name;
 		strncpy(buf, tmp_name, len);
-	    }		
+	    }
 	}
 #else
 	{
@@ -353,8 +367,9 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	    fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(gai_result));
 	}
 
-	for(p = info; p != NULL; p = p->ai_next) {
-	    if (p->ai_canonname) strcpy(buf, p->ai_canonname);
+	for (p = info; p != NULL; p = p->ai_next) {
+	    if (p->ai_canonname)
+		strcpy(buf, p->ai_canonname);
 	}
 
 	freeaddrinfo(info);
@@ -367,11 +382,11 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	char **p;
 	int good_addr = 0;
 	for (p = host->h_addr_list; *p != 0; p++) {
-	    struct in_addr *in = *(struct in_addr **) p;
+	    struct in_addr *in = *(struct in_addr **)p;
 	    if (!ipv4_is_loopback(ntohl(in->s_addr))) {
-	        char str[INET_ADDRSTRLEN];
+		char str[INET_ADDRSTRLEN];
 		good_addr++;
-					      
+
 		inet_ntop(AF_INET, &(in->s_addr), str, sizeof(str));
 		trace_func(trace_data, "CM<IP_CONFIG> - Hostname gets good addr %lx, %s",
 			   ntohl(in->s_addr), str);
@@ -389,14 +404,14 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	/* bloody hell, what do you have to do? */
 	struct in_addr IP;
 	char *iface;
-	if (get_string_attr(attrs, CM_IP_INTERFACE, &iface)){
+	if (get_string_attr(attrs, CM_IP_INTERFACE, &iface)) {
 	    IP.s_addr = htonl(get_self_ip_iface(trace_func, trace_data, iface));
 	} else {
 	    IP.s_addr = htonl(get_self_ip_addr(trace_func, trace_data));
 	}
 	trace_func(trace_data, "CM<IP_CONFIG> - No hostname yet, trying gethostbyaddr on IP %lx", IP);
 	if (!is_private_IP(ntohl(IP.s_addr))) {
-	    host = gethostbyaddr((char *) &IP, sizeof(IP), AF_INET);
+	    host = gethostbyaddr((char *)&IP, sizeof(IP), AF_INET);
 	    if (host != NULL) {
 		trace_func(trace_data, "     result was %s", host->h_name);
 		strncpy(buf, host->h_name, len);
@@ -429,7 +444,8 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	if (gethostbyname(new_name_str) != NULL) {
 	    /* host has no NETWORK interface */
 	    strcpy(buf, new_name_str);
-	    if (network_p) (*network_p)++;
+	    if (network_p)
+		(*network_p)++;
 	}
 	free(new_name_str);
     }
@@ -444,7 +460,7 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 	    struct in_addr ip;
 	    ip.s_addr = htonl(get_self_ip_addr(trace_func, trace_data));
 	    if (!inet_ntop(AF_INET, &(ip.s_addr), buf, len)) {
-	        trace_func(trace_data, "inet_ntop failed\n");
+		trace_func(trace_data, "inet_ntop failed\n");
 	    }
 	} else {
 	    static int warn_once = 0;
@@ -462,16 +478,16 @@ get_qual_hostname(char *buf, int len, attr_list attrs,
 static char *IP_config_diagnostics = NULL;
 static int IP_config_output_len = -1;
 
-extern char*
+extern char *
 IP_get_diagnostics(CManager cm, CMTransport_trace trace_out)
 {
     char *output;
-    IP_config_output_len = 0;   /* setup output */
+    IP_config_output_len = 0; /* setup output */
     get_IP_config(NULL, 0, NULL, NULL, NULL, NULL, NULL,
 		  trace_out, cm);
-    IP_config_output_len = -1;   /* disable output */
+    IP_config_output_len = -1; /* disable output */
     output = IP_config_diagnostics;
-    IP_config_diagnostics = NULL;  /* not ours anymore */
+    IP_config_diagnostics = NULL; /* not ours anymore */
     return output;
 }
 
@@ -483,7 +499,8 @@ dump_output(int length_estimate, char *format, ...)
     va_list ap;
     int free_tmp = 0;
 
-    if (IP_config_output_len == -1) return;
+    if (IP_config_output_len == -1)
+	return;
 
     IP_config_diagnostics = realloc(IP_config_diagnostics, IP_config_output_len + length_estimate + 1);
     tmp = IP_config_diagnostics + IP_config_output_len;
@@ -500,14 +517,16 @@ dump_output(int length_estimate, char *format, ...)
     vsprintf(tmp, format, ap);
     va_end(ap);
     IP_config_output_len += (int)strlen(tmp);
-    if (free_tmp) free(tmp);
+    if (free_tmp)
+	free(tmp);
 }
 
 #ifndef HOST_NAME_MAX
 #define HOST_NAME_MAX 255
 #endif
 #ifdef _WIN32
-static int inet_aton(const char* cp, struct in_addr* addr)
+static int
+inet_aton(const char *cp, struct in_addr *addr)
 {
     addr->s_addr = inet_addr(cp);
     return (addr->s_addr == INADDR_NONE) ? 0 : 1;
@@ -516,15 +535,15 @@ static int inet_aton(const char* cp, struct in_addr* addr)
 
 
 extern void
-get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int *port_range_high_p, 
+get_IP_config(char *hostname_buf, int len, int *IP_p, int *port_range_low_p, int *port_range_high_p,
 	      int *use_hostname_p, attr_list attrs, CMTransport_trace trace_func, void *trace_data)
 {
     static int first_call = 1;
-    static char determined_hostname[HOST_NAME_MAX+1];
+    static char determined_hostname[HOST_NAME_MAX + 1];
     static int determined_IP = -1;
     static int port_range_low = 0, port_range_high = 0;
     static int use_hostname = 0;
-    char hostname_to_use[HOST_NAME_MAX+1];
+    char hostname_to_use[HOST_NAME_MAX + 1];
     int IP_to_use;
     char *iface = NULL;
 
@@ -534,19 +553,20 @@ get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int
 	char *port_range = getenv(IPCONFIG_ENVVAR_PREFIX "PORT_RANGE");
 	CM_IP_INTERFACE = attr_atom_from_string("IP_INTERFACE");
 	CM_IP_PORT = attr_atom_from_string("IP_PORT");
-	(void) CM_IP_PORT;
+	(void)CM_IP_PORT;
 	atom_init++;
 	first_call = 0;
 	determined_hostname[0] = 0;
-	
+
 	if (preferred_IP != NULL) {
 	    struct in_addr addr;
-	    if (preferred_hostname) printf("Warning, " IPCONFIG_ENVVAR_PREFIX "HOSTNAME and " IPCONFIG_ENVVAR_PREFIX "IP are both set, preferring " IPCONFIG_ENVVAR_PREFIX "IP\n");
+	    if (preferred_hostname)
+		printf("Warning, " IPCONFIG_ENVVAR_PREFIX "HOSTNAME and " IPCONFIG_ENVVAR_PREFIX "IP are both set, preferring " IPCONFIG_ENVVAR_PREFIX "IP\n");
 	    if (inet_aton(preferred_IP, &addr) == 0) {
 		fprintf(stderr, "Invalid address %s specified for " IPCONFIG_ENVVAR_PREFIX "IP\n", preferred_IP);
 	    } else {
 		trace_func(trace_data, "CM IP_CONFIG Using IP specified in " IPCONFIG_ENVVAR_PREFIX "IP, %s", preferred_IP);
-		determined_IP =  (ntohl(addr.s_addr));
+		determined_IP = (ntohl(addr.s_addr));
 		dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP environment variable found, preferring IP %s\n", preferred_IP);
 	    }
 	} else if (preferred_hostname != NULL) {
@@ -562,18 +582,22 @@ get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int
 	    } else {
 		char **p;
 		for (p = host->h_addr_list; *p != 0; p++) {
-		    struct in_addr *in = *(struct in_addr **) p;
+		    struct in_addr *in = *(struct in_addr **)p;
 		    if (!ipv4_is_loopback(ntohl(in->s_addr))) {
-		        char str[INET_ADDRSTRLEN];
-					      
+			char str[INET_ADDRSTRLEN];
+
 			inet_ntop(AF_INET, &(in->s_addr), str, sizeof(str));
 			trace_func(trace_data, "CM IP_CONFIG Prefer IP associated with hostname net -> %s", str);
-			dump_output(1023, "\t" "HOSTNAME \"%s\" translates to IP address %s.\n", preferred_hostname, str);
-			determined_IP  = (ntohl(in->s_addr));
+			dump_output(1023, "\t"
+					  "HOSTNAME \"%s\" translates to IP address %s.\n",
+				    preferred_hostname, str);
+			determined_IP = (ntohl(in->s_addr));
 		    }
 		}
 		if (determined_IP == -1) {
-		    dump_output(1023, "\t" "No non-loopback interfaces found for hostname \"%s\", rejected for IP use.\n", preferred_hostname);
+		    dump_output(1023, "\t"
+				      "No non-loopback interfaces found for hostname \"%s\", rejected for IP use.\n",
+				preferred_hostname);
 		}
 	    }
 	} else {
@@ -585,7 +609,7 @@ get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int
 	    char str[INET_ADDRSTRLEN];
 	    struct in_addr addr;
 	    determined_IP = get_self_ip_addr(trace_func, trace_data);
-					      
+
 	    addr.s_addr = ntohl(determined_IP);
 	    inet_ntop(AF_INET, &(addr.s_addr), str, sizeof(str));
 	    dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG best guess IP is \"%s\"\n", str);
@@ -598,7 +622,8 @@ get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int
 	    if (isalpha(port_range[0])) {
 		char *t = strdup(port_range);
 		char *lower = t;
-		for ( ; *lower; ++lower) *lower = (char)tolower(*lower);
+		for (; *lower; ++lower)
+		    *lower = (char)tolower(*lower);
 		if (strcmp(t, "any") == 0) {
 		    port_range_high = -1;
 		    port_range_low = -1;
@@ -622,13 +647,13 @@ get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int
 	    dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG specified port range is \"ANY\" (unspecified)\n");
 	} else {
 	    dump_output(1023, "\t" IPCONFIG_ENVVAR_PREFIX "IP_CONFIG specified port range is %d:%d\n", port_range_low, port_range_high);
-	}	    
+	}
     }
 
 
     if (get_string_attr(attrs, CM_IP_INTERFACE, &iface)) {
 	/* don't use predetermined stuff ! */
-	get_qual_hostname(hostname_to_use, sizeof(hostname_to_use) - 1 , attrs, NULL, trace_func, trace_data);
+	get_qual_hostname(hostname_to_use, sizeof(hostname_to_use) - 1, attrs, NULL, trace_func, trace_data);
 	IP_to_use = get_self_ip_iface(trace_func, trace_data, iface);
     } else {
 	strcpy(hostname_to_use, determined_hostname);
@@ -640,7 +665,7 @@ get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int
     if (IP_p && (determined_IP != -1)) {
 	*IP_p = IP_to_use;
     }
-    
+
     if (port_range_low_p) {
 	*port_range_low_p = port_range_low;
     }

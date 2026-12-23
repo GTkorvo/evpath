@@ -9,14 +9,14 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 static int
@@ -28,11 +28,12 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 }
 
 /* this file is evpath/examples/dfg_master2.c */
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
-/*! [Changed nodes array] */
+    /*! [Changed nodes array] */
     char *nodes[] = {"a", "b", "c", NULL};
-/*! [Changed nodes array] */
+    /*! [Changed nodes array] */
     CManager cm;
     char *str_contact;
     EVmaster test_master;
@@ -43,7 +44,8 @@ int main(int argc, char **argv)
     EVclient_sinks sink_capabilities;
     EVclient_sources source_capabilities;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
 
@@ -51,21 +53,21 @@ int main(int argc, char **argv)
     str_contact = EVmaster_get_contact_list(test_master);
     EVmaster_register_node_list(test_master, &nodes[0]);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, -1, simple_format_list);
     source_capabilities = EVclient_register_source("event source", source_handle);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
 
-/*
+    /*
 **  DFG CREATION
 */
     test_dfg = EVdfg_create(test_master);
 
-/*! [Changed DFG Creation] */
+    /*! [Changed DFG Creation] */
     src = EVdfg_create_source_stone(test_dfg, "event source");
     EVdfg_assign_node(src, "a");
 
@@ -78,7 +80,7 @@ int main(int argc, char **argv)
     EVdfg_link_port(mid, 0, sink);
 
     EVdfg_realize(test_dfg);
-/*! [Changed DFG Creation] */
+    /*! [Changed DFG Creation] */
 
     /* We're node "a" in the DFG */
     test_client = EVclient_assoc_local(cm, "a", test_master, source_capabilities, sink_capabilities);
@@ -89,7 +91,7 @@ int main(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_source_active(source_handle)) {
 	simple_rec rec;
 	rec.integer_field = 318;

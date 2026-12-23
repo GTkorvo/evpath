@@ -21,16 +21,17 @@
 #include <ifaddrs.h>
 #endif
 
-#if defined (__INTEL_COMPILER)
+#if defined(__INTEL_COMPILER)
 /*  Allow unordered operations */
-#  pragma warning (disable: 981)
+#pragma warning(disable : 981)
 //  allow int conversions
-#  pragma warning (disable: 2259)
+#pragma warning(disable : 2259)
 #endif
 
-static int ipv4_is_loopback(int addr)
+static int
+ipv4_is_loopback(int addr)
 {
-  return (htonl(addr) & htonl(0xff000000)) == htonl(0x7f000000);
+    return (htonl(addr) & htonl(0xff000000)) == htonl(0x7f000000);
 }
 
 /*
@@ -53,10 +54,10 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
     char hostname_buf[256];
     char **p;
 #ifdef HAVE_GETIFADDRS
-  struct ifaddrs *if_addrs = NULL;
-  struct ifaddrs *if_addr = NULL;
-  void *tmp = NULL;
-  char buf[INET6_ADDRSTRLEN];
+    struct ifaddrs *if_addrs = NULL;
+    struct ifaddrs *if_addr = NULL;
+    void *tmp = NULL;
+    char buf[INET6_ADDRSTRLEN];
 #endif
 #ifdef SIOCGIFCONF
     char *ifreqs;
@@ -70,34 +71,39 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
 #endif
     int rv = 0;
 #ifdef HAVE_GETIFADDRS
-    if (getifaddrs(&if_addrs) == 0) {    
-        char *interface;
+    if (getifaddrs(&if_addrs) == 0) {
+	char *interface;
 	// Print possible addresses
 	for (if_addr = if_addrs; if_addr != NULL; if_addr = if_addr->ifa_next) {
 	    int family;
-	    if (!if_addr->ifa_addr) continue;
+	    if (!if_addr->ifa_addr)
+		continue;
 	    family = if_addr->ifa_addr->sa_family;
-	    if ((family != AF_INET) && (family != AF_INET6)) continue;
+	    if ((family != AF_INET) && (family != AF_INET6))
+		continue;
 	    if (if_addr->ifa_addr->sa_family == AF_INET) {
-	        tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
+		tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
 		ipv4_count++;
 	    } else {
-	        tmp = &((struct sockaddr_in6 *)if_addr->ifa_addr)->sin6_addr;
+		tmp = &((struct sockaddr_in6 *)if_addr->ifa_addr)->sin6_addr;
 		ipv6_count++;
 	    }
 	    if (svc) {
-	        svc->trace_out(cm, "CM<transport> IP possibility -> %s : %s",
+		svc->trace_out(cm, "CM<transport> IP possibility -> %s : %s",
 			       if_addr->ifa_name,
 			       inet_ntop(family, tmp, buf, sizeof(buf)));
 	    }
 	}
 	if ((interface = getenv("CM_INTERFACE")) != NULL) {
 	    for (if_addr = if_addrs; if_addr != NULL; if_addr = if_addr->ifa_next) {
-	        int family;
-	        if (!if_addr->ifa_addr) continue;
+		int family;
+		if (!if_addr->ifa_addr)
+		    continue;
 		family = if_addr->ifa_addr->sa_family;
-		if (family != AF_INET) continue;  /* currently not looking for ipv6 */
-		if (strcmp(if_addr->ifa_name, interface) != 0) continue;
+		if (family != AF_INET)
+		    continue; /* currently not looking for ipv6 */
+		if (strcmp(if_addr->ifa_name, interface) != 0)
+		    continue;
 		tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
 		if (svc) {
 		    svc->trace_out(cm, "CM<transport> Interface specified, returning ->%s : %s",
@@ -105,23 +111,23 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
 				   inet_ntop(family, tmp, buf, sizeof(buf)));
 		}
 		freeifaddrs(if_addrs);
-		return (ntohl(*(uint32_t*)tmp));
+		return (ntohl(*(uint32_t *)tmp));
 	    }
 	    printf("Warning!  CM_INTERFACE specified as \"%s\", but no active interface by that name found\n", interface);
 	}
-	    
+
 	gethostname(hostname_buf, sizeof(hostname_buf));
 	host = gethostbyname(hostname_buf);
 	if (host != NULL) {
 	    for (p = host->h_addr_list; *p != 0; p++) {
-		struct in_addr *in = *(struct in_addr **) p;
+		struct in_addr *in = *(struct in_addr **)p;
 		if (!ipv4_is_loopback(ntohl(in->s_addr))) {
 		    if (svc)
 			svc->trace_out(cm, "CM<transport> Prefer IP associated with hostname net -> %d.%d.%d.%d",
-				       *((unsigned char *) &in->s_addr),
-				       *(((unsigned char *) &in->s_addr) + 1),
-				       *(((unsigned char *) &in->s_addr) + 2),
-				       *(((unsigned char *) &in->s_addr) + 3));
+				       *((unsigned char *)&in->s_addr),
+				       *(((unsigned char *)&in->s_addr) + 1),
+				       *(((unsigned char *)&in->s_addr) + 2),
+				       *(((unsigned char *)&in->s_addr) + 3));
 		    freeifaddrs(if_addrs);
 		    return (ntohl(in->s_addr));
 		}
@@ -131,36 +137,40 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
 	for (if_addr = if_addrs; if_addr != NULL; if_addr = if_addr->ifa_next) {
 	    int family;
 	    uint32_t ret_ip;
-	    if (!if_addr->ifa_addr) continue;
+	    if (!if_addr->ifa_addr)
+		continue;
 	    family = if_addr->ifa_addr->sa_family;
-	    if (family != AF_INET) continue;  /* currently not looking for ipv6 */
-	    if ((if_addr->ifa_flags & IFF_LOOPBACK) != 0)  continue;
+	    if (family != AF_INET)
+		continue; /* currently not looking for ipv6 */
+	    if ((if_addr->ifa_flags & IFF_LOOPBACK) != 0)
+		continue;
 	    tmp = &((struct sockaddr_in *)if_addr->ifa_addr)->sin_addr;
 	    if (svc) {
 		svc->trace_out(cm, "CM<transport> get_self_ip_addr returning first avail -> %s : %s",
 			       if_addr->ifa_name,
 			       inet_ntop(family, tmp, buf, sizeof(buf)));
 	    }
-	    ret_ip = (ntohl(*(uint32_t*)tmp));
+	    ret_ip = (ntohl(*(uint32_t *)tmp));
 	    freeifaddrs(if_addrs);
 	    return ret_ip;
 	}
     }
-    if (if_addrs) freeifaddrs(if_addrs);
-#endif	
+    if (if_addrs)
+	freeifaddrs(if_addrs);
+#endif
     gethostname(hostname_buf, sizeof(hostname_buf));
     host = gethostbyname(hostname_buf);
     if (host != NULL) {
 	for (p = host->h_addr_list; *p != 0; p++) {
-	    struct in_addr *in = *(struct in_addr **) p;
+	    struct in_addr *in = *(struct in_addr **)p;
 	    if (!ipv4_is_loopback(ntohl(in->s_addr))) {
 		if (svc)
 		    svc->trace_out(cm, "CM<transport> - Get self IP addr %lx, net %d.%d.%d.%d",
 				   ntohl(in->s_addr),
-				   *((unsigned char *) &in->s_addr),
-				   *(((unsigned char *) &in->s_addr) + 1),
-				   *(((unsigned char *) &in->s_addr) + 2),
-				   *(((unsigned char *) &in->s_addr) + 3));
+				   *((unsigned char *)&in->s_addr),
+				   *(((unsigned char *)&in->s_addr) + 1),
+				   *(((unsigned char *)&in->s_addr) + 2),
+				   *(((unsigned char *)&in->s_addr) + 3));
 		return (ntohl(in->s_addr));
 	    }
 	}
@@ -188,7 +198,7 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
 	     *   up, running, not loopback, address family is INET.
 	     */
 	    ioctl(ss, SIOCGIFFLAGS, ifr);
-	    sai = (struct sockaddr_in *) &(ifr->ifr_addr);
+	    sai = (struct sockaddr_in *)&(ifr->ifr_addr);
 	    if (ifr->ifr_flags & IFF_LOOPBACK) {
 		if (svc)
 		    svc->trace_out(cm, "CM<transport> - Get self IP addr %lx, rejected, loopback",
@@ -220,10 +230,10 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
 	    if (svc)
 		svc->trace_out(cm, "CM<transport> - Get self IP addr DHCP %lx, net %d.%d.%d.%d",
 			       ntohl(sai->sin_addr.s_addr),
-			       *((unsigned char *) &sai->sin_addr.s_addr),
-			       *(((unsigned char *) &sai->sin_addr.s_addr) + 1),
-			       *(((unsigned char *) &sai->sin_addr.s_addr) + 2),
-			       *(((unsigned char *) &sai->sin_addr.s_addr) + 3));
+			       *((unsigned char *)&sai->sin_addr.s_addr),
+			       *(((unsigned char *)&sai->sin_addr.s_addr) + 1),
+			       *(((unsigned char *)&sai->sin_addr.s_addr) + 2),
+			       *(((unsigned char *)&sai->sin_addr.s_addr) + 3));
 	    break;
 	}
     }
@@ -254,9 +264,12 @@ get_self_ip_addr(void *cm, CMtrans_services svc)
 static int
 is_private_IP(int IP)
 {
-    if ((IP & 0xffff0000) == 0xC0A80000) return 1;	/* equal 192.168.x.x */
-    if ((IP & 0xffff0000) == 0xB6100000) return 1;	/* equal 182.16.x.x */
-    if ((IP & 0xff000000) == 0x0A000000) return 1;	/* equal 10.x.x.x */
+    if ((IP & 0xffff0000) == 0xC0A80000)
+	return 1; /* equal 192.168.x.x */
+    if ((IP & 0xffff0000) == 0xB6100000)
+	return 1; /* equal 182.16.x.x */
+    if ((IP & 0xff000000) == 0x0A000000)
+	return 1; /* equal 10.x.x.x */
     return 0;
 }
 
@@ -281,7 +294,7 @@ get_qual_hostname(void *cm, char *buf, int len, CMtrans_services svc, attr_list 
 	int end = strlen(buf);
 	buf[end] = '.';
 	if (getdomainname((&buf[end]) + 1, len - end - 1) == -1) {
-	    buf[end+1]=0;
+	    buf[end + 1] = 0;
 	}
 	if (buf[end + 1] == 0) {
 	    char *tmp_name;
@@ -291,7 +304,7 @@ get_qual_hostname(void *cm, char *buf, int len, CMtrans_services svc, attr_list 
 	    if (host) {
 		tmp_name = (gethostbyname(buf))->h_name;
 		strncpy(buf, tmp_name, len);
-	    }		
+	    }
 	}
 #else
 	{
@@ -319,16 +332,16 @@ get_qual_hostname(void *cm, char *buf, int len, CMtrans_services svc, attr_list 
 	char **p;
 	int good_addr = 0;
 	for (p = host->h_addr_list; *p != 0; p++) {
-	    struct in_addr *in = *(struct in_addr **) p;
+	    struct in_addr *in = *(struct in_addr **)p;
 	    if (!ipv4_is_loopback(ntohl(in->s_addr))) {
 		good_addr++;
 		svc->trace_out(cm,
 			       "CM<transport> - Hostname gets good addr %lx, %d.%d.%d.%d",
 			       ntohl(in->s_addr),
-			       *((unsigned char *) &in->s_addr),
-			       *(((unsigned char *) &in->s_addr) + 1),
-			       *(((unsigned char *) &in->s_addr) + 2),
-			       *(((unsigned char *) &in->s_addr) + 3));
+			       *((unsigned char *)&in->s_addr),
+			       *(((unsigned char *)&in->s_addr) + 1),
+			       *(((unsigned char *)&in->s_addr) + 2),
+			       *(((unsigned char *)&in->s_addr) + 3));
 	    }
 	}
 	if (good_addr == 0) {
@@ -345,7 +358,7 @@ get_qual_hostname(void *cm, char *buf, int len, CMtrans_services svc, attr_list 
 	IP.s_addr = htonl(get_self_ip_addr(cm, svc));
 	svc->trace_out(cm, "CM<transport> - No hostname yet, trying gethostbyaddr on IP %lx", IP);
 	if (!is_private_IP(ntohl(IP.s_addr))) {
-	    host = gethostbyaddr((char *) &IP, sizeof(IP), AF_INET);
+	    host = gethostbyaddr((char *)&IP, sizeof(IP), AF_INET);
 	    if (host != NULL) {
 		svc->trace_out(cm, "     result was %s", host->h_name);
 		strncpy(buf, host->h_name, len);
@@ -378,7 +391,8 @@ get_qual_hostname(void *cm, char *buf, int len, CMtrans_services svc, attr_list 
 	if (gethostbyname(new_name_str) != NULL) {
 	    /* host has no NETWORK interface */
 	    strcpy(buf, new_name_str);
-	    if (network_p) (*network_p)++;
+	    if (network_p)
+		(*network_p)++;
 	}
 	svc->free_func(new_name_str);
     }
@@ -406,4 +420,3 @@ get_qual_hostname(void *cm, char *buf, int len, CMtrans_services svc, attr_list 
     }
     svc->trace_out(cm, "CM<transport> - GetQualHostname returning %s", buf);
 }
-

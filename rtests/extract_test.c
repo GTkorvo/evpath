@@ -15,7 +15,7 @@
 /* windows.h included via support.h */
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x) srand((unsigned int)(x))
 #else
@@ -34,16 +34,16 @@ typedef struct _nested_rec {
 } nested, *nested_ptr;
 
 static FMField nested_field_list[] =
-{
-    {"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
-    {NULL, NULL, 0, 0}
+    {
+	{"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMField complex_field_list[] =
-{
-    {"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
-    {"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
-    {NULL, NULL, 0, 0}
+    {
+	{"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
+	{"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
+	{NULL, NULL, 0, 0},
 };
 
 typedef struct _simple_rec {
@@ -57,30 +57,30 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {"short_field", "integer",
-     sizeof(short), FMOffset(simple_rec_ptr, short_field)},
-    {"long_field", "integer",
-     sizeof(long), FMOffset(simple_rec_ptr, long_field)},
-    {"nested_field", "nested",
-     sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
-    {"double_field", "float",
-     sizeof(double), FMOffset(simple_rec_ptr, double_field)},
-    {"char_field", "char",
-     sizeof(char), FMOffset(simple_rec_ptr, char_field)},
-    {"scan_sum", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{"short_field", "integer",
+	 sizeof(short), FMOffset(simple_rec_ptr, short_field)},
+	{"long_field", "integer",
+	 sizeof(long), FMOffset(simple_rec_ptr, long_field)},
+	{"nested_field", "nested",
+	 sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
+	{"double_field", "float",
+	 sizeof(double), FMOffset(simple_rec_ptr, double_field)},
+	{"char_field", "char",
+	 sizeof(char), FMOffset(simple_rec_ptr, char_field)},
+	{"scan_sum", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {"complex", complex_field_list, sizeof(complex), NULL},
-    {"nested", nested_field_list, sizeof(nested), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{"complex", complex_field_list, sizeof(complex), NULL},
+	{"nested", nested_field_list, sizeof(nested), NULL},
+	{NULL, NULL},
 };
 
 typedef struct _client_rec {
@@ -99,15 +99,15 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     scan_sum = event->scan_sum;
     if (sum != scan_sum) {
 	printf("Received record checksum does not match. expected %d, got %d\n",
-	       (int) sum, (int) scan_sum);
+	       (int)sum, (int)scan_sum);
     }
     if ((quiet <= 0) || (sum != scan_sum)) {
 	printf("Received data from output index %d\n", output_index);
@@ -118,7 +118,8 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("	double_field = %g\n", event->double_field);
 	printf("	char_field = %c\n", event->char_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     if (cdata->message_count != NULL) {
 	int tmp = cdata->message_count[output_index];
@@ -158,9 +159,9 @@ static int dont_fork = 0;
 typedef struct {
     char *contact;
 } alive_msg_t;
-FMField alive_fields[] = {{"contact", "string", sizeof(char*), FMOffset(alive_msg_t*, contact)},
+FMField alive_fields[] = {{"contact", "string", sizeof(char *), FMOffset(alive_msg_t *, contact)},
 			  {NULL, NULL, 0, 0}};
-FMStructDescRec alive_formats[]= {{"alive",alive_fields, sizeof(alive_msg_t), NULL}, {NULL,NULL,0,NULL}};
+FMStructDescRec alive_formats[] = {{"alive", alive_fields, sizeof(alive_msg_t), NULL}, {NULL, NULL, 0, NULL}};
 
 static atom_t CM_TRANSPORT;
 static atom_t CM_NETWORK_POSTFIX;
@@ -200,7 +201,7 @@ main(int argc, char **argv)
 	CManager cm = CManager_create();
 	attr_list parent_contact_list = attr_list_from_string(argv[1]);
 	CMConnection conn = handshake_with_parent(cm, parent_contact_list);
-/*    (void) CMfork_comm_thread(cm);*/
+	/*    (void) CMfork_comm_thread(cm);*/
 	CMsleep(cm, 20);
 	CMConnection_close(conn);
 	CManager_close(cm);
@@ -232,23 +233,23 @@ return 2;\n\
 }\0\0";
 
 static FMField filter_field_list[] =
-{
-    {"integer_field", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec filter_format_list[] =
-{
-    {"simple", filter_field_list, sizeof(int), NULL},
-    {NULL, NULL}
+    {
+	{"simple", filter_field_list, sizeof(int), NULL},
+	{NULL, NULL},
 };
 
 int message_counts[3];
 struct _client_rec rec0, rec1, rec2;
 
 static void
-alive_handler(CManager cm, CMConnection conn, void *alive_v, 
+alive_handler(CManager cm, CMConnection conn, void *alive_v,
 	      void *client_data, attr_list attrs)
 {
     EVaction action, faction;
@@ -260,58 +261,60 @@ alive_handler(CManager cm, CMConnection conn, void *alive_v,
     message_counts[0] = message_counts[1] = message_counts[2] = 0;
     filter = create_router_action_spec(filter_format_list, router_func);
     gen_spec = create_transform_action_spec(NULL, simple_format_list, ECL_generate);
-    
 
-    (void)alive_v; (void)client_data; (void) attrs;
 
-    
-/* create local stones */
-	term0 = EValloc_stone(cm);
-	rec0.output_index = 0;
-	rec0.message_count = &message_counts[0];
-	EVassoc_terminal_action(cm, term0, simple_format_list, 
-				simple_handler, (void*)&rec0);
-	term1 = EValloc_stone(cm);
-	rec1.output_index = 1;
-	rec1.message_count = &message_counts[0];
-	EVassoc_terminal_action(cm, term1, simple_format_list, 
-				simple_handler, (void*)&rec1);
-	term2 = EValloc_stone(cm);
-	rec2.output_index = 2;
-	rec2.message_count = &message_counts[0];
-	EVassoc_terminal_action(cm, term2, simple_format_list, 
-				simple_handler, (void*)&rec2);
-/* done with local stones */
-	
-	bridge0 = REValloc_stone(conn);
-	self_list = CMget_contact_list(cm);
-	REVassoc_bridge_action(conn, bridge0, self_list, term0);
-	bridge1 = REValloc_stone(conn);
-	REVassoc_bridge_action(conn, bridge1, self_list, term1);
-	bridge2 = REValloc_stone(conn);
-	REVassoc_bridge_action(conn, bridge2, self_list, term2);
-	free_attr_list(self_list);
-	REVfreeze_stone(conn, bridge1);
-	router_stone = REValloc_stone (conn);
-	faction = REVassoc_immediate_action (conn, router_stone, filter);
-	REVaction_set_output(conn, router_stone, faction, 0, bridge0);
-	REVaction_set_output(conn, router_stone, faction, 1, bridge1);
-	REVaction_set_output(conn, router_stone, faction, 2, bridge2);
+    (void)alive_v;
+    (void)client_data;
+    (void)attrs;
 
-	source_stone = REValloc_stone (conn);
-	action = REVassoc_immediate_action (conn, source_stone, gen_spec);
-	free(gen_spec);
-	free(filter);
-	REVaction_set_output(conn, source_stone, action, 0, router_stone);
 
-	REVenable_auto_stone(conn, source_stone, 0, 100000);
-	CMsleep(cm, 4);
-	REVfreeze_stone(conn, bridge1);
-	count = REVtransfer_events(conn, bridge1, bridge2);
-	if (quiet <= 0) {
-	    printf("Events transferred : %d\n", count);
-	}
-	REVdrain_stone(conn, bridge2);
+    /* create local stones */
+    term0 = EValloc_stone(cm);
+    rec0.output_index = 0;
+    rec0.message_count = &message_counts[0];
+    EVassoc_terminal_action(cm, term0, simple_format_list,
+			    simple_handler, (void *)&rec0);
+    term1 = EValloc_stone(cm);
+    rec1.output_index = 1;
+    rec1.message_count = &message_counts[0];
+    EVassoc_terminal_action(cm, term1, simple_format_list,
+			    simple_handler, (void *)&rec1);
+    term2 = EValloc_stone(cm);
+    rec2.output_index = 2;
+    rec2.message_count = &message_counts[0];
+    EVassoc_terminal_action(cm, term2, simple_format_list,
+			    simple_handler, (void *)&rec2);
+    /* done with local stones */
+
+    bridge0 = REValloc_stone(conn);
+    self_list = CMget_contact_list(cm);
+    REVassoc_bridge_action(conn, bridge0, self_list, term0);
+    bridge1 = REValloc_stone(conn);
+    REVassoc_bridge_action(conn, bridge1, self_list, term1);
+    bridge2 = REValloc_stone(conn);
+    REVassoc_bridge_action(conn, bridge2, self_list, term2);
+    free_attr_list(self_list);
+    REVfreeze_stone(conn, bridge1);
+    router_stone = REValloc_stone(conn);
+    faction = REVassoc_immediate_action(conn, router_stone, filter);
+    REVaction_set_output(conn, router_stone, faction, 0, bridge0);
+    REVaction_set_output(conn, router_stone, faction, 1, bridge1);
+    REVaction_set_output(conn, router_stone, faction, 2, bridge2);
+
+    source_stone = REValloc_stone(conn);
+    action = REVassoc_immediate_action(conn, source_stone, gen_spec);
+    free(gen_spec);
+    free(filter);
+    REVaction_set_output(conn, source_stone, action, 0, router_stone);
+
+    REVenable_auto_stone(conn, source_stone, 0, 100000);
+    CMsleep(cm, 4);
+    REVfreeze_stone(conn, bridge1);
+    count = REVtransfer_events(conn, bridge1, bridge2);
+    if (quiet <= 0) {
+	printf("Events transferred : %d\n", count);
+    }
+    REVdrain_stone(conn, bridge2);
 }
 
 static int
@@ -326,7 +329,7 @@ do_regression_master_test()
     char *string_list, *postfix;
     CMFormat alive_format;
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 1000, (TIMERPROC)fail_and_die);
 #else
     struct sigaction sigact;
     sigact.sa_flags = 0;
@@ -344,12 +347,13 @@ do_regression_master_test()
     if (transport != NULL) {
 	listen_list = create_attr_list();
 	add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup(transport));
+		 (attr_value)strdup(transport));
     }
     if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	if (listen_list == NULL) listen_list = create_attr_list();
+	if (listen_list == NULL)
+	    listen_list = create_attr_list();
 	add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		 (attr_value) strdup(postfix));
+		 (attr_value)strdup(postfix));
     }
     CMlisten_specific(cm, listen_list);
     contact_list = CMget_contact_list(cm);
@@ -361,18 +365,18 @@ do_regression_master_test()
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	int addr;
-	(void) inet_pton(AF_INET, HELLO_GROUP, (struct in_addr *)&addr);
+	(void)inet_pton(AF_INET, HELLO_GROUP, (struct in_addr *)&addr);
 	contact_list = create_attr_list();
 	add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		 (attr_value) (long)addr);
+		 (attr_value)(long)addr);
 	add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		 (attr_value) HELLO_PORT);
+		 (attr_value)HELLO_PORT);
 	add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		 (attr_value) "multicast");
-	(void) CMinitiate_conn(cm, contact_list);
+	(void)CMinitiate_conn(cm, contact_list);
 	string_list = attr_list_to_string(contact_list);
 	free_attr_list(contact_list);
-    }	
+    }
 
     if (quiet <= 0) {
 	if (forked) {
@@ -391,10 +395,11 @@ do_regression_master_test()
     subproc_proc = run_subprocess(args);
 
     /* give him time to start, run and send us data */
-    for (i=0; i< 20; i++) {
+    for (i = 0; i < 20; i++) {
 	if ((message_counts[0] == 5) &&
 	    (message_counts[1] == 0) &&
-	    (message_counts[2] == 5)) break;
+	    (message_counts[2] == 5))
+	    break;
 	CMsleep(cm, 1);
     }
     if (dont_fork) {

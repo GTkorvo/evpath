@@ -10,8 +10,7 @@
 static int status;
 static EVclient test_client;
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -26,7 +25,7 @@ static int node_count = 3;
 static EVdfg_stone src;
 
 static void
-join_handler(EVmaster master, char *identifier, void* available_sources, void *available_sinks)
+join_handler(EVmaster master, char *identifier, void *available_sources, void *available_sinks)
 {
     static int client_count = 1;
     int i;
@@ -34,8 +33,8 @@ join_handler(EVmaster master, char *identifier, void* available_sources, void *a
     EVdfg_stone last, tmp, sink;
     EVdfg dfg;
 
-    (void) available_sources;
-    (void) available_sinks;
+    (void)available_sources;
+    (void)available_sinks;
     if (client_count < node_count) {
 	canon_name = malloc(25);
 	sprintf(canon_name, "client%d", client_count);
@@ -44,7 +43,7 @@ join_handler(EVmaster master, char *identifier, void* available_sources, void *a
     }
     EVmaster_assign_canonical_name(master, identifier, canon_name);
     free(canon_name);
-    
+
     if (client_count < node_count) {
 	/* increment the count and wait for the others to join */
 	client_count++;
@@ -58,7 +57,7 @@ join_handler(EVmaster master, char *identifier, void* available_sources, void *a
     last = src;
 
     EVdfg_assign_node(src, "origin");
-    for (i=1; i < node_count -1; i++) {
+    for (i = 1; i < node_count - 1; i++) {
 	char str[25];
 	tmp = EVdfg_create_stone(dfg, NULL);
 	EVdfg_link_dest(last, tmp);
@@ -93,28 +92,28 @@ be_test_master(int argc, char **argv)
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", source_handle);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
 
-/*
+    /*
 **  DFG CREATION
 */
     test_master = EVmaster_create(cm);
     str_contact = EVmaster_get_contact_list(test_master);
     EVmaster_node_join_handler(test_master, (EVmasterJoinHandlerFunc)join_handler);
 
-/* We're node 0 in the DFG */
+    /* We're node 0 in the DFG */
     test_client = EVclient_assoc_local(cm, "origin", test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
-    nodes = malloc(sizeof(nodes[0])*(node_count+1));
-    for (i=1; i < node_count; i++) {
+    /* Fork the others */
+    nodes = malloc(sizeof(nodes[0]) * (node_count + 1));
+    for (i = 1; i < node_count; i++) {
 	nodes[i] = strdup("client");
     }
     nodes[node_count] = NULL;
@@ -125,7 +124,7 @@ be_test_master(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_active_sink_count(test_client) == 0) {
 	EVclient_ready_for_shutdown(test_client);
     }
@@ -141,7 +140,7 @@ be_test_master(int argc, char **argv)
     status = EVclient_wait_for_shutdown(test_client);
 
     wait_for_children(nodes);
-    for (i=1; i < node_count; i++) {
+    for (i = 1; i < node_count; i++) {
 	free(nodes[i]);
     }
     free(nodes);
@@ -168,7 +167,7 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", src);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 

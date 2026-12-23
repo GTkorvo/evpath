@@ -29,14 +29,14 @@
 static char *
 inet_ntoa(struct in_addr ina)
 {
-    static char buf[4*sizeof "123"];
+    static char buf[4 * sizeof "123"];
     unsigned char *ucp = (unsigned char *)&ina;
 
     sprintf(buf, "%d.%d.%d.%d",
-	ucp[0] & 0xff,
-	ucp[1] & 0xff,
-	ucp[2] & 0xff,
-	ucp[3] & 0xff);
+	    ucp[0] & 0xff,
+	    ucp[1] & 0xff,
+	    ucp[2] & 0xff,
+	    ucp[3] & 0xff);
     return buf;
 }
 #endif
@@ -92,12 +92,12 @@ signal_requests(CManager cm, char *server_rep, int condition)
      *  signal the most recent (top) request and give it the server rep.
      *  The others get signalled with NULL;
      */
-    
+
     int i;
     char *format_ID = NULL;
     int format_id_length = 0;
     /* find info for this request */
-    for (i=0; i<cm->pending_request_max; i++) {
+    for (i = 0; i < cm->pending_request_max; i++) {
 	if (cm->pbio_requests[i].condition == condition) {
 	    format_ID = cm->pbio_requests[i].server_id;
 	    format_id_length = cm->pbio_requests[i].id_length;
@@ -108,15 +108,15 @@ signal_requests(CManager cm, char *server_rep, int condition)
 	return;
     }
     /* tag any duplicates as no longer the most recent request */
-    for (i=0; i<cm->pending_request_max; i++) {
+    for (i = 0; i < cm->pending_request_max; i++) {
 	if ((cm->pbio_requests[i].server_id != NULL) &&
 	    (format_id_length = cm->pbio_requests[i].id_length) &&
 	    (memcmp(cm->pbio_requests[i].server_id, format_ID,
 		    format_id_length) == 0)) {
 	    char **server_rep_ptr;
-	    server_rep_ptr = 
-		INT_CMCondition_get_client_data(cm, 
-					    cm->pbio_requests[i].condition);
+	    server_rep_ptr =
+		INT_CMCondition_get_client_data(cm,
+						cm->pbio_requests[i].condition);
 	    if (cm->pbio_requests[i].top_request == 1) {
 		*server_rep_ptr = server_rep;
 	    } else {
@@ -141,7 +141,7 @@ signal_requests(CManager cm, char *server_rep, int condition)
 struct pbio_exchange_msg {
     int magic;
     int msg_len;
-    int msg_type;    /* 0 is query.   1 is response */
+    int msg_type; /* 0 is query.   1 is response */
     int cond;
     int payload1_length;
     int payload2_length;
@@ -150,7 +150,7 @@ struct pbio_exchange_msg {
 extern struct CMtrans_services_s CMstatic_trans_svcs;
 
 static int
-CMpbio_send_format_response(FMFormat ioformat, CMConnection conn, 
+CMpbio_send_format_response(FMFormat ioformat, CMConnection conn,
 			    int cond)
 {
     struct pbio_exchange_msg msg;
@@ -175,8 +175,8 @@ CMpbio_send_format_response(FMFormat ioformat, CMConnection conn,
     vec[1].iov_base = format_body_rep;
     vec[1].iov_len = body_len;
     CMtrace_out(conn->cm, CMLowLevelVerbose, "CMpbio send format response - total %ld bytes in writev\n", (long)(body_len + sizeof(msg)));
-    actual = conn->trans->writev_func(&CMstatic_trans_svcs, 
-				      conn->transport_data, 
+    actual = conn->trans->writev_func(&CMstatic_trans_svcs,
+				      conn->transport_data,
 				      &vec[0], 2, NULL);
     if (actual != 2) {
 	internal_connection_close(conn);
@@ -215,8 +215,8 @@ CMpbio_send_format_preload(FMFormat ioformat, CMConnection conn)
     vec[2].iov_base = format_body_rep;
     vec[2].iov_len = body_len;
     CMtrace_out(conn->cm, CMLowLevelVerbose, "CMpbio send format preload - total %ld bytes in writev\n", (long)(body_len + id_len + sizeof(msg)));
-    actual = conn->trans->writev_func(&CMstatic_trans_svcs, 
-				      conn->transport_data, 
+    actual = conn->trans->writev_func(&CMstatic_trans_svcs,
+				      conn->transport_data,
 				      &vec[0], 3, NULL);
     if (actual != 3) {
 	internal_connection_close(conn);
@@ -227,7 +227,8 @@ CMpbio_send_format_preload(FMFormat ioformat, CMConnection conn)
 
 int CMself_hosted_formats = -1;
 
-extern FMContext INT_CMget_FMcontext(CManager cm)
+extern FMContext
+INT_CMget_FMcontext(CManager cm)
 {
     return FMContext_from_FFS(cm->FFScontext);
 }
@@ -236,7 +237,7 @@ extern void
 CMinit_local_formats(CManager cm)
 {
     if (CMself_hosted_formats == -1) {
-	CMself_hosted_formats = CM_SELF_FORMATS;  /* default set in CMake */
+	CMself_hosted_formats = CM_SELF_FORMATS; /* default set in CMake */
 	if (getenv("CMSelfFormats") != NULL) {
 	    CMself_hosted_formats = 1;
 	} else if (getenv("CMExternalFormats") != NULL) {
@@ -246,22 +247,22 @@ CMinit_local_formats(CManager cm)
     if (CMself_hosted_formats == 1) {
 	FMContext fmc = create_local_FMcontext();
 	cm->FFScontext = create_FFSContext_FM(fmc);
-	CMtrace_out(cm, CMFormatVerbose, 
+	CMtrace_out(cm, CMFormatVerbose,
 		    "\nUsing self-hosted PBIO formats\n");
-	free_FMcontext(fmc);  /* really just drop the ref count */
+	free_FMcontext(fmc); /* really just drop the ref count */
     } else {
 	cm->FFScontext = create_FFSContext();
 	FMcontext_allow_self_formats(FMContext_from_FFS(cm->FFScontext));
-	CMtrace_out(cm, CMFormatVerbose, 
+	CMtrace_out(cm, CMFormatVerbose,
 		    "\nUsing external PBIO format server\n");
     }
     cm->FFSserver_identifier = FMcontext_get_format_server_identifier(FMContext_from_FFS(cm->FFScontext));
     if (cm->FFSserver_identifier == -1) {
 	CMself_hosted_formats = 1;
     }
-//   handle these natively to avoid foreign handlers     
-//    INT_CMregister_non_CM_message_handler(0x5042494f, CM_pbio_query);
-//    INT_CMregister_non_CM_message_handler(0x4f494250, CM_pbio_query);
+    //   handle these natively to avoid foreign handlers
+    //    INT_CMregister_non_CM_message_handler(0x5042494f, CM_pbio_query);
+    //    INT_CMregister_non_CM_message_handler(0x4f494250, CM_pbio_query);
 }
 
 static int
@@ -269,16 +270,15 @@ conn_read_to_buffer(CMConnection conn, void *buffer, int length)
 {
     transport_entry trans = conn->trans;
     if (trans->read_to_buffer_func) {
-	if (trans->read_to_buffer_func(&CMstatic_trans_svcs, 
-				       conn->transport_data, buffer, length, 0)
-	    != length) {
+	if (trans->read_to_buffer_func(&CMstatic_trans_svcs,
+				       conn->transport_data, buffer, length, 0) != length) {
 	    internal_connection_close(conn);
 	    return 0;
 	}
     } else {
 	void *tmp_buffer;
 	ssize_t actual;
-	tmp_buffer = trans->read_block_func(&CMstatic_trans_svcs, 
+	tmp_buffer = trans->read_block_func(&CMstatic_trans_svcs,
 					    conn->transport_data,
 					    &actual, NULL);
 	if (actual < length) {
@@ -313,11 +313,11 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
     int *incoming_length;
     int tmp_length;
     size_t used_length = 4;
-    int header = *(int*)buffer;
+    int header = *(int *)buffer;
 
     CManager_lock(conn->cm);
     CMtrace_out(conn->cm, CMFormatVerbose, "CMPbio operation in progress\n");
-     
+
     if (header == 0x5042494f) {
 	swap = 0;
     } else {
@@ -325,12 +325,12 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
     }
     if (length < used_length + 4) {
 	if (trans->read_to_buffer_func) {
-	    int actual = (int) trans->read_to_buffer_func(&CMstatic_trans_svcs,
-						    conn->transport_data,
-						    &tmp_length, 4, 0);
+	    int actual = (int)trans->read_to_buffer_func(&CMstatic_trans_svcs,
+							 conn->transport_data,
+							 &tmp_length, 4, 0);
 	    CMtrace_out(conn->cm, CMLowLevelVerbose, "CMpbio reading 4 length bytes\n");
 	    if (actual != 4) {
-		CMtrace_out(conn->cm, CMLowLevelVerbose, 
+		CMtrace_out(conn->cm, CMLowLevelVerbose,
 			    "CMdata read failed, actual %d\n", actual);
 		internal_connection_close(conn);
 		CManager_unlock(conn->cm);
@@ -349,19 +349,19 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
     }
     used_length += 4;
     if (swap == 1) {
-	byte_swap((char*)incoming_length, (int)sizeof(int));
+	byte_swap((char *)incoming_length, (int)sizeof(int));
     }
 
     if (length < used_length + sizeof(tmp_msg) - 8) {
 	if (trans->read_to_buffer_func) {
-	    int actual = (int) trans->read_to_buffer_func(&CMstatic_trans_svcs,
-						    conn->transport_data,
-						    ((char*)&tmp_msg) + 8, 
-						    (int)sizeof(tmp_msg) - 8, 0);
+	    int actual = (int)trans->read_to_buffer_func(&CMstatic_trans_svcs,
+							 conn->transport_data,
+							 ((char *)&tmp_msg) + 8,
+							 (int)sizeof(tmp_msg) - 8, 0);
 	    CMtrace_out(conn->cm, CMLowLevelVerbose, "CMpbio reading %ld msg bytes\n",
 			(long)sizeof(tmp_msg) - 8);
 	    if (actual != (sizeof(tmp_msg) - 8)) {
-		CMtrace_out(conn->cm, CMLowLevelVerbose, 
+		CMtrace_out(conn->cm, CMLowLevelVerbose,
 			    "CMdata read failed, actual %d\n", actual);
 		internal_connection_close(conn);
 		CManager_unlock(conn->cm);
@@ -377,41 +377,41 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
     }
 
     if (swap == 1) {
-	byte_swap((char*)&msg->msg_type, (int)sizeof(msg->msg_type));
-	byte_swap((char*)&msg->cond, (int)sizeof(msg->cond));
-	byte_swap((char*)&msg->payload1_length, (int)sizeof(msg->payload1_length));
-	byte_swap((char*)&msg->payload2_length, (int)sizeof(msg->payload2_length));
+	byte_swap((char *)&msg->msg_type, (int)sizeof(msg->msg_type));
+	byte_swap((char *)&msg->cond, (int)sizeof(msg->cond));
+	byte_swap((char *)&msg->payload1_length, (int)sizeof(msg->payload1_length));
+	byte_swap((char *)&msg->payload2_length, (int)sizeof(msg->payload2_length));
     }
-    if (*incoming_length - sizeof(tmp_msg) + 8 != 
+    if (*incoming_length - sizeof(tmp_msg) + 8 !=
 	(msg->payload1_length + msg->payload2_length)) {
-	CMtrace_out(conn->cm, CMFormatVerbose, 
-		    "CMpbio Inconsistent length information, incoming %d, pay1 %d, pay2 %d\n", 
+	CMtrace_out(conn->cm, CMFormatVerbose,
+		    "CMpbio Inconsistent length information, incoming %d, pay1 %d, pay2 %d\n",
 		    *incoming_length, msg->payload1_length, msg->payload2_length);
 	internal_connection_close(conn);
 	CManager_unlock(conn->cm);
 	return 0;
     }
-    CMtrace_out(conn->cm, CMFormatVerbose, 
-		"CMpbio Msg incoming length = %d, type %d, cond %d, pay1 len %d, pay2 len %d\n", 
+    CMtrace_out(conn->cm, CMFormatVerbose,
+		"CMpbio Msg incoming length = %d, type %d, cond %d, pay1 len %d, pay2 len %d\n",
 		*incoming_length, msg->msg_type, msg->cond,
 		msg->payload1_length, msg->payload2_length);
     switch (msg->msg_type) {
     case PBIO_QUERY: {
-	char tmp_format_id[64];  /* oversize */
+	char tmp_format_id[64]; /* oversize */
 	char *format_id;
 	FMFormat ioformat;
-	CMtrace_out(conn->cm, CMFormatVerbose, 
+	CMtrace_out(conn->cm, CMFormatVerbose,
 		    "CMpbio Incoming Query message\n");
 	if (msg->payload1_length > sizeof(tmp_format_id)) {
-	    CMtrace_out(conn->cm, CMFormatVerbose, 
+	    CMtrace_out(conn->cm, CMFormatVerbose,
 			"CMpbio Huge incoming payload on query - ignoring\n");
 	    internal_connection_close(conn);
 	}
 	if (length < used_length + msg->payload1_length) {
-	    CMtrace_out(conn->cm, CMLowLevelVerbose, 
+	    CMtrace_out(conn->cm, CMLowLevelVerbose,
 			"CMpbio reading %d payload bytes\n",
 			msg->payload1_length);
-	    if (conn_read_to_buffer(conn, &tmp_format_id[0], 
+	    if (conn_read_to_buffer(conn, &tmp_format_id[0],
 				    msg->payload1_length) != 1) {
 		CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio Read Failed\n");
 		internal_connection_close(conn);
@@ -422,13 +422,13 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
 	    format_id = buffer + used_length;
 	    used_length += msg->payload1_length;
 	}
-	ioformat = FMformat_from_ID(FMContext_from_FFS(conn->cm->FFScontext), 
+	ioformat = FMformat_from_ID(FMContext_from_FFS(conn->cm->FFScontext),
 				    &format_id[0]);
 	if (ioformat == NULL) {
-	    CMtrace_out(conn->cm, CMFormatVerbose, 
+	    CMtrace_out(conn->cm, CMFormatVerbose,
 			"CMpbio No matching format\n");
 	} else {
-	    CMtrace_out(conn->cm, CMFormatVerbose, 
+	    CMtrace_out(conn->cm, CMFormatVerbose,
 			"CMpbio Returning format %s\n",
 			name_of_FMformat(ioformat));
 	}
@@ -440,14 +440,14 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
     }
     case PBIO_RESPONSE: {
 	char *server_rep;
-	CMtrace_out(conn->cm, CMFormatVerbose, 
+	CMtrace_out(conn->cm, CMFormatVerbose,
 		    "CMpbio - Incoming Response message\n");
 	server_rep = malloc(msg->payload1_length);
 	if (length < used_length + msg->payload1_length) {
-	    CMtrace_out(conn->cm, CMLowLevelVerbose, 
+	    CMtrace_out(conn->cm, CMLowLevelVerbose,
 			"CMpbio reading %d payload bytes\n",
 			msg->payload1_length);
-	    if (conn_read_to_buffer(conn, server_rep, 
+	    if (conn_read_to_buffer(conn, server_rep,
 				    msg->payload1_length) != 1) {
 		CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio Read Failed\n");
 		internal_connection_close(conn);
@@ -463,16 +463,16 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
     case PBIO_CACHE_PUSH: {
 	char *server_rep;
 	char *format_ID;
-	CMtrace_out(conn->cm, CMFormatVerbose, 
+	CMtrace_out(conn->cm, CMFormatVerbose,
 		    "CMpbio - Incoming Cache Preload message\n");
 	format_ID = malloc(msg->payload1_length);
 	server_rep = malloc(msg->payload2_length);
-	
+
 	if (length < used_length + msg->payload1_length) {
-	    CMtrace_out(conn->cm, CMLowLevelVerbose, 
+	    CMtrace_out(conn->cm, CMLowLevelVerbose,
 			"CMpbio reading %d payload bytes\n",
 			msg->payload1_length);
-	    if (conn_read_to_buffer(conn, format_ID, 
+	    if (conn_read_to_buffer(conn, format_ID,
 				    msg->payload1_length) != 1) {
 		CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio Read Failed\n");
 		internal_connection_close(conn);
@@ -483,10 +483,10 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
 	    used_length += msg->payload1_length;
 	}
 	if (length < used_length + msg->payload2_length) {
-	    CMtrace_out(conn->cm, CMLowLevelVerbose, 
+	    CMtrace_out(conn->cm, CMLowLevelVerbose,
 			"CMpbio reading %d payload bytes\n",
 			msg->payload2_length);
-	    if (conn_read_to_buffer(conn, server_rep, 
+	    if (conn_read_to_buffer(conn, server_rep,
 				    msg->payload2_length) != 1) {
 		CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio Read Failed\n");
 		internal_connection_close(conn);
@@ -498,14 +498,14 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
 	}
 	if (!load_external_format_FMcontext(FMContext_from_FFS(conn->cm->FFScontext), format_ID,
 					    msg->payload1_length, server_rep)) {
-	    CMtrace_out(conn->cm, CMFormatVerbose, 
+	    CMtrace_out(conn->cm, CMFormatVerbose,
 			"CMpbio - cache load failed\n");
 	} else {
 	    CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio - loaded format\n");
 #ifndef MODULE
 	    if (CMtrace_on(conn->cm, CMFormatVerbose)) {
 		fprintf(conn->cm->CMTrace_file, "CMpbio Preload is format ");
-		fprint_server_ID(conn->cm->CMTrace_file, (unsigned char*)format_ID);
+		fprint_server_ID(conn->cm->CMTrace_file, (unsigned char *)format_ID);
 		fprintf(conn->cm->CMTrace_file, "\n");
 	    }
 #endif
@@ -513,22 +513,21 @@ CM_pbio_query(CMConnection conn, CMTransport trans, char *buffer, size_t length)
 	free(format_ID);
 	break;
     }
-    default: 
-        {
-	    char *buffer2;
-	    int len = msg->payload1_length + msg->payload2_length;
-	    CMtrace_out(conn->cm, CMFormatVerbose, 
-			"CMpbio - Unknown incoming message type %d\n",
-			msg->msg_type);
-	    buffer2 = malloc(len);
-	    if (conn_read_to_buffer(conn, buffer2, len) != 1) {
-		CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio Read Failed\n");
-		internal_connection_close(conn);
-	    }
-	    /* ignore message */
-	    free(buffer2);
-	    break;
+    default: {
+	char *buffer2;
+	int len = msg->payload1_length + msg->payload2_length;
+	CMtrace_out(conn->cm, CMFormatVerbose,
+		    "CMpbio - Unknown incoming message type %d\n",
+		    msg->msg_type);
+	buffer2 = malloc(len);
+	if (conn_read_to_buffer(conn, buffer2, len) != 1) {
+	    CMtrace_out(conn->cm, CMFormatVerbose, "CMpbio Read Failed\n");
+	    internal_connection_close(conn);
 	}
+	/* ignore message */
+	free(buffer2);
+	break;
+    }
     }
     CManager_unlock(conn->cm);
     return 0;

@@ -3,7 +3,7 @@
 #define __CM_SCHEDULE__H__
 /*! \file */
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -31,7 +31,7 @@ extern int
 CMinstall_pull_schedule(CManager cm, struct timeval *base_time, struct timeval *period, CMavail_period_ptr avail);
 
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 }
 #endif
 

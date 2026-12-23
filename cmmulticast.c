@@ -62,7 +62,7 @@
 #include <memory.h>
 #endif
 #ifdef _WIN32
-#define getpid()	_getpid()
+#define getpid() _getpid()
 #define close(x) closesocket(x)
 #endif
 
@@ -92,13 +92,13 @@ typedef struct multicast_transport_data {
 #include <stdio.h>
 #include "config.h"
 
-#if defined (__INTEL_COMPILER)
-#  pragma warning (disable: 869)
-#  pragma warning (disable: 310)
-#  pragma warning (disable: 1418)
-#  pragma warning (disable: 180)
-#  pragma warning (disable: 177)
-#  pragma warning (disable: 2259)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 869)
+#pragma warning(disable : 310)
+#pragma warning(disable : 1418)
+#pragma warning(disable : 180)
+#pragma warning(disable : 177)
+#pragma warning(disable : 2259)
 #endif
 
 #define MSGBUFSIZE 25600
@@ -130,7 +130,7 @@ static mcast_conn_data_ptr
 create_mcast_conn_data(CMtrans_services svc)
 {
     mcast_conn_data_ptr mcast_conn_data =
-    svc->malloc_func(sizeof(struct mcast_connection_data));
+	svc->malloc_func(sizeof(struct mcast_connection_data));
     mcast_conn_data->mcast_port = -1;
     mcast_conn_data->input_fd = 0;
     mcast_conn_data->output_fd = 0;
@@ -139,15 +139,13 @@ create_mcast_conn_data(CMtrans_services svc)
 }
 
 #ifdef NOTDEF
-static
-void
-dump_sockaddr(who, sa)
-char *who;
+static void
+    dump_sockaddr(who, sa) char *who;
 struct sockaddr_in *sa;
 {
     unsigned char *addr;
 
-    addr = (unsigned char *) &(sa->sin_addr.s_addr);
+    addr = (unsigned char *)&(sa->sin_addr.s_addr);
 
     printf("%s: family=%d port=%d addr=%d.%d.%d.%d\n",
 	   who,
@@ -156,10 +154,8 @@ struct sockaddr_in *sa;
 	   addr[0], addr[1], addr[2], addr[3]);
 }
 
-static
-void
-dump_sockinfo(msg, fd)
-char *msg;
+static void
+    dump_sockinfo(msg, fd) char *msg;
 int fd;
 {
     int nl;
@@ -168,11 +164,11 @@ int fd;
     printf("Dumping sockinfo for fd=%d: %s\n", fd, msg);
 
     nl = sizeof(me);
-    getsockname(fd, (struct sockaddr *) &me, &nl);
+    getsockname(fd, (struct sockaddr *)&me, &nl);
     dump_sockaddr("Me", &me);
 
     nl = sizeof(peer);
-    getpeername(fd, (struct sockaddr *) &peer, &nl);
+    getpeername(fd, (struct sockaddr *)&peer, &nl);
     dump_sockaddr("Peer", &peer);
 }
 
@@ -197,16 +193,16 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     SOCKET input_fd, output_fd;
     int int_port_num;
     u_short port_num;
-    multicast_transport_data_ptr mtd = (multicast_transport_data_ptr) trans->trans_data;
+    multicast_transport_data_ptr mtd = (multicast_transport_data_ptr)trans->trans_data;
     static int mcast_ip = 0;
     struct sockaddr_in addr;
     struct sockaddr_in output_addr;
     struct ip_mreq mreq;
     char my_host_name[256];
 
-    (void) no_more_redirect;
+    (void)no_more_redirect;
     if (!query_attr(attrs, CM_MCAST_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &mcast_ip)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&mcast_ip)) {
 	svc->trace_out(cm, "CMMulticast transport found no MCAST_ADDR attribute");
 	/* wasn't there */
 	mcast_ip = 0;
@@ -217,7 +213,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
 	return INVALID_SOCKET;
 
     if (!query_attr(attrs, CM_MCAST_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "CMMulticast transport found no MCAST_PORT attribute");
 	return INVALID_SOCKET;
     } else {
@@ -232,28 +228,28 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     get_qual_hostname(cm, my_host_name, sizeof(my_host_name) - 1, svc, NULL, NULL);
 
     memset(&addr, 0, sizeof(addr));
-    addr.sin_family = (unsigned short) AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);	/* N.B.: differs from *
+    addr.sin_family = (unsigned short)AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_ANY); /* N.B.: differs from *
 						 * sender */
-    addr.sin_port = (unsigned short) htons(port_num);
+    addr.sin_port = (unsigned short)htons(port_num);
 #ifdef SO_REUSEPORT
-    if (setsockopt(input_fd, SOL_SOCKET, SO_REUSEPORT, (char *) &one, sizeof(one)) == -1) {
+    if (setsockopt(input_fd, SOL_SOCKET, SO_REUSEPORT, (char *)&one, sizeof(one)) == -1) {
 	perror("setsockopt reuseport");
     }
 #else
-    if (setsockopt(input_fd, SOL_SOCKET, SO_REUSEADDR, (char *) &one, sizeof(one)) == -1) {
+    if (setsockopt(input_fd, SOL_SOCKET, SO_REUSEADDR, (char *)&one, sizeof(one)) == -1) {
 	perror("setsockopt reuseport");
     }
 #endif
     /* bind to receive address */
-    if (bind(input_fd, (struct sockaddr *) &addr, sizeof(addr)) < 0) {
+    if (bind(input_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
 	perror("bind");
 	exit(1);
     }
     /* use setsockopt() to request that the kernel join a multicast group */
     mreq.imr_multiaddr.s_addr = htonl(mcast_ip);
     mreq.imr_interface.s_addr = htonl(INADDR_ANY);
-    if (setsockopt(input_fd, IPPROTO_IP, IP_ADD_MEMBERSHIP, (const char*) & mreq, sizeof(mreq)) < 0) {
+    if (setsockopt(input_fd, IPPROTO_IP, IP_ADD_MEMBERSHIP, (const char *)&mreq, sizeof(mreq)) < 0) {
 	perror("setsockopt");
 	exit(1);
     }
@@ -267,7 +263,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     memset(&output_addr, 0, sizeof(output_addr));
     output_addr.sin_family = AF_INET;
     output_addr.sin_addr.s_addr = htonl(mcast_ip);
-    output_addr.sin_port = (unsigned short) htons(port_num);
+    output_addr.sin_port = (unsigned short)htons(port_num);
 
     svc->trace_out(cm, "--> Connection established");
 
@@ -279,7 +275,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_lis
     mcast_conn_data->mtd = mtd;
 
     add_attr(conn_attr_list, CM_FD, Attr_Int4,
-	     (attr_value) (long)input_fd);
+	     (attr_value)(long)input_fd);
     return input_fd;
 }
 
@@ -294,7 +290,7 @@ libcmmulticast_data_available(void *vtrans, void *vmcd)
 
     char *msgbuf = &mcd->read_buffer[0];
     if ((nbytes = recvfrom(mcd->input_fd, msgbuf, MSGBUFSIZE, 0,
-			   (struct sockaddr *) &addr, &addrlen)) < 0) {
+			   (struct sockaddr *)&addr, &addrlen)) < 0) {
 	perror("recvfrom");
 	exit(1);
     }
@@ -302,7 +298,7 @@ libcmmulticast_data_available(void *vtrans, void *vmcd)
 	socklen_t nl;
 	int IP = get_self_ip_addr(NULL, mcd->mtd->svc);
 	nl = sizeof(struct sockaddr_in);
-	if (getsockname(mcd->output_fd, (struct sockaddr *) &mcd->my_addr, &nl) != 0)
+	if (getsockname(mcd->output_fd, (struct sockaddr *)&mcd->my_addr, &nl) != 0)
 	    perror("getsockname");
 
 
@@ -322,7 +318,7 @@ libcmmulticast_data_available(void *vtrans, void *vmcd)
  * Initiate a connection to a multicast group.
  */
 extern CMConnection
-libcmmulticast_LTX_initiate_conn(CManager cm,CMtrans_services svc, transport_entry trans, attr_list attrs)
+libcmmulticast_LTX_initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs)
 {
     mcast_conn_data_ptr mcast_conn_data = create_mcast_conn_data(svc);
     attr_list conn_attr_list = create_attr_list();
@@ -336,8 +332,8 @@ libcmmulticast_LTX_initiate_conn(CManager cm,CMtrans_services svc, transport_ent
     mcast_conn_data->conn = conn;
 
     svc->trace_out(cm, "CMMulticast Adding libcmmulticast_data_available as action on fd %d", sock);
-    svc->fd_add_select(cm, sock, (select_list_func) libcmmulticast_data_available,
-		       (void *) trans, (void *) mcast_conn_data);
+    svc->fd_add_select(cm, sock, (select_list_func)libcmmulticast_data_available,
+		       (void *)trans, (void *)mcast_conn_data);
 
     return conn;
 }
@@ -350,7 +346,10 @@ libcmmulticast_LTX_initiate_conn(CManager cm,CMtrans_services svc, transport_ent
 extern int
 libcmmulticast_LTX_self_check(CManager cm, CMtrans_services svc, transport_entry trans, attr_list attrs)
 {
-    (void)cm; (void)svc; (void)trans; (void)attrs;
+    (void)cm;
+    (void)svc;
+    (void)trans;
+    (void)attrs;
     return 0;
 }
 
@@ -363,12 +362,12 @@ libcmmulticast_LTX_connection_eq(CManager cm, CMtrans_services svc, transport_en
     int requested_IP = -1;
 
     if (!query_attr(attrs, CM_MCAST_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "Conn Eq CMMulticast transport found no MCAST_PORT attribute");
 	return 0;
     }
     if (!query_attr(attrs, CM_MCAST_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &requested_IP)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&requested_IP)) {
 	svc->trace_out(cm, "CMMulticast transport found no MCAST_ADDR attribute");
     }
     svc->trace_out(cm, "CMMulticast Conn_eq comparing IP/ports %x/%d and %x/%d",
@@ -387,7 +386,10 @@ libcmmulticast_LTX_connection_eq(CManager cm, CMtrans_services svc, transport_en
 extern attr_list
 libcmmulticast_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transport_entry trans, attr_list listen_info)
 {
-    (void)listen_info; (void)cm; (void)svc; (void)trans;
+    (void)listen_info;
+    (void)cm;
+    (void)svc;
+    (void)trans;
     /* meaningless in muticast */
     return NULL;
 }
@@ -430,7 +432,8 @@ libcmmulticast_LTX_read_func(CMtrans_services svc, mcast_conn_data_ptr mcd, int 
 extern int
 libcmmulticast_LTX_writev_func(CMtrans_services svc, mcast_conn_data_ptr mcd, struct iovec *iov, int iovcnt, attr_list attrs)
 {
-    (void)attrs; (void)iov;
+    (void)attrs;
+    (void)iov;
     SOCKET fd = mcd->output_fd;
 #ifndef _MSC_VER
     // no real equivalent on windows
@@ -439,7 +442,7 @@ libcmmulticast_LTX_writev_func(CMtrans_services svc, mcast_conn_data_ptr mcd, st
     svc->trace_out(mcd->mtd->cm, "CMMcast writev of %d vectors on fd %d",
 		   iovcnt, fd);
     memset(&msg, 0, sizeof(msg));
-    msg.msg_name = (void*)&addr;
+    msg.msg_name = (void *)&addr;
     msg.msg_namelen = sizeof(addr);
     msg.msg_iov = &iov[0];
     msg.msg_iovlen = iovcnt;
@@ -452,7 +455,7 @@ libcmmulticast_LTX_writev_func(CMtrans_services svc, mcast_conn_data_ptr mcd, st
 	socklen_t nl;
 	int IP = get_self_ip_addr(NULL, svc);
 	nl = sizeof(struct sockaddr_in);
-	if (getsockname(fd, (struct sockaddr *) &mcd->my_addr, &nl) != 0)
+	if (getsockname(fd, (struct sockaddr *)&mcd->my_addr, &nl) != 0)
 	    perror("getsockname");
 
 
@@ -472,7 +475,7 @@ static void
 free_mcast_data(CManager cm, void *mtdv)
 {
     (void)cm;
-    multicast_transport_data_ptr mtd = (multicast_transport_data_ptr) mtdv;
+    multicast_transport_data_ptr mtd = (multicast_transport_data_ptr)mtdv;
     CMtrans_services svc = mtd->svc;
     svc->free_func(mtd);
 }
@@ -505,6 +508,6 @@ libcmmulticast_LTX_initialize(CManager cm, CMtrans_services svc)
     mcast_data = svc->malloc_func(sizeof(struct multicast_transport_data));
     mcast_data->cm = cm;
     mcast_data->svc = svc;
-    svc->add_shutdown_task(cm, free_mcast_data, (void *) mcast_data, FREE_TASK);
-    return (void *) mcast_data;
+    svc->add_shutdown_task(cm, free_mcast_data, (void *)mcast_data, FREE_TASK);
+    return (void *)mcast_data;
 }

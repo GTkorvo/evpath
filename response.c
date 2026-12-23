@@ -15,22 +15,25 @@
 #ifdef HAVE_COD_H
 #include "cod.h"
 #else
-#define cod_code void*
-#define cod_exec_context void*
+#define cod_code void *
+#define cod_exec_context void *
 #define cod_assoc_client_data(x, y, z) 0
 #define cod_get_client_data(x, y) NULL
 #define cod_create_exec_context(x) 0
 #define cod_exec_context_free(x) 0
 #define cod_code_free(x) 0
-#define cod_assoc_externs(x,y) 0
-#define cod_parse_for_context(x,y) (void)x
-#define cod_set_closure(x,y,z) 0
+#define cod_assoc_externs(x, y) 0
+#define cod_parse_for_context(x, y) (void)x
+#define cod_set_closure(x, y, z) 0
 #define cod_add_int_constant_to_parse_context(name, i, context) 0
 #endif
 #include "cm_internal.h"
 #include "dlloader.h"
 
-typedef enum {Response_Filter, Response_Transform, Response_Router, Response_Multityped} response_types;
+typedef enum { Response_Filter,
+	       Response_Transform,
+	       Response_Router,
+	       Response_Multityped } response_types;
 
 struct terminal_spec {
     FMStructDescList format_list;
@@ -71,7 +74,7 @@ typedef struct response_spec {
 	struct filter_spec filter;
 	struct transform_spec transform;
 	struct multityped_spec multityped;
-    }u;
+    } u;
 } *handler_list;
 
 struct filter_instance {
@@ -82,7 +85,7 @@ struct filter_instance {
 };
 
 struct transform_instance {
-    int (*func_ptr)(void *, void*, attr_list, attr_list);
+    int (*func_ptr)(void *, void *, attr_list, attr_list);
     cod_code code;
     cod_exec_context ec;
     int out_size;
@@ -106,7 +109,7 @@ typedef struct response_instance {
 	struct filter_instance filter;
 	struct transform_instance transform;
 	struct queued_instance queued;
-    }u;
+    } u;
 } *response_instance;
 
 
@@ -115,16 +118,17 @@ add_FMfieldlist_to_string(char *str, FMStructDescRec *f)
 {
     int index, field_count = 0;
     FMFieldList list = f->field_list;
-    int len = (int) strlen(str);
+    int len = (int)strlen(str);
     char *tmp_str;
     len += (int)strlen(f->format_name) + 5 + 35 + 20;
     str = realloc(str, len);
-    while(list && (list[field_count].field_name != NULL)) field_count++;
+    while (list && (list[field_count].field_name != NULL))
+	field_count++;
     tmp_str = str + strlen(str);
     sprintf(tmp_str, "FMFormat \"%s\" StructSize %d FieldCount %d\n",
 	    f->format_name, f->struct_size, field_count);
     for (index = 0; index < field_count; index++) {
-	len += (int)strlen(list[index].field_name) + (int) strlen(list[index].field_type) + 50;
+	len += (int)strlen(list[index].field_name) + (int)strlen(list[index].field_type) + 50;
 	str = realloc(str, len);
 	tmp_str = str + strlen(str);
 	sprintf(tmp_str, "    FMField \"%s\" \"%s\" %d %d\n",
@@ -173,11 +177,13 @@ parse_FMformat_from_string(char *str, FMStructDescRec *f)
 	str = get_str(str, (const char **)&name);
 	str += strlen(" StructSize ");
 	if (sscanf(str, "%d", &struct_size) == 1) {
-	    while(isdigit((int)*str)) str++;
+	    while (isdigit((int)*str))
+		str++;
 	}
 	str += strlen(" FieldCount ");
 	if (sscanf(str, "%d", &field_count) == 1) {
-	    while(isdigit((int)*str)) str++;
+	    while (isdigit((int)*str))
+		str++;
 	}
 	str++;
 	list = malloc(sizeof(*list) * (field_count + 1));
@@ -188,11 +194,13 @@ parse_FMformat_from_string(char *str, FMStructDescRec *f)
 	    str = get_str(str, &(list[index].field_type));
 	    str++;
 	    if (sscanf(str, "%d", &list[index].field_size) == 1) {
-		while(isdigit((int)*str)) str++;
+		while (isdigit((int)*str))
+		    str++;
 	    }
 	    str++;
 	    if (sscanf(str, "%d", &list[index].field_offset) == 1) {
-		while(isdigit((int)*str)) str++;
+		while (isdigit((int)*str))
+		    str++;
 	    }
 	    str = strchr(str, '\n') + 1;
 	}
@@ -224,11 +232,11 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	sscanf(str, "  Format Count %d\n", &format_count);
 	str = strchr(str, '\n') + 1;
 	list = malloc(sizeof(list[0]) * (format_count + 1));
-	for (i=0; i < format_count; i++) {
+	for (i = 0; i < format_count; i++) {
 	    str = parse_FMformat_from_string(str, &list[i]);
 	}
 	list[format_count].format_name = NULL;
-/*	INT_EVassoc_terminal_action(cm, stone_id, list, local_data, NULL);*/
+	/*	INT_EVassoc_terminal_action(cm, stone_id, list, local_data, NULL);*/
     }
     if (strncmp("Filter Action", str, strlen("Filter Action")) == 0) {
 	struct response_spec *response = malloc(sizeof(struct response_spec));
@@ -239,7 +247,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	sscanf(str, "  Format Count %d\n", &format_count);
 	str = strchr(str, '\n') + 1;
 	list = malloc(sizeof(list[0]) * (format_count + 1));
-	for (i=0; i < format_count; i++) {
+	for (i = 0; i < format_count; i++) {
 	    str = parse_FMformat_from_string(str, &list[i]);
 	}
 	list[format_count].format_name = NULL;
@@ -252,13 +260,13 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	response->u.filter.reference_format =
 	    EVregister_format_set(cm, list);
 	if (ref_ptr) {
-	    FMFormat *formats = malloc(2*sizeof(FMFormat));
+	    FMFormat *formats = malloc(2 * sizeof(FMFormat));
 	    formats[1] = NULL;
 	    formats[0] = response->u.filter.reference_format;
 
 	    *ref_ptr = formats;
 	}
-	return (void*)response;
+	return (void *)response;
     }
     if (strncmp("Router Action", str, strlen("Router Action")) == 0) {
 	struct response_spec *response = malloc(sizeof(struct response_spec));
@@ -269,7 +277,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	sscanf(str, "  Format Count %d\n", &format_count);
 	str = strchr(str, '\n') + 1;
 	list = malloc(sizeof(list[0]) * (format_count + 1));
-	for (i=0; i < format_count; i++) {
+	for (i = 0; i < format_count; i++) {
 	    str = parse_FMformat_from_string(str, &list[i]);
 	}
 	list[format_count].format_name = NULL;
@@ -282,13 +290,13 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	response->u.filter.reference_format =
 	    EVregister_format_set(cm, list);
 	if (ref_ptr) {
-	    FMFormat *formats = malloc(2*sizeof(FMFormat));
+	    FMFormat *formats = malloc(2 * sizeof(FMFormat));
 	    formats[1] = NULL;
 	    formats[0] = response->u.filter.reference_format;
 
 	    *ref_ptr = formats;
 	}
-	return (void*)response;
+	return (void *)response;
     }
     if (strncmp("Transform Action", str, strlen("Transform Action")) == 0) {
 	struct response_spec *response = malloc(sizeof(struct response_spec));
@@ -299,7 +307,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	sscanf(str, "  Input Format Count %d\n", &format_count);
 	str = strchr(str, '\n') + 1;
 	in_list = malloc(sizeof(in_list[0]) * (format_count + 1));
-	for (i=0; i < format_count; i++) {
+	for (i = 0; i < format_count; i++) {
 	    str = parse_FMformat_from_string(str, &in_list[i]);
 	}
 	in_list[format_count].format_name = NULL;
@@ -310,7 +318,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	}
 	str = strchr(str, '\n') + 1;
 	out_list = malloc(sizeof(out_list[0]) * (format_count + 1));
-	for (i=0; i < format_count; i++) {
+	for (i = 0; i < format_count; i++) {
 	    str = parse_FMformat_from_string(str, &out_list[i]);
 	}
 	out_list[format_count].format_name = NULL;
@@ -327,7 +335,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	    response->u.transform.reference_input_format =
 		EVregister_format_set(cm, in_list);
 	if (ref_ptr) {
-	    FMFormat *formats = malloc(2*sizeof(FMFormat));
+	    FMFormat *formats = malloc(2 * sizeof(FMFormat));
 	    formats[1] = NULL;
 	    formats[0] = response->u.transform.reference_input_format;
 	    *ref_ptr = formats;
@@ -336,7 +344,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	    response->u.transform.reference_output_format =
 		EVregister_format_set(cm, out_list);
 	response->u.transform.output_base_struct_size = out_list[0].struct_size;
-	return (void*)response;
+	return (void *)response;
     }
     if (strncmp("Multityped Action", str, strlen("Multityped Action")) == 0) {
 	struct response_spec *response = malloc(sizeof(struct response_spec));
@@ -356,14 +364,14 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	    str = strchr(str, '\n') + 1;
 
 	    in_list = malloc(sizeof(in_list[0]) * (format_count2 + 1));
-	    for (k=0; k < format_count2; k++) {
+	    for (k = 0; k < format_count2; k++) {
 		str = parse_FMformat_from_string(str, &in_list[k]);
 	    }
 	    in_list[format_count2].format_name = NULL;
 	    in_list[format_count2].field_list = NULL;
 	    struct_list[j] = in_list;
-	    if (struct_list[j]->field_list == NULL) {  /* anonymous */
-		free((void*)struct_list[j]->format_name);
+	    if (struct_list[j]->field_list == NULL) { /* anonymous */
+		free((void *)struct_list[j]->format_name);
 		free(in_list);
 		struct_list[j] = NULL;
 		list_count--;
@@ -380,7 +388,7 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	response->u.multityped.client_data = local_data;
 	response->u.multityped.accept_anonymous = accept_anonymous;
 	response->u.multityped.reference_input_format_list =
-	    malloc((list_count +1) * sizeof(FMFormat));
+	    malloc((list_count + 1) * sizeof(FMFormat));
 	for (j = 0; j < list_count; j++) {
 	    if ((struct_list[j])[0].format_name != NULL) {
 		response->u.multityped.reference_input_format_list[j] =
@@ -388,15 +396,15 @@ install_response_handler(CManager cm, int stone_id, char *response_spec,
 	    }
 	}
 	if (ref_ptr) {
-	    FMFormat *formats = malloc((list_count + 1)*sizeof(FMFormat));
+	    FMFormat *formats = malloc((list_count + 1) * sizeof(FMFormat));
 	    int k = 0;
-	    for (k=0; k < list_count; k++) {
+	    for (k = 0; k < list_count; k++) {
 		formats[k] = response->u.multityped.reference_input_format_list[k];
 	    }
 	    formats[list_count] = NULL;
 	    *ref_ptr = formats;
 	}
-	return (void*)response;
+	return (void *)response;
     }
     printf("Unparsed action : %s\n", str);
     return NULL;
@@ -409,11 +417,12 @@ create_terminal_action_spec(FMStructDescList format_list)
     int format_count = 0;
     int i;
     char *str;
-    while(format_list[format_count].format_name != NULL) format_count++;
+    while (format_list[format_count].format_name != NULL)
+	format_count++;
     str = malloc(50);
     sprintf(str, "Terminal Action   Format Count %d\n", format_count);
 
-    for (i = 0 ; i < format_count; i++) {
+    for (i = 0; i < format_count; i++) {
 	str = add_FMfieldlist_to_string(str, &format_list[i]);
     }
     return str;
@@ -422,9 +431,9 @@ create_terminal_action_spec(FMStructDescList format_list)
 char *
 INT_create_bridge_action_spec(int stone_id, char *contact)
 {
-    int size = (int) strlen(contact);
+    int size = (int)strlen(contact);
     char *output;
-    size += (int) strlen("Bridge Action") + 20;
+    size += (int)strlen("Bridge Action") + 20;
     output = malloc(size);
     sprintf(output, "Bridge Action %d %s", stone_id, contact);
     return output;
@@ -435,7 +444,8 @@ parse_bridge_action_spec(char *action_spec, int *target, char **contact)
 {
     action_spec += strlen("Bridge Action ");
     sscanf(action_spec, "%d", target);
-    while(*action_spec != ' ') action_spec++;
+    while (*action_spec != ' ')
+	action_spec++;
     action_spec++;
     *contact = action_spec;
 }
@@ -470,11 +480,12 @@ INT_create_filter_action_spec(FMStructDescList format_list, char *function)
     int format_count = 0;
     int i;
     char *str;
-    while(format_list && (format_list[format_count].format_name != NULL)) format_count++;
+    while (format_list && (format_list[format_count].format_name != NULL))
+	format_count++;
     str = malloc(50);
     sprintf(str, "Filter Action   Format Count %d\n", format_count);
 
-    for (i = 0 ; i < format_count; i++) {
+    for (i = 0; i < format_count; i++) {
 	str = add_FMfieldlist_to_string(str, &format_list[i]);
     }
     str = realloc(str, strlen(str) + strlen(function) + 1);
@@ -488,11 +499,12 @@ INT_create_router_action_spec(FMStructDescList format_list, char *function)
     int format_count = 0;
     int i;
     char *str;
-    while(format_list && (format_list[format_count].format_name != NULL)) format_count++;
+    while (format_list && (format_list[format_count].format_name != NULL))
+	format_count++;
     str = malloc(50);
     sprintf(str, "Router Action   Format Count %d\n", format_count);
 
-    for (i = 0 ; i < format_count; i++) {
+    for (i = 0; i < format_count; i++) {
 	str = add_FMfieldlist_to_string(str, &format_list[i]);
     }
     str = realloc(str, strlen(str) + strlen(function) + 1);
@@ -506,21 +518,22 @@ INT_create_transform_action_spec(FMStructDescList format_list, FMStructDescList 
     int format_count = 0;
     int i;
     char *str;
-    while(format_list && format_list[format_count].format_name != NULL)
+    while (format_list && format_list[format_count].format_name != NULL)
 	format_count++;
     str = malloc(50);
     sprintf(str, "Transform Action   Input Format Count %d\n", format_count);
 
-    for (i = 0 ; i < format_count; i++) {
+    for (i = 0; i < format_count; i++) {
 	str = add_FMfieldlist_to_string(str, &format_list[i]);
     }
 
     format_count = 0;
-    while(out_format_list[format_count].format_name != NULL) format_count++;
+    while (out_format_list[format_count].format_name != NULL)
+	format_count++;
     str = realloc(str, strlen(str) + 30);
     sprintf(str + strlen(str), "  Output Format Count %d\n", format_count);
 
-    for (i = 0 ; i < format_count; i++) {
+    for (i = 0; i < format_count; i++) {
 	str = add_FMfieldlist_to_string(str, &out_format_list[i]);
     }
     str = realloc(str, strlen(str) + strlen(function) + 1);
@@ -534,7 +547,7 @@ INT_create_multityped_action_spec(FMStructDescList *input_format_lists, char *fu
     int list_count = 0;
     int l, i;
     char *str;
-    while(input_format_lists && input_format_lists[list_count] != NULL)
+    while (input_format_lists && input_format_lists[list_count] != NULL)
 	list_count++;
 
     str = malloc(50);
@@ -543,12 +556,12 @@ INT_create_multityped_action_spec(FMStructDescList *input_format_lists, char *fu
     for (l = 0; l < list_count; l++) {
 	int format_count = 0;
 	FMStructDescList format_list = input_format_lists[l];
-	while(format_list && format_list[format_count].format_name != NULL)
+	while (format_list && format_list[format_count].format_name != NULL)
 	    format_count++;
 	str = realloc(str, strlen(str) + 50);
 	sprintf(str + strlen(str), "Next format   Subformat Count %d\n",
 		format_count);
-	for (i = 0 ; i < format_count; i++) {
+	for (i = 0; i < format_count; i++) {
 	    str = add_FMfieldlist_to_string(str, &format_list[i]);
 	}
     }
@@ -595,11 +608,11 @@ filter_wrapper(CManager cm, struct _event_item *event, void *client_data,
 #ifdef HAVE_COD_H
 	cod_assoc_client_data(ec, 0x34567890, (intptr_t)&ev_state);
 
-	ret = ((int(*)(cod_exec_context, void *, attr_list))instance->u.filter.code->func)(ec, event->decoded_event, attrs);
+	ret = ((int (*)(cod_exec_context, void *, attr_list))instance->u.filter.code->func)(ec, event->decoded_event, attrs);
 #endif
     } else {
 	/* DLL-based handler */
-	ret = ((int(*)(void *, attr_list))instance->u.filter.func_ptr)(event->decoded_event, attrs);
+	ret = ((int (*)(void *, attr_list))instance->u.filter.func_ptr)(event->decoded_event, attrs);
     }
     if (ret) {
 	CMtrace_out(cm, EVerbose, "Filter function returned %d, submitting further to stone %d\n", ret, out_stones[0]);
@@ -616,11 +629,11 @@ router_wrapper(CManager cm, struct _event_item *event, void *client_data,
     response_instance instance = (response_instance)client_data;
     int ret = 0;
     if (instance->u.filter.func_ptr) {
-	ret = ((int(*)(void *, attr_list))instance->u.filter.func_ptr)(event->decoded_event, attrs);
+	ret = ((int (*)(void *, attr_list))instance->u.filter.func_ptr)(event->decoded_event, attrs);
     } else {
 #ifdef HAVE_COD_H
 	int (*func)(cod_exec_context, void *, attr_list) =
-	    (int(*)(cod_exec_context, void *, attr_list))instance->u.filter.code->func;
+	    (int (*)(cod_exec_context, void *, attr_list))instance->u.filter.code->func;
 	cod_exec_context ec = instance->u.filter.ec;
 	struct ev_state_data ev_state;
 
@@ -684,14 +697,14 @@ transform_wrapper(CManager cm, struct _event_item *event, void *client_data,
     memset(out_event, 0, instance->u.transform.out_size);
     if (ec != NULL) {
 #ifdef HAVE_COD_H
-        int(*func)(cod_exec_context, void *, void*, attr_list, attr_list) = NULL;
-	func = (int(*)(cod_exec_context, void *, void*, attr_list, attr_list))instance->u.transform.code->func;
+	int (*func)(cod_exec_context, void *, void *, attr_list, attr_list) = NULL;
+	func = (int (*)(cod_exec_context, void *, void *, attr_list, attr_list))instance->u.transform.code->func;
 	cod_assoc_client_data(ec, 0x34567890, (intptr_t)&ev_state);
 	ret = func(ec, event->decoded_event, out_event, attrs, output_attrs);
 #endif
     } else {
 	/* DLL-based handler */
-	ret = ((int(*)(void *, void *, attr_list, attr_list))instance->u.transform.func_ptr)(event->decoded_event, out_event, attrs, output_attrs);
+	ret = ((int (*)(void *, void *, attr_list, attr_list))instance->u.transform.func_ptr)(event->decoded_event, out_event, attrs, output_attrs);
     }
 
     if (ret && (out_stones[0] == -1)) {
@@ -722,76 +735,87 @@ transform_wrapper(CManager cm, struct _event_item *event, void *client_data,
 }
 
 /* {{{ cod_find_index */
-static queue_item *queue_find_index(queue_item *item, int i, FMFormat format) {
+static queue_item *
+queue_find_index(queue_item *item, int i, FMFormat format)
+{
     for (;;) {
-        if (!item) {
-            return NULL;
-        }
-        if (!format || (item->item->reference_format == format)) {
-            if (i == 0)
-                return item;
-            --i;
-        }
-        item = item->next;
+	if (!item) {
+	    return NULL;
+	}
+	if (!format || (item->item->reference_format == format)) {
+	    if (i == 0)
+		return item;
+	    --i;
+	}
+	item = item->next;
     }
 }
 
-static queue_item *queue_find_anonymous(queue_item *item, int i, FMFormat *formats) {
+static queue_item *
+queue_find_anonymous(queue_item *item, int i, FMFormat *formats)
+{
     for (;;) {
 	int known = 0;
 	int j = 0;
-        if (!item) {
-            return NULL;
-        }
-	while(formats[j]) {
-	    if (item->item->reference_format == formats[j]) known++;
+	if (!item) {
+	    return NULL;
+	}
+	while (formats[j]) {
+	    if (item->item->reference_format == formats[j])
+		known++;
 	    j++;
 	}
-        if (known == 0) {
-            if (i == 0)
-                return item;
-            --i;
-        }
-        item = item->next;
+	if (known == 0) {
+	    if (i == 0)
+		return item;
+	    --i;
+	}
+	item = item->next;
     }
 }
 
-static queue_item *cod_find_index_rel(struct ev_state_data *ev_state, int queue, int index)
+static queue_item *
+cod_find_index_rel(struct ev_state_data *ev_state, int queue, int index)
 {
     if (queue != -2) {
 	return queue_find_index(
 	    ev_state->queue->queue_head, index,
-	    queue < 0 ?  NULL : ev_state->instance->u.queued.formats[queue]);
+	    queue < 0 ? NULL : ev_state->instance->u.queued.formats[queue]);
     } else {
 	return queue_find_anonymous(
 	    ev_state->queue->queue_head, index, ev_state->instance->u.queued.formats);
     }
 }
 
-static queue_item *cod_find_index_abs(struct ev_state_data *ev_state, int queue, int index) {
+static queue_item *
+cod_find_index_abs(struct ev_state_data *ev_state, int queue, int index)
+{
     queue_item *ret;
     ret = queue_find_index(ev_state->queue->queue_head, index, NULL);
     if (!ret)
-        return NULL;
+	return NULL;
     if (queue < 0 || ret->item->reference_format ==
-            ev_state->instance->u.queued.formats[queue])
-        return ret;
+			 ev_state->instance->u.queued.formats[queue])
+	return ret;
     else
-        return NULL;
+	return NULL;
 }
 
-static queue_item *cod_find_index(int absp, struct ev_state_data *ev_state, int queue, int index) {
+static queue_item *
+cod_find_index(int absp, struct ev_state_data *ev_state, int queue, int index)
+{
     if (absp)
-        return cod_find_index_abs(ev_state, queue, index);
+	return cod_find_index_abs(ev_state, queue, index);
     else
-        return cod_find_index_rel(ev_state, queue, index);
+	return cod_find_index_rel(ev_state, queue, index);
 }
 
 /* }}} */
 
-static void cod_ev_discard(cod_exec_context ec, int absp, int queue, int index) 
+static void
+cod_ev_discard(cod_exec_context ec, int absp, int queue, int index)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     CManager cm = ev_state->cm;
     queue_item *item;
 
@@ -802,12 +826,16 @@ static void cod_ev_discard(cod_exec_context ec, int absp, int queue, int index)
     EVdiscard_queue_item(cm, ev_state->stone, item);
 }
 
-static void cod_ev_discard_rel(cod_exec_context ec, int queue, int index) {
+static void
+cod_ev_discard_rel(cod_exec_context ec, int queue, int index)
+{
     cod_ev_discard(ec, 0, queue, index);
 }
 
 #ifdef NOT_DEF
-static void cod_ev_discard_abs(cod_exec_context ec, int queue, int index) {
+static void
+cod_ev_discard_abs(cod_exec_context ec, int queue, int index)
+{
     cod_ev_discard(ec, 1, queue, index);
 }
 #endif
@@ -827,23 +855,24 @@ port_to_stone(struct ev_state_data *evstate, int port)
     return evstate->out_stones[port];
 }
 
-static void cod_ev_discard_and_submit(cod_exec_context ec,
-        int absp, int port, int queue, int index) 
+static void
+cod_ev_discard_and_submit(cod_exec_context ec,
+			  int absp, int port, int queue, int index)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     CManager cm = ev_state->cm;
     queue_item *item;
     EVstone target_stone = port_to_stone(ev_state, port);
 
     if (target_stone == -1) {
-        printf("Port %d on stone %d invalid\n", port, ev_state->stone);
+	printf("Port %d on stone %d invalid\n", port, ev_state->stone);
 	return;
     }
 
     item = cod_find_index(absp, ev_state, queue, index);
 
     if (item == NULL) {
-        printf("Item %x not found on queue %d, stone %d\n", index, queue, ev_state->stone);
+	printf("Item %x not found on queue %d, stone %d\n", index, queue, ev_state->stone);
 	return;
     }
 
@@ -855,23 +884,24 @@ static void cod_ev_discard_and_submit(cod_exec_context ec,
     EVdiscard_queue_item(cm, ev_state->stone, item);
 }
 
-static void cod_ev_submit(cod_exec_context ec,
-        int absp, int port, int queue, int index) 
+static void
+cod_ev_submit(cod_exec_context ec,
+	      int absp, int port, int queue, int index)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     CManager cm = ev_state->cm;
     queue_item *item;
     EVstone target_stone = port_to_stone(ev_state, port);
 
     if (target_stone == -1) {
-        printf("Port %d on stone %d invalid\n", port, ev_state->stone);
+	printf("Port %d on stone %d invalid\n", port, ev_state->stone);
 	return;
     }
 
     item = cod_find_index(absp, ev_state, queue, index);
 
     if (item == NULL) {
-        printf("Item %x not found on queue %d, stone %d\n", index, queue, ev_state->stone);
+	printf("Item %x not found on queue %d, stone %d\n", index, queue, ev_state->stone);
 	return;
     }
 
@@ -882,44 +912,50 @@ static void cod_ev_submit(cod_exec_context ec,
     ev_state->did_output++;
 }
 
-static void cod_ev_submit_rel(cod_exec_context ec,int port, int queue, int index) 
+static void
+cod_ev_submit_rel(cod_exec_context ec, int port, int queue, int index)
 {
     cod_ev_submit(ec, 0, port, queue, index);
 }
 
 #ifdef NOT_DEF
-static void cod_ev_submit_abs(cod_exec_context ec,int port, int queue, int index) 
+static void
+cod_ev_submit_abs(cod_exec_context ec, int port, int queue, int index)
 {
     cod_ev_submit(ec, 1, port, queue, index);
 }
 #endif
 
-static int cod_ev_get_port(cod_exec_context ec, int queue)
+static int
+cod_ev_get_port(cod_exec_context ec, int queue)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     int port = (ev_state->out_stones[queue]);
-    
-    return  port;
+
+    return port;
 }
 
-static int cod_ev_target_size(cod_exec_context ec, int stone_num)
+static int
+cod_ev_target_size(cod_exec_context ec, int stone_num)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
 
     CManager cm = ev_state->cm;
     stone_type stone = stone_struct(cm->evp, stone_num);
-    if (!stone) return -1;
+    if (!stone)
+	return -1;
     return stone->queue_size;
 }
 
 
-
-static void cod_ev_discard_and_submit_rel(cod_exec_context ec, int port, int queue,
-        int index) {
-    struct ev_state_data *ev_state = (void*) cod_get_client_data(ec, 0x34567890);
+static void
+cod_ev_discard_and_submit_rel(cod_exec_context ec, int port, int queue,
+			      int index)
+{
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     EVstone target_stone = port_to_stone(ev_state, port);
     if (target_stone == -1) {
-        printf("Port %d on stone %d invalid\n", port, ev_state->stone);
+	printf("Port %d on stone %d invalid\n", port, ev_state->stone);
 	return;
     }
 
@@ -927,12 +963,14 @@ static void cod_ev_discard_and_submit_rel(cod_exec_context ec, int port, int que
 }
 
 #ifdef NOT_DEF
-static void cod_ev_discard_and_submit_abs(cod_exec_context ec, int port, int queue,
-        int index) {
-    struct ev_state_data *ev_state = (void*) cod_get_client_data(ec, 0x34567890);
+static void
+cod_ev_discard_and_submit_abs(cod_exec_context ec, int port, int queue,
+			      int index)
+{
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     EVstone target_stone = port_to_stone(ev_state, port);
     if (target_stone == -1) {
-        printf("Port %d on stone %d invalid\n", port, ev_state->stone);
+	printf("Port %d on stone %d invalid\n", port, ev_state->stone);
 	return;
     }
 
@@ -940,9 +978,10 @@ static void cod_ev_discard_and_submit_abs(cod_exec_context ec, int port, int que
 }
 #endif
 
-static void *cod_ev_get_data(cod_exec_context ec, int absp, int queue, int index)
+static void *
+cod_ev_get_data(cod_exec_context ec, int absp, int queue, int index)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     queue_item *item;
     item = cod_find_index(absp, ev_state, queue, index);
 
@@ -952,7 +991,7 @@ static void *cod_ev_get_data(cod_exec_context ec, int absp, int queue, int index
     assert(item->item);
 
     if (!item->item->decoded_event) {
-        item->item = cod_decode_event(ev_state->cm, ev_state->stone,
+	item->item = cod_decode_event(ev_state->cm, ev_state->stone,
 				      ev_state->proto_action_id, item->item);
     }
     assert(item->item->decoded_event);
@@ -960,25 +999,35 @@ static void *cod_ev_get_data(cod_exec_context ec, int absp, int queue, int index
     return item->item->decoded_event;
 }
 
-static void *cod_ev_get_data_rel(cod_exec_context ec, int queue, int index) {
+static void *
+cod_ev_get_data_rel(cod_exec_context ec, int queue, int index)
+{
     return cod_ev_get_data(ec, 0, queue, index);
 }
 
-static void *cod_ev_get_data_abs(cod_exec_context ec, int queue, int index) {
+static void *
+cod_ev_get_data_abs(cod_exec_context ec, int queue, int index)
+{
     return cod_ev_get_data(ec, 1, queue, index);
 }
 
-static int cod_ev_conforms(cod_exec_context ec, int queue, int index) {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+static int
+cod_ev_conforms(cod_exec_context ec, int queue, int index)
+{
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     return cod_find_index_abs(ev_state, queue, index) != NULL;
 }
 
-static int cod_ev_present(cod_exec_context ec, int queue, int index) {
-    struct ev_state_data *ev_state = (void*) cod_get_client_data(ec, 0x34567890);
+static int
+cod_ev_present(cod_exec_context ec, int queue, int index)
+{
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     return cod_find_index_rel(ev_state, queue, index) != NULL;
 }
 
-static int cod_ev_count(cod_exec_context ec, int queue) {
+static int
+cod_ev_count(cod_exec_context ec, int queue)
+{
     struct ev_state_data *ev_state;
     FMFormat type;
     queue_item *item;
@@ -989,8 +1038,9 @@ static int cod_ev_count(cod_exec_context ec, int queue) {
 
     int format_count = 0;
 
-    ev_state = (void*) cod_get_client_data(ec, 0x34567890);
-    while(ev_state->instance->u.queued.formats[format_count]) format_count++;
+    ev_state = (void *)cod_get_client_data(ec, 0x34567890);
+    while (ev_state->instance->u.queued.formats[format_count])
+	format_count++;
 
     if (format_count <= queue) {
 	printf("Error, queue parameter(%d) to EVCount is larger than queue count (%d)\n",
@@ -1001,30 +1051,33 @@ static int cod_ev_count(cod_exec_context ec, int queue) {
 	item = ev_state->queue->queue_head;
 	while (item) {
 	    int i;
-	    for (i =0; i < format_count; i++) {
+	    for (i = 0; i < format_count; i++) {
 		/* on match break out of loop */
-		if (item->item->reference_format == ev_state->instance->u.queued.formats[i]) break;
+		if (item->item->reference_format == ev_state->instance->u.queued.formats[i])
+		    break;
 	    }
 	    /* if we got to format_count without matching anything, increment count */
-	    if (i == format_count) ++count;
+	    if (i == format_count)
+		++count;
 	    item = item->next;
 	}
 	return count;
     }
-    type = queue < 0 ? NULL :
-        ev_state->instance->u.queued.formats[queue];
+    type = queue < 0 ? NULL : ev_state->instance->u.queued.formats[queue];
     item = ev_state->queue->queue_head;
     while (item) {
-        if (!type || item->item->reference_format == type)
-            ++count;
-        item = item->next;
+	if (!type || item->item->reference_format == type)
+	    ++count;
+	item = item->next;
     }
 
     return count;
 }
 
-static attr_list cod_ev_get_attrs(cod_exec_context ec, int queue, int index) {
-    struct ev_state_data *ev_state = (void*) cod_get_client_data(ec, 0x34567890);
+static attr_list
+cod_ev_get_attrs(cod_exec_context ec, int queue, int index)
+{
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     queue_item *item = cod_find_index_rel(ev_state, queue, index);
     attr_list *pattr;
 
@@ -1035,13 +1088,15 @@ static attr_list cod_ev_get_attrs(cod_exec_context ec, int queue, int index) {
     }
     pattr = &item->item->attrs;
     if (!*pattr) {
-        *pattr = CMcreate_attr_list(ev_state->cm);
+	*pattr = CMcreate_attr_list(ev_state->cm);
     }
     return *pattr;
 }
 
-static attr_list cod_ev_get_stone_attrs(cod_exec_context ec, char *stone_name) {
-    struct ev_state_data *ev_state = (void*) cod_get_client_data(ec, 0x34567890);
+static attr_list
+cod_ev_get_stone_attrs(cod_exec_context ec, char *stone_name)
+{
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     CManager cm = ev_state->cm;
     event_path_data evp = cm->evp;
     attr_list ret_list = NULL;
@@ -1056,7 +1111,8 @@ static attr_list cod_ev_get_stone_attrs(cod_exec_context ec, char *stone_name) {
 	    char *this_stone_name = NULL;
 	    if (get_string_attr(stone->stone_attrs, STONE_NAME_ATOM, &this_stone_name)) {
 		if (stone_name && (strcmp(this_stone_name, stone_name) == 0)) {
-		    if (ret_list) printf("Warning, duplicate stone name \"%s\" found during attr query\n", stone_name);
+		    if (ret_list)
+			printf("Warning, duplicate stone name \"%s\" found during attr query\n", stone_name);
 		    ret_list = stone->stone_attrs;
 		}
 	    }
@@ -1067,12 +1123,12 @@ static attr_list cod_ev_get_stone_attrs(cod_exec_context ec, char *stone_name) {
 
 static int
 queued_wrapper(CManager cm, struct _queue *queue, queue_item *item,
-                void *client_data, int out_count, int *out_stones)
+	       void *client_data, int out_count, int *out_stones)
 {
 #ifdef HAVE_COD_H
     response_instance instance = (response_instance)client_data;
-    int(*func)(cod_exec_context) =  /* XXX wrong type */
-	(int(*)(cod_exec_context))instance->u.queued.code->func;
+    int (*func)(cod_exec_context) = /* XXX wrong type */
+	(int (*)(cod_exec_context))instance->u.queued.code->func;
     cod_exec_context ec = instance->u.queued.ec;
     struct ev_state_data ev_state;
 
@@ -1101,19 +1157,19 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
 		     FMFormat format);
 static response_instance
 generate_multityped_code(CManager cm, struct response_spec *mrd, stone_type stone,
-			  FMFormat *formats);
+			 FMFormat *formats);
 
-extern
-void
+extern void
 free_struct_list(FMStructDescList list)
 {
     int format_count = 0;
     int format;
 
-    while(list[format_count].format_name != NULL) format_count++;
+    while (list[format_count].format_name != NULL)
+	format_count++;
 
     for (format = 0; format < format_count; format++) {
-	free((void*)list[format].format_name);
+	free((void *)list[format].format_name);
 	free_FMfield_list(list[format].field_list);
     }
     free(list);
@@ -1132,7 +1188,7 @@ localize_format(CManager cm, FMFormat format)
 void
 dump_mrd(void *mrdv)
 {
-    struct response_spec *mrd = (struct response_spec *) mrdv;
+    struct response_spec *mrd = (struct response_spec *)mrdv;
     switch (mrd->response_type) {
     case Response_Filter:
 	printf("Response Filter, code is %s\n",
@@ -1154,60 +1210,69 @@ dump_mrd(void *mrdv)
 }
 
 static int
-proto_action_in_stage(proto_action *act, action_class stage) {
+proto_action_in_stage(proto_action *act, action_class stage)
+{
     switch (stage) {
     case Immediate_and_Multi:
-        if (act->action_type == Action_Multi) return 1;
-        /* fallthrough */
+	if (act->action_type == Action_Multi)
+	    return 1;
+	/* fallthrough */
     case Immediate:
-        switch (act->action_type) {
-        case Action_Terminal:
-        case Action_Filter:
-        case Action_Split:
-        case Action_Immediate:
-        case Action_Store:
-            return 1;
-        default:
-            return 0;
-        }
+	switch (act->action_type) {
+	case Action_Terminal:
+	case Action_Filter:
+	case Action_Split:
+	case Action_Immediate:
+	case Action_Store:
+	    return 1;
+	default:
+	    return 0;
+	}
     case Bridge:
-        return act->action_type == Action_Bridge;
+	return act->action_type == Action_Bridge;
     case Congestion:
-        return act->action_type == Action_Congestion;
+	return act->action_type == Action_Congestion;
     default:
-        assert(0);
+	assert(0);
     }
     return 0;
 }
 
 extern int
 FMformat_compat_cmp2(FMFormat format, FMFormat *formatList,
-		     int listSize, FMcompat_formats * older_format);
+		     int listSize, FMcompat_formats *older_format);
 
 static void
 free_multi_response(void *client_data)
 {
-    response_instance resp = (response_instance) client_data;
+    response_instance resp = (response_instance)client_data;
     resp->u.queued.ref_count--;
-    if (resp->u.queued.ref_count != 0) return;
-    if (resp->u.queued.code) cod_code_free(resp->u.queued.code);
-    if (resp->u.queued.ec) cod_exec_context_free(resp->u.queued.ec);
+    if (resp->u.queued.ref_count != 0)
+	return;
+    if (resp->u.queued.code)
+	cod_code_free(resp->u.queued.code);
+    if (resp->u.queued.ec)
+	cod_exec_context_free(resp->u.queued.ec);
     free(resp);
 }
 
 static void
 free_imm_response(void *client_data)
 {
-    response_instance resp = (response_instance) client_data;
+    response_instance resp = (response_instance)client_data;
     switch (resp->response_type) {
     case Response_Filter:
     case Response_Router:
-	if (resp->u.filter.code) cod_code_free(resp->u.filter.code);
-	if (resp->u.filter.ec) cod_exec_context_free(resp->u.filter.ec);
+	if (resp->u.filter.code)
+	    cod_code_free(resp->u.filter.code);
+	if (resp->u.filter.ec)
+	    cod_exec_context_free(resp->u.filter.ec);
 	break;
     case Response_Transform:
-	if (resp->u.transform.code) cod_code_free(resp->u.transform.code);
-	if (resp->u.transform.ec) cod_exec_context_free(resp->u.transform.ec);
+	if (resp->u.transform.code)
+	    cod_code_free(resp->u.transform.code);
+	if (resp->u.transform.ec)
+	    cod_exec_context_free(resp->u.transform.ec);
 	break;
     default:
 	break;
@@ -1223,22 +1288,22 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
     FMFormat conversion_target_format = NULL;
     FMFormat matching_format = NULL;
     int i, format_count = 0;
-    FMFormat * formatList;
+    FMFormat *formatList;
     int *format_map;
     FMcompat_formats older_format = NULL;
 
     formatList =
-	(FMFormat *) malloc((stone->proto_action_count + 1) * sizeof(FMFormat));
-    format_map = (int *) malloc((stone->proto_action_count + 1) * sizeof(int));
+	(FMFormat *)malloc((stone->proto_action_count + 1) * sizeof(FMFormat));
+    format_map = (int *)malloc((stone->proto_action_count + 1) * sizeof(int));
     for (i = 0; i < stone->proto_action_count; i++) {
 	int j = 0;
-        if (!proto_action_in_stage(&stone->proto_actions[i], stage)) {
-            continue;
-        }
+	if (!proto_action_in_stage(&stone->proto_actions[i], stage)) {
+	    continue;
+	}
 	while (stone->proto_actions[i].matching_reference_formats &&
 	       (stone->proto_actions[i].matching_reference_formats[j] != NULL)) {
-	    if (strcmp(name_of_FMformat(event->reference_format), name_of_FMformat(stone->proto_actions[i].matching_reference_formats[j])) == 0 ) {
-		formatList = (FMFormat *) realloc(formatList, (format_count + 2) * sizeof(FMFormat));
+	    if (strcmp(name_of_FMformat(event->reference_format), name_of_FMformat(stone->proto_actions[i].matching_reference_formats[j])) == 0) {
+		formatList = (FMFormat *)realloc(formatList, (format_count + 2) * sizeof(FMFormat));
 		format_map = realloc(format_map, (format_count + 2) * sizeof(int));
 		formatList[format_count] = stone->proto_actions[i].matching_reference_formats[j];
 		format_map[format_count] = i;
@@ -1250,8 +1315,8 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
     formatList[format_count] = NULL;
     if (event->reference_format == NULL) {
 	/* special case for unformatted input */
-	for (i=0 ; i < stone->proto_action_count ; i++) {
-            if (!proto_action_in_stage(&stone->proto_actions[i], stage))
+	for (i = 0; i < stone->proto_action_count; i++) {
+	    if (!proto_action_in_stage(&stone->proto_actions[i], stage))
 		continue;
 	    if ((stone->proto_actions[i].matching_reference_formats == NULL) ||
 		(stone->proto_actions[i].matching_reference_formats[0] == NULL))
@@ -1259,24 +1324,25 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 	}
     } else {
 	int map_entry = FMformat_compat_cmp2(event->reference_format,
-						    formatList,
-						    format_count,
-						    &older_format);
+					     formatList,
+					     format_count,
+					     &older_format);
 	if (map_entry != -1) {
-            nearest_proto_action = format_map[map_entry];
-            matching_format = formatList[map_entry];
-        }
+	    nearest_proto_action = format_map[map_entry];
+	    matching_format = formatList[map_entry];
+	}
     }
     if (nearest_proto_action == -1) {
-        /* special case for accepting anything */
-        for (i=0; i < stone->proto_action_count; i++) {
-            if (!proto_action_in_stage(&stone->proto_actions[i], stage)) continue;
-            if (((stone->proto_actions[i].matching_reference_formats == NULL) ||
-		 (stone->proto_actions[i].matching_reference_formats[0] == NULL))
-                && stone->proto_actions[i].data_state != Requires_Decoded) {
-                nearest_proto_action = i;
-            }
-            if (stone->proto_actions[i].action_type == Action_Multi) {
+	/* special case for accepting anything */
+	for (i = 0; i < stone->proto_action_count; i++) {
+	    if (!proto_action_in_stage(&stone->proto_actions[i], stage))
+		continue;
+	    if (((stone->proto_actions[i].matching_reference_formats == NULL) ||
+		 (stone->proto_actions[i].matching_reference_formats[0] == NULL)) &&
+		stone->proto_actions[i].data_state != Requires_Decoded) {
+		nearest_proto_action = i;
+	    }
+	    if (stone->proto_actions[i].action_type == Action_Multi) {
 		struct response_spec *mrd;
 
 		mrd =
@@ -1284,8 +1350,8 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 		if (mrd->u.multityped.accept_anonymous) {
 		    nearest_proto_action = i;
 		}
-            }
-        }
+	    }
+	}
     }
     free(formatList);
     free(format_map);
@@ -1297,7 +1363,7 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 	    struct response_spec *mrd;
 	    mrd =
 		proto->o.imm.mutable_response_data;
-	    switch(mrd->response_type) {
+	    switch (mrd->response_type) {
 	    case Response_Filter:
 	    case Response_Router:
 		if (event->event_encoded) {
@@ -1312,14 +1378,15 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 		break;
 	    case Response_Multityped:
 		assert(FALSE);
-                break;
+		break;
 	    }
 
 	    instance = generate_filter_code(cm, mrd, stone, conversion_target_format);
-	    if (instance == NULL) return 0;
+	    if (instance == NULL)
+		return 0;
 	    instance->stone = stone->local_id;
 	    instance->proto_action_id = nearest_proto_action;
-	    switch(mrd->response_type) {
+	    switch (mrd->response_type) {
 	    case Response_Filter:
 		INT_EVassoc_mutated_imm_action(cm, stone->local_id, nearest_proto_action,
 					       filter_wrapper, instance,
@@ -1335,22 +1402,22 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 					       transform_wrapper, instance,
 					       conversion_target_format, free_imm_response);
 		break;
-            default:
+	    default:
 		assert(FALSE);
 		break;
 	    }
 	    return_value = 1;
-	} else 	if (proto->action_type == Action_Multi || proto->action_type == Action_Congestion) {
+	} else if (proto->action_type == Action_Multi || proto->action_type == Action_Congestion) {
 	    response_instance instance;
 	    struct response_spec *mrd;
 
 	    mrd =
 		proto->o.imm.mutable_response_data;
 	    instance = generate_multityped_code(cm, mrd, stone,
-						 proto->matching_reference_formats);
+						proto->matching_reference_formats);
 	    if (instance == 0) {
-                return 0;
-            }
+		return 0;
+	    }
 	    instance->stone = stone->local_id;
 	    instance->proto_action_id = nearest_proto_action;
 	    INT_EVassoc_mutated_multi_action(cm, stone->local_id, nearest_proto_action,
@@ -1361,10 +1428,10 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 		INT_EVassoc_anon_multi_action(cm, stone->local_id, nearest_proto_action, queued_wrapper, instance,
 					      event->reference_format);
 	    }
-            if (event->event_encoded) {
-                conversion_target_format = matching_format;
-            }
-            return_value = 1;
+	    if (event->event_encoded) {
+		conversion_target_format = matching_format;
+	    }
+	    return_value = 1;
 	} else {
 	    response_cache_element *resp;
 
@@ -1375,7 +1442,8 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 
 	    /* we'll install the conversion later, first map the response */
 	    if (stone->response_cache_count == 0) {
-		if (stone->response_cache != NULL) free(stone->response_cache);
+		if (stone->response_cache != NULL)
+		    free(stone->response_cache);
 		stone->response_cache = malloc(sizeof(stone->response_cache[0]));
 	    } else {
 		stone->response_cache =
@@ -1392,7 +1460,7 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 	    resp->proto_action_id = nearest_proto_action;
 	    resp->action_type = proto2->action_type;
 	    resp->requires_decoded = (proto2->data_state == Requires_Decoded);
-            resp->stage = stage;
+	    resp->stage = stage;
 	}
 	if (conversion_target_format != NULL) {
 	    if (event->event_encoded) {
@@ -1417,8 +1485,8 @@ response_determination(CManager cm, stone_type stone, action_class stage, event_
 		}
 	    }
 	} else {
-            return_value = 1;
-        }
+	    return_value = 1;
+	}
     }
     fix_response_cache(stone);
     return return_value;
@@ -1428,37 +1496,36 @@ void
 response_data_free(CManager cm, void *resp_void)
 {
     (void)cm;
-    struct response_spec *resp = (struct response_spec*)resp_void;
-    switch(resp->response_type) {
+    struct response_spec *resp = (struct response_spec *)resp_void;
+    switch (resp->response_type) {
     case Response_Filter:
     case Response_Router:
 	free_struct_list(resp->u.filter.format_list);
-        free(resp->u.filter.function);
+	free(resp->u.filter.function);
 	break;
     case Response_Transform:
 	free_struct_list(resp->u.transform.in_format_list);
 	free_struct_list(resp->u.transform.out_format_list);
-        free(resp->u.transform.function);
+	free(resp->u.transform.function);
 	break;
-    case Response_Multityped:
-      {
-	  int i = 0;
-	  while(resp->u.multityped.struct_list[i] != NULL) {
-	      FMStructDescList list = resp->u.multityped.struct_list[i];
-	      int j = 0;
-	      while (list[j].format_name != NULL) {
-		  free((void*)list[j].format_name);
-		  free_FMfield_list(list[j].field_list);
-		  j++;
-	      }
-	      free(list);
-	      i++;
-	  }
-      }
-      free(resp->u.multityped.struct_list);
-      free(resp->u.multityped.reference_input_format_list);
-      free(resp->u.multityped.function);
-      break;
+    case Response_Multityped: {
+	int i = 0;
+	while (resp->u.multityped.struct_list[i] != NULL) {
+	    FMStructDescList list = resp->u.multityped.struct_list[i];
+	    int j = 0;
+	    while (list[j].format_name != NULL) {
+		free((void *)list[j].format_name);
+		free_FMfield_list(list[j].field_list);
+		j++;
+	    }
+	    free(list);
+	    i++;
+	}
+    }
+	free(resp->u.multityped.struct_list);
+	free(resp->u.multityped.reference_input_format_list);
+	free(resp->u.multityped.function);
+	break;
     default:
 	break;
     }
@@ -1475,7 +1542,7 @@ cod_free_wrapper(void *data, void *free_data)
 }
 #endif
 
-extern void 
+extern void
 INT_EVadd_standard_routines(CManager cm, char *extern_string,
 			    cod_extern_entry *externs)
 {
@@ -1484,8 +1551,9 @@ INT_EVadd_standard_routines(CManager cm, char *extern_string,
     if (evp->externs == NULL) {
 	evp->externs = malloc(sizeof(evp->externs[0]) * 2);
     } else {
-	while(evp->externs[count].extern_decl != NULL) count++;
-	evp->externs = realloc(evp->externs, 
+	while (evp->externs[count].extern_decl != NULL)
+	    count++;
+	evp->externs = realloc(evp->externs,
 			       sizeof(evp->externs[0]) * (count + 2));
     }
     evp->externs[count].extern_decl = extern_string;
@@ -1494,37 +1562,39 @@ INT_EVadd_standard_routines(CManager cm, char *extern_string,
     evp->externs[count + 1].externs = NULL;
 }
 
-extern void 
+extern void
 INT_EVadd_standard_structs(CManager cm, FMStructDescList *lists)
 {
     event_path_data evp = cm->evp;
     int count = 0, new = 0, i;
-    
-    while (lists[new] != NULL) new++;
+
+    while (lists[new] != NULL)
+	new ++;
 
     if (evp->extern_structs == NULL) {
-	evp->extern_structs = malloc(sizeof(evp->extern_structs[0]) * (new+1));
+	evp->extern_structs = malloc(sizeof(evp->extern_structs[0]) * (new + 1));
     } else {
-	while(evp->extern_structs[count] != NULL) count++;
-	evp->extern_structs = realloc(evp->extern_structs, 
-			       sizeof(evp->extern_structs[0]) * (count + new + 1));
+	while (evp->extern_structs[count] != NULL)
+	    count++;
+	evp->extern_structs = realloc(evp->extern_structs,
+				      sizeof(evp->extern_structs[0]) * (count + new + 1));
     }
-    for (i=0; i<= new; i++) {
+    for (i = 0; i <= new; i++) {
 	evp->extern_structs[count + i] = lists[i];
     }
 }
 
 static void
-cod_ffs_write(cod_exec_context ec, FFSFile fname,  int queue, int index)
+cod_ffs_write(cod_exec_context ec, FFSFile fname, int queue, int index)
 {
     FMFormat ref_format, file_format;
-    struct ev_state_data * ev_state = (void*)cod_get_client_data(ec, 0x34567890);
-    queue_item * my_item = cod_find_index(0, ev_state, queue, index);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
+    queue_item *my_item = cod_find_index(0, ev_state, queue, index);
     FMContext fmc;
     attr_list *temp_attr;
     FMStructDescList format_list;
 
-    if(!my_item) {
+    if (!my_item) {
 	fprintf(stderr, "No corresponding item in the queue\n");
 	return;
     }
@@ -1534,28 +1604,28 @@ cod_ffs_write(cod_exec_context ec, FFSFile fname,  int queue, int index)
 
     format_list = format_list_of_FMFormat(ref_format);
     file_format = FMregister_data_format(fmc, format_list);
-    
+
     temp_attr = &my_item->item->attrs;
-    if(!*temp_attr) {
+    if (!*temp_attr) {
 	printf("There is no attr for: %s\n", format_list->format_name);
     }
-    
-    if(my_item->item->event_encoded) {
+
+    if (my_item->item->event_encoded) {
 	fprintf(stderr, "Event is encoded, have not handled this case.  Can not write to file\n");
 	return;
     } else {
-	void * temp_data = my_item->item->decoded_event;
-	if(!write_FFSfile_attrs(fname, file_format, temp_data, *temp_attr))
+	void *temp_data = my_item->item->decoded_event;
+	if (!write_FFSfile_attrs(fname, file_format, temp_data, *temp_attr))
 	    fprintf(stderr, "Error in writing FFS_file!\n");
     }
     return;
 }
 
 static void
-cod_ffs_read(cod_exec_context ec, FFSFile fname, void * data, attr_list * temp, int queue)
+cod_ffs_read(cod_exec_context ec, FFSFile fname, void *data, attr_list *temp, int queue)
 {
     FMFormat ref_format;
-    struct ev_state_data * ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     FFSTypeHandle temp_type;
     FFSContext fmc = FFSContext_of_file(fname);
     FMStructDescList format_list;
@@ -1570,23 +1640,24 @@ cod_ffs_read(cod_exec_context ec, FFSFile fname, void * data, attr_list * temp, 
 }
 
 
-static
-int
+static int
 cod_max_output(cod_exec_context ec)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     return ev_state->out_count;
 }
 
 static int
 cod_target_stone_on_port(cod_exec_context ec, int port, void *data, void *type_info, attr_list attrs)
 {
-    (void)data; (void)type_info; (void)attrs;
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    (void)data;
+    (void)type_info;
+    (void)attrs;
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     EVstone target_stone = port_to_stone(ev_state, port);
 
     if (target_stone == -1) {
-        printf("Port %d on stone %d invalid\n", port, ev_state->stone);
+	printf("Port %d on stone %d invalid\n", port, ev_state->stone);
 	return -1;
     }
     return target_stone;
@@ -1600,7 +1671,7 @@ struct delayed_event {
 extern void do_local_actions(CManager cm);
 
 static void
-EVdelayed_submit_func(CManager cm, void* vdelayed)
+EVdelayed_submit_func(CManager cm, void *vdelayed)
 {
     struct delayed_event *delayed = (struct delayed_event *)vdelayed;
     int stone_num = delayed->to_stone;
@@ -1616,14 +1687,14 @@ EVdelayed_submit_func(CManager cm, void* vdelayed)
 static void
 internal_cod_submit_general(cod_exec_context ec, int port, void *data, void *type_info, attr_list attrs, struct timeval *tp)
 {
-    struct ev_state_data *ev_state = (void*)cod_get_client_data(ec, 0x34567890);
+    struct ev_state_data *ev_state = (void *)cod_get_client_data(ec, 0x34567890);
     CManager cm = ev_state->cm;
     event_path_data evp = ev_state->cm->evp;
     event_item *event;
     EVstone target_stone = port_to_stone(ev_state, port);
 
     if (target_stone == -1) {
-        printf("Port %d on stone %d invalid\n", port, ev_state->stone);
+	printf("Port %d on stone %d invalid\n", port, ev_state->stone);
 	return;
     }
 
@@ -1639,7 +1710,7 @@ internal_cod_submit_general(cod_exec_context ec, int port, void *data, void *typ
 	    ev->to_stone = target_stone;
 	    ev->event = ev_state->cur_event;
 	    thr_atomic_inc(&ev_state->cur_event->ref_count);
-	    INT_CMadd_delayed_task(cm, tp->tv_sec, tp->tv_usec, EVdelayed_submit_func, (void*)ev);
+	    INT_CMadd_delayed_task(cm, tp->tv_sec, tp->tv_usec, EVdelayed_submit_func, (void *)ev);
 	} else {
 	    internal_path_submit(ev_state->cm, target_stone, ev_state->cur_event);
 	}
@@ -1649,7 +1720,7 @@ internal_cod_submit_general(cod_exec_context ec, int port, void *data, void *typ
 		    "Internal COD submit, submission of new data to stone %d\n",
 		    target_stone);
 	if (event_format == NULL) {
-	    event_format = EVregister_format_set(cm, (FMStructDescList) type_info);
+	    event_format = EVregister_format_set(cm, (FMStructDescList)type_info);
 	    if (event_format == NULL) {
 		printf("Bad format information on submit\n");
 		return;
@@ -1660,14 +1731,14 @@ internal_cod_submit_general(cod_exec_context ec, int port, void *data, void *typ
 	event->decoded_event = data;
 	event->reference_format = event_format;
 	event->format = NULL;
-/*	event->free_func = cod_free_wrapper;*/
+	/*	event->free_func = cod_free_wrapper;*/
 	event->free_func = NULL;
 	event->free_arg = event;
 	event->attrs = add_ref_attr_list(attrs);
 	event->cm = cm;
-	cod_encode_event(cm, event);  /* map to memory we trust */
+	cod_encode_event(cm, event); /* map to memory we trust */
 	event->event_encoded = 1;
-	event->decoded_event = NULL;  /* lose old data */
+	event->decoded_event = NULL; /* lose old data */
 	if (tp) {
 	    /* delayed event */
 	    struct delayed_event {
@@ -1678,7 +1749,7 @@ internal_cod_submit_general(cod_exec_context ec, int port, void *data, void *typ
 	    struct delayed_event *ev = malloc(sizeof(struct delayed_event));
 	    ev->to_stone = target_stone;
 	    ev->event = event;
-	    handle = INT_CMadd_delayed_task(cm, tp->tv_sec, tp->tv_usec, EVdelayed_submit_func, (void*)ev);
+	    handle = INT_CMadd_delayed_task(cm, tp->tv_sec, tp->tv_usec, EVdelayed_submit_func, (void *)ev);
 	    free(handle);
 	} else {
 	    internal_path_submit(cm, target_stone, event);
@@ -1700,12 +1771,15 @@ internal_cod_submit(cod_exec_context ec, int port, void *data, void *type_info)
 }
 
 #ifdef _WIN32
-static long lrand48()
+static long
+lrand48()
 {
     return rand();
 }
 
-static double drand48() {
+static double
+drand48()
+{
     return (double)(rand()) / (double)(RAND_MAX);
 }
 #ifndef HAVE_UNISTD_H
@@ -1733,23 +1807,23 @@ add_standard_routines(stone_type stone, cod_parse_context context)
 		void EVsubmit_delayed(cod_exec_context ec, int port, void* d, cod_type_spec dt, attr_list list, timeval *tp);\n\
         	attr_list EVget_stone_attrs(cod_exec_context ec, char *stone_name);\n \
 		attr_list stone_attrs;\n";
-		//time_t time(time_t *timer);\n";
+    //time_t time(time_t *timer);\n";
 
     static cod_extern_entry externs[] = {
-	{"printf", (void *) 0},
-	{"malloc", (void*) 0},
-	{"free", (void*) 0},
-	{"lrand48", (void *) 0},
-	{"drand48", (void *) 0},
-	{"stone_attrs", (void *) 0},
-	{"EVsubmit", (void *) 0},
-	{"EVsubmit_attr", (void *) 0},
-	{"EVsubmit_delayed", (void *) 0},
-	{"sleep", (void*) 0},
-	{"EVmax_output", (void*)0},
-	{"EVtarget_stone_on_port", (void*)0},
-        {"EVget_stone_attrs",  (void *)0},
-	{(void *) 0, (void *) 0}
+	{"printf", (void *)0},
+	{"malloc", (void *)0},
+	{"free", (void *)0},
+	{"lrand48", (void *)0},
+	{"drand48", (void *)0},
+	{"stone_attrs", (void *)0},
+	{"EVsubmit", (void *)0},
+	{"EVsubmit_attr", (void *)0},
+	{"EVsubmit_delayed", (void *)0},
+	{"sleep", (void *)0},
+	{"EVmax_output", (void *)0},
+	{"EVtarget_stone_on_port", (void *)0},
+	{"EVget_stone_attrs", (void *)0},
+	{(void *)0, (void *)0},
     };
 
     //{"time", (void*) 0},
@@ -1759,19 +1833,19 @@ add_standard_routines(stone_type stone, cod_parse_context context)
      * in the structure above, so do it explicitly.
      */
 
-    externs[0].extern_value = (void *) (intptr_t) printf;
-    externs[1].extern_value = (void *) (intptr_t) malloc;
-    externs[2].extern_value = (void *) (intptr_t) free;
-    externs[3].extern_value = (void *) (intptr_t) lrand48;
-    externs[4].extern_value = (void *) (intptr_t) drand48;
-    externs[5].extern_value = (void *) (intptr_t) &stone->stone_attrs;
-    externs[6].extern_value = (void *) (intptr_t) &internal_cod_submit;
-    externs[7].extern_value = (void *) (intptr_t) &internal_cod_submit_attr;
-    externs[8].extern_value = (void *) (intptr_t) &internal_cod_submit_general;
-    externs[9].extern_value = (void *) (intptr_t) &sleep;
-    externs[10].extern_value = (void *) (intptr_t) &cod_max_output;
-    externs[11].extern_value = (void *) (intptr_t) &cod_target_stone_on_port;
-    externs[12].extern_value = (void *) (intptr_t) &cod_ev_get_stone_attrs;
+    externs[0].extern_value = (void *)(intptr_t)printf;
+    externs[1].extern_value = (void *)(intptr_t)malloc;
+    externs[2].extern_value = (void *)(intptr_t)free;
+    externs[3].extern_value = (void *)(intptr_t)lrand48;
+    externs[4].extern_value = (void *)(intptr_t)drand48;
+    externs[5].extern_value = (void *)(intptr_t)&stone->stone_attrs;
+    externs[6].extern_value = (void *)(intptr_t)&internal_cod_submit;
+    externs[7].extern_value = (void *)(intptr_t)&internal_cod_submit_attr;
+    externs[8].extern_value = (void *)(intptr_t)&internal_cod_submit_general;
+    externs[9].extern_value = (void *)(intptr_t)&sleep;
+    externs[10].extern_value = (void *)(intptr_t)&cod_max_output;
+    externs[11].extern_value = (void *)(intptr_t)&cod_target_stone_on_port;
+    externs[12].extern_value = (void *)(intptr_t)&cod_ev_get_stone_attrs;
 
     cod_assoc_externs(context, externs);
     cod_parse_for_context(extern_string, context);
@@ -1783,32 +1857,32 @@ add_typed_queued_routines(cod_parse_context context, int index, const char *fmt_
     char *extern_string;
     char *data_extern_string;
     static char *extern_string_fmt =
-        "void EVdiscard_%s(cod_exec_context ec, cod_closure_context type, int index);\n"
-        "int EVcount_%s(cod_exec_context ec, cod_closure_context type);\n"
-        "int EVpresent_%s(cod_exec_context ec, cod_closure_context queue, int index);\n"
-        "void EVdiscard_and_submit_%s(cod_exec_context ec, int target, cod_closure_context queue, int index);\n"
-        "void EVsubmit_%s(cod_exec_context ec, int target, cod_closure_context queue, int index);\n"
-        "attr_list EVget_attrs_%s(cod_exec_context ec, cod_closure_context queue, int index);\n"
+	"void EVdiscard_%s(cod_exec_context ec, cod_closure_context type, int index);\n"
+	"int EVcount_%s(cod_exec_context ec, cod_closure_context type);\n"
+	"int EVpresent_%s(cod_exec_context ec, cod_closure_context queue, int index);\n"
+	"void EVdiscard_and_submit_%s(cod_exec_context ec, int target, cod_closure_context queue, int index);\n"
+	"void EVsubmit_%s(cod_exec_context ec, int target, cod_closure_context queue, int index);\n"
+	"attr_list EVget_attrs_%s(cod_exec_context ec, cod_closure_context queue, int index);\n"
 	"void write_%s(cod_exec_context ec, ffs_file fname, cod_closure_context type, int index);\n"
 	"void read_%s(cod_exec_context ec, ffs_file fname, void * data, attr_list * attr_data, cod_closure_context queue);\n";
     static char *data_extern_string_fmt =
-        "%s *EVdata_%s(cod_exec_context ec, cod_closure_context type, int index);\n"
-        "%s *EVdata_full_%s(cod_exec_context ec, cod_closure_context type, int index);\n";
+	"%s *EVdata_%s(cod_exec_context ec, cod_closure_context type, int index);\n"
+	"%s *EVdata_full_%s(cod_exec_context ec, cod_closure_context type, int index);\n";
     static cod_extern_entry externs_fmt[] = {
-        {"EVdiscard_%s", (void *) 0},
-        {"EVcount_%s", (void *) 0},
-        {"EVpresent_%s", (void *) 0},
-        {"EVdiscard_and_submit_%s", (void *) 0},
-        {"EVget_attrs_%s", (void *) 0},
-        {"EVsubmit_%s", (void *) 0},
-	{"write_%s", (void *) 0},
-	{"read_%s", (void *) 0},
-        {NULL, (void *) 0}
+	{"EVdiscard_%s", (void *)0},
+	{"EVcount_%s", (void *)0},
+	{"EVpresent_%s", (void *)0},
+	{"EVdiscard_and_submit_%s", (void *)0},
+	{"EVget_attrs_%s", (void *)0},
+	{"EVsubmit_%s", (void *)0},
+	{"write_%s", (void *)0},
+	{"read_%s", (void *)0},
+	{NULL, (void *)0},
     };
     static cod_extern_entry data_externs_fmt[] = {
-        {"EVdata_%s", (void *) 0},
-        {"EVdata_full_%s", (void *) 0},
-        {NULL, (void *) 0}
+	{"EVdata_%s", (void *)0},
+	{"EVdata_full_%s", (void *)0},
+	{NULL, (void *)0},
     };
     cod_extern_entry *cur;
     cod_extern_entry *externs;
@@ -1826,26 +1900,26 @@ add_typed_queued_routines(cod_parse_context context, int index, const char *fmt_
     externs = malloc(sizeof(externs_fmt));
     assert(externs);
     memcpy(externs, externs_fmt, sizeof(externs_fmt));
-    externs[0].extern_value = (void*) cod_ev_discard_rel;
-    externs[1].extern_value = (void*) cod_ev_count;
-    externs[2].extern_value = (void*) cod_ev_present;
-    externs[3].extern_value = (void*) cod_ev_discard_and_submit_rel;
-    externs[4].extern_value = (void*) cod_ev_get_attrs;
-    externs[5].extern_value = (void*) cod_ev_submit_rel;
-    externs[6].extern_value = (void*) cod_ffs_write;
-    externs[7].extern_value = (void*) cod_ffs_read;
+    externs[0].extern_value = (void *)cod_ev_discard_rel;
+    externs[1].extern_value = (void *)cod_ev_count;
+    externs[2].extern_value = (void *)cod_ev_present;
+    externs[3].extern_value = (void *)cod_ev_discard_and_submit_rel;
+    externs[4].extern_value = (void *)cod_ev_get_attrs;
+    externs[5].extern_value = (void *)cod_ev_submit_rel;
+    externs[6].extern_value = (void *)cod_ffs_write;
+    externs[7].extern_value = (void *)cod_ffs_read;
 
     data_externs = malloc(sizeof(externs_fmt));
     assert(data_externs);
     memcpy(data_externs, data_externs_fmt, sizeof(data_externs_fmt));
-    data_externs[0].extern_value = (void*) cod_ev_get_data_rel;
-    data_externs[1].extern_value = (void*) cod_ev_get_data_abs;
+    data_externs[0].extern_value = (void *)cod_ev_get_data_rel;
+    data_externs[1].extern_value = (void *)cod_ev_get_data_abs;
 
     for (cur = externs; cur->extern_name; ++cur) {
-        char *real_name = malloc(strlen(cur->extern_name) + strlen(fmt_name));
-        assert(real_name);
-        sprintf(real_name, cur->extern_name, fmt_name);
-        cur->extern_name = real_name;
+	char *real_name = malloc(strlen(cur->extern_name) + strlen(fmt_name));
+	assert(real_name);
+	sprintf(real_name, cur->extern_name, fmt_name);
+	cur->extern_name = real_name;
     }
 
     cod_assoc_externs(context, externs);
@@ -1855,8 +1929,8 @@ add_typed_queued_routines(cod_parse_context context, int index, const char *fmt_
 	 * the index here is the index of the queue itself, 
 	 * while the index in the calls above is the index of the referenced queue item 
 	 */
-	cod_set_closure(cur->extern_name, (void*)(intptr_t)index, context);
-        free(cur->extern_name);
+	cod_set_closure(cur->extern_name, (void *)(intptr_t)index, context);
+	free(cur->extern_name);
     }
     free(externs);
     free(extern_string);
@@ -1875,7 +1949,7 @@ add_typed_queued_routines(cod_parse_context context, int index, const char *fmt_
 	     * the index here is the index of the queue itself, 
 	     * while the index in the calls above is the index of the referenced queue item 
 	     */
-	    cod_set_closure(cur->extern_name, (void*)(intptr_t)index, context);
+	    cod_set_closure(cur->extern_name, (void *)(intptr_t)index, context);
 	    free(cur->extern_name);
 	}
     }
@@ -1906,50 +1980,50 @@ add_queued_routines(cod_parse_context context, FMFormat *formats)
 ";
 
     static cod_extern_entry externs[] = {
-        {"EVconforms", (void *)0},  //0 
-        {"EVdiscard", (void *)0},  //1 
-        {"EVdiscard_full",  (void *)0},  //2 
-        {"EVdiscard_and_submit", (void *)0},  //3 
-        {"EVdiscard_and_submit_full", (void *)0},  //4 
-        {"EVdata", (void *)0},  //5 
-        {"EVdata_full", (void *)0},  //6 
-        {"EVcount", (void *)0},  //7 
-        {"EVcount_full", (void *)0},  //8 
-        {"EVpresent", (void *)0},  //9 
-        {"EVget_port", (void *)0},  //10 
-        {"EVtarget_size", (void *)0},  //11 
-        {"EVget_attrs", (void *)0},  //12 
-        {"EVget_attrs_full",  (void *)0},  //13 
-        {(void *)0, (void *)0}
+	{"EVconforms", (void *)0}, //0
+	{"EVdiscard", (void *)0}, //1
+	{"EVdiscard_full", (void *)0}, //2
+	{"EVdiscard_and_submit", (void *)0}, //3
+	{"EVdiscard_and_submit_full", (void *)0}, //4
+	{"EVdata", (void *)0}, //5
+	{"EVdata_full", (void *)0}, //6
+	{"EVcount", (void *)0}, //7
+	{"EVcount_full", (void *)0}, //8
+	{"EVpresent", (void *)0}, //9
+	{"EVget_port", (void *)0}, //10
+	{"EVtarget_size", (void *)0}, //11
+	{"EVget_attrs", (void *)0}, //12
+	{"EVget_attrs_full", (void *)0}, //13
+	{(void *)0, (void *)0},
     };
     int i;
     FMFormat *cur;
 
-    externs[0].extern_value = (void*)cod_ev_conforms;
-    externs[1].extern_value = (void*)cod_ev_discard_rel;
-    externs[2].extern_value = (void*)cod_ev_discard_rel;
-    externs[3].extern_value = (void*)cod_ev_discard_and_submit_rel;
-    externs[4].extern_value = (void*)cod_ev_discard_and_submit_rel;
-    externs[5].extern_value = (void*)cod_ev_get_data_rel;
-    externs[6].extern_value = (void*)cod_ev_get_data_rel;
-    externs[7].extern_value = (void*)cod_ev_count;
-    externs[8].extern_value = (void*)cod_ev_count;
-    externs[9].extern_value = (void*)cod_ev_present;
-    externs[10].extern_value = (void*)cod_ev_get_port;
-    externs[11].extern_value = (void*)cod_ev_target_size;
-    externs[12].extern_value = (void*)cod_ev_get_attrs;
-    externs[13].extern_value = (void*)cod_ev_get_attrs;
+    externs[0].extern_value = (void *)cod_ev_conforms;
+    externs[1].extern_value = (void *)cod_ev_discard_rel;
+    externs[2].extern_value = (void *)cod_ev_discard_rel;
+    externs[3].extern_value = (void *)cod_ev_discard_and_submit_rel;
+    externs[4].extern_value = (void *)cod_ev_discard_and_submit_rel;
+    externs[5].extern_value = (void *)cod_ev_get_data_rel;
+    externs[6].extern_value = (void *)cod_ev_get_data_rel;
+    externs[7].extern_value = (void *)cod_ev_count;
+    externs[8].extern_value = (void *)cod_ev_count;
+    externs[9].extern_value = (void *)cod_ev_present;
+    externs[10].extern_value = (void *)cod_ev_get_port;
+    externs[11].extern_value = (void *)cod_ev_target_size;
+    externs[12].extern_value = (void *)cod_ev_get_attrs;
+    externs[13].extern_value = (void *)cod_ev_get_attrs;
 
     cod_assoc_externs(context, externs);
     cod_parse_for_context(extern_string, context);
-    cod_set_closure("EVdiscard_full", (void*)(intptr_t)-1, context);
-    cod_set_closure("EVdiscard_and_submit_full", (void*)(intptr_t)-1, context);
-    cod_set_closure("EVget_attrs_full", (void*)(intptr_t)-1, context);
-    cod_set_closure("EVdata_full", (void*)(intptr_t)-1, context);
-    cod_set_closure("EVcount_full", (void*)(intptr_t)-1, context);
+    cod_set_closure("EVdiscard_full", (void *)(intptr_t)-1, context);
+    cod_set_closure("EVdiscard_and_submit_full", (void *)(intptr_t)-1, context);
+    cod_set_closure("EVget_attrs_full", (void *)(intptr_t)-1, context);
+    cod_set_closure("EVdata_full", (void *)(intptr_t)-1, context);
+    cod_set_closure("EVcount_full", (void *)(intptr_t)-1, context);
 
     for (cur = formats, i = 0; *cur; ++cur, ++i) {
-        add_typed_queued_routines(context, i, name_of_FMformat(*cur));
+	add_typed_queued_routines(context, i, name_of_FMformat(*cur));
     }
     add_typed_queued_routines(context, -2, "anonymous");
 }
@@ -1960,10 +2034,10 @@ add_queued_constants(cod_parse_context context, FMFormat *formats)
     FMFormat *cur_format;
     int i = 0;
     for (cur_format = formats; *cur_format; ++cur_format, ++i) {
-        const char *fmt_name = name_of_FMformat(*cur_format);
-        char *name = malloc(4 + strlen(fmt_name));
-        sprintf(name, "%s_ID", fmt_name);
-        cod_add_int_constant_to_parse_context(name, i, context);
+	const char *fmt_name = name_of_FMformat(*cur_format);
+	char *name = malloc(4 + strlen(fmt_name));
+	sprintf(name, "%s_ID", fmt_name);
+	cod_add_int_constant_to_parse_context(name, i, context);
 	free(name);
     }
 }
@@ -2099,15 +2173,15 @@ extract_symbol_name(char *filter)
     return symbol;
 }
 
-static void*
+static void *
 load_dll_symbol(CManager cm, char *path, char *symbol_name)
 {
     lt_dlhandle handle;
 
     handle = CMdlopen(cm->CMTrace_file, path, 0);
     if (!handle) {
-    	fprintf(stderr, "failed opening %s\n", path);
-	    return NULL;
+	fprintf(stderr, "failed opening %s\n", path);
+	return NULL;
     }
     return lt_dlsym(handle, symbol_name);
 }
@@ -2130,16 +2204,16 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
     add_metrics_routines(stone, parse_context);
     if (cm->evp->extern_structs) {
 	int count = -1;
-	while(cm->evp->extern_structs[++count] != NULL) {
+	while (cm->evp->extern_structs[++count] != NULL) {
 	    cod_add_struct_type(cm->evp->extern_structs[count], parse_context);
 	}
     }
-	
+
     if (cm->evp->externs) {
 	int count = -1;
 	while (cm->evp->externs[++count].extern_decl != NULL) {
 	    cod_assoc_externs(parse_context, cm->evp->externs[count].externs);
-	    cod_parse_for_context(cm->evp->externs[count].extern_decl, 
+	    cod_parse_for_context(cm->evp->externs[count].extern_decl,
 				  parse_context);
 	}
     }
@@ -2164,12 +2238,12 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
 	}
 	break;
     case Response_Multityped:
-        /* this should call generate_multityped_code() */
-        assert(FALSE);
+	/* this should call generate_multityped_code() */
+	assert(FALSE);
 	break;
     }
 
-/*    conn_info_data_type = cod_build_type_node("output_conn_info_type",
+    /*    conn_info_data_type = cod_build_type_node("output_conn_info_type",
 					      output_conn_field_list);
     cod_add_decl_to_parse_context("output_conn_info_type",
 				  conn_info_data_type, parse_context);
@@ -2178,7 +2252,7 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
     cod_add_decl_to_parse_context("output_conn_info", conn_info_param,
 				  parse_context);
 */
-    switch(mrd->response_type) {
+    switch (mrd->response_type) {
     case Response_Filter:
     case Response_Router:
 	if (dll_prefix_present(mrd->u.filter.function)) {
@@ -2193,7 +2267,7 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
 		free(instance);
 		return NULL;
 	    }
-	    instance->u.filter.func_ptr = (int(*)(void*,attr_list)) load_dll_symbol(cm, path, symbol_name);
+	    instance->u.filter.func_ptr = (int (*)(void *, attr_list))load_dll_symbol(cm, path, symbol_name);
 	    if (instance->u.filter.func_ptr == NULL) {
 		fprintf(stderr, "Failed to load symbol \"%s\" from file \"%s\"\n",
 			symbol_name, path);
@@ -2229,7 +2303,7 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
 		return NULL;
 	    }
 	    instance->u.transform.func_ptr =
-		(int(*)(void*,void*,attr_list,attr_list)) load_dll_symbol(cm, path, symbol_name);
+		(int (*)(void *, void *, attr_list, attr_list))load_dll_symbol(cm, path, symbol_name);
 	    if (instance->u.transform.func_ptr == NULL) {
 		fprintf(stderr, "Failed to load symbol \"%s\" from file \"%s\"\n",
 			symbol_name, path);
@@ -2264,17 +2338,17 @@ generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
 #ifdef NOT_DEF
 static int
 verify_multityped_code(CManager cm, struct response_spec *mrd, stone_type stone,
-			 FMFormat *formats)
+		       FMFormat *formats)
 {
     FMFormat *cur_format;
     int ret;
 
-/*    cod_code code;*/
+    /*    cod_code code;*/
     cod_parse_context parse_context = new_cod_parse_context();
     /*    sm_ref conn_info_data_type, conn_info_param;*/
 
     for (cur_format = formats; *cur_format; ++cur_format) {
-        add_type(parse_context, *cur_format);
+	add_type(parse_context, *cur_format);
     }
 
     add_standard_routines(stone, parse_context);
@@ -2283,20 +2357,19 @@ verify_multityped_code(CManager cm, struct response_spec *mrd, stone_type stone,
     add_queued_constants(parse_context, formats);
     if (cm->evp->extern_structs) {
 	int count = -1;
-	while(cm->evp->extern_structs[++count] != NULL) {
+	while (cm->evp->extern_structs[++count] != NULL) {
 	    cod_add_struct_type(cm->evp->extern_structs[count], parse_context);
 	}
     }
-	
+
     if (cm->evp->externs) {
 	int count = -1;
 	while (cm->evp->externs[++count].extern_decl != NULL) {
 	    cod_assoc_externs(parse_context, cm->evp->externs[count].externs);
-	    cod_parse_for_context(cm->evp->externs[count].extern_decl, 
+	    cod_parse_for_context(cm->evp->externs[count].extern_decl,
 				  parse_context);
 	}
     }
-
 
 
     assert(mrd->response_type == Response_Multityped);
@@ -2331,25 +2404,24 @@ generate_multityped_code(CManager cm, struct response_spec *mrd, stone_type ston
     add_queued_constants(parse_context, formats);
     if (cm->evp->extern_structs) {
 	int count = -1;
-	while(cm->evp->extern_structs[++count] != NULL) {
+	while (cm->evp->extern_structs[++count] != NULL) {
 	    cod_add_struct_type(cm->evp->extern_structs[count], parse_context);
 	}
     }
-	
+
     if (cm->evp->externs) {
 	int count = -1;
 	while (cm->evp->externs[++count].extern_decl != NULL) {
 	    cod_assoc_externs(parse_context, cm->evp->externs[count].externs);
-	    cod_parse_for_context(cm->evp->externs[count].extern_decl, 
+	    cod_parse_for_context(cm->evp->externs[count].extern_decl,
 				  parse_context);
 	}
     }
 
 
-
     assert(mrd->response_type == Response_Multityped);
     cod_add_param("ec", "cod_exec_context", 0, parse_context);
-/*    if (format) {
+    /*    if (format) {
 	add_param(parse_context, "input", 1, format);
     } else {
 	cod_add_param("input", "int", 1, parse_context);
@@ -2366,8 +2438,8 @@ generate_multityped_code(CManager cm, struct response_spec *mrd, stone_type ston
     cod_free_parse_context(parse_context);
 
     if (!instance->u.queued.ec) {
-        free(instance);
-        return NULL;
+	free(instance);
+	return NULL;
     }
 
     return instance;
@@ -2376,8 +2448,14 @@ generate_multityped_code(CManager cm, struct response_spec *mrd, stone_type ston
 #else
 static response_instance
 generate_filter_code(CManager cm, struct response_spec *mrd, stone_type stone,
-		     FMFormat format){return NULL;}
+		     FMFormat format)
+{
+    return NULL;
+}
 static response_instance
 generate_multityped_code(CManager cm, struct response_spec *mrd, stone_type stone,
-			 FMFormat *formats){return NULL;}
+			 FMFormat *formats)
+{
+    return NULL;
+}
 #endif
