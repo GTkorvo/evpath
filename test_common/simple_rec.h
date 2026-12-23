@@ -5,7 +5,7 @@
 #include "ffs.h"
 
 #ifdef HAVE_WINDOWS_H
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x)
 #endif

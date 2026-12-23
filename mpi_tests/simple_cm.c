@@ -4,10 +4,10 @@
 #include <time.h>
 #include "mpi.h"
 #include "evpath.h"
-#define MAXPROC 8    /* Max number of procsses */
-#define NAMELEN 80   /* Max length of machine name */
+#define MAXPROC 8 /* Max number of procsses */
+#define NAMELEN 80 /* Max length of machine name */
 #define CONTACTLEN 1024
-#define LENGTH 24    /* Lengt of send buffer is divisible by 2, 4, 6 and 8 */
+#define LENGTH 24 /* Lengt of send buffer is divisible by 2, 4, 6 and 8 */
 
 int quiet = 1;
 static atom_t CM_TRANSPORT;
@@ -23,16 +23,16 @@ typedef struct _nested_rec {
 } nested, *nested_ptr;
 
 static FMField nested_field_list[] =
-{
-    {"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
-    {NULL, NULL, 0, 0}
+    {
+	{"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMField complex_field_list[] =
-{
-    {"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
-    {"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
-    {NULL, NULL, 0, 0}
+    {
+	{"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
+	{"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
+	{NULL, NULL, 0, 0},
 };
 
 typedef struct _simple_rec {
@@ -46,55 +46,54 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {"short_field", "integer",
-     sizeof(short), FMOffset(simple_rec_ptr, short_field)},
-    {"long_field", "integer",
-     sizeof(long), FMOffset(simple_rec_ptr, long_field)},
-    {"nested_field", "nested",
-     sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
-    {"double_field", "float",
-     sizeof(double), FMOffset(simple_rec_ptr, double_field)},
-    {"char_field", "char",
-     sizeof(char), FMOffset(simple_rec_ptr, char_field)},
-    {"scan_sum", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{"short_field", "integer",
+	 sizeof(short), FMOffset(simple_rec_ptr, short_field)},
+	{"long_field", "integer",
+	 sizeof(long), FMOffset(simple_rec_ptr, long_field)},
+	{"nested_field", "nested",
+	 sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
+	{"double_field", "float",
+	 sizeof(double), FMOffset(simple_rec_ptr, double_field)},
+	{"char_field", "char",
+	 sizeof(char), FMOffset(simple_rec_ptr, char_field)},
+	{"scan_sum", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {"complex", complex_field_list, sizeof(complex), NULL},
-    {"nested", nested_field_list, sizeof(nested), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{"complex", complex_field_list, sizeof(complex), NULL},
+	{"nested", nested_field_list, sizeof(nested), NULL},
+	{NULL, NULL},
 };
 
-static
-void 
+static void
 generate_record(simple_rec_ptr event)
 {
     long sum = 0;
-    event->integer_field = (int) lrand48() % 100;
+    event->integer_field = (int)lrand48() % 100;
     sum += event->integer_field % 100;
-    event->short_field = ((short) lrand48());
+    event->short_field = ((short)lrand48());
     sum += event->short_field % 100;
-    event->long_field = ((long) lrand48());
+    event->long_field = ((long)lrand48());
     sum += event->long_field % 100;
 
     event->nested_field.item.r = drand48();
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
     event->nested_field.item.i = drand48();
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
 
     event->double_field = drand48();
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     event->char_field = lrand48() % 128;
     sum += event->char_field;
     sum = sum % 100;
-    event->scan_sum = (int) sum;
+    event->scan_sum = (int)sum;
 }
 
 void
@@ -105,20 +104,20 @@ simple_handler(CManager cm, CMConnection conn, void *vevent, void *client_data,
     long sum = 0, scan_sum = 0;
     static int message_count = 0;
     int np;
-    MPI_Comm_size(MPI_COMM_WORLD, &np);    /* Get nr of processes */
+    MPI_Comm_size(MPI_COMM_WORLD, &np); /* Get nr of processes */
     (void)cm;
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     scan_sum = event->scan_sum;
     if (sum != scan_sum) {
 	printf("Received record checksum does not match. expected %d, got %d\n",
-	       (int) sum, (int) scan_sum);
+	       (int)sum, (int)scan_sum);
     }
     if ((quiet <= 0) || (sum != scan_sum)) {
 	printf("In the handler, connection is %lx, event data is :\n", (long)conn);
@@ -138,20 +137,20 @@ simple_handler(CManager cm, CMConnection conn, void *vevent, void *client_data,
 }
 
 int
-main(int argc, char* argv[]) 
+main(int argc, char *argv[])
 {
     int np, me;
 
-    char master_contact[CONTACTLEN];             /* Local host name string */
+    char master_contact[CONTACTLEN]; /* Local host name string */
     char *transport = NULL;
     attr_list listen_list = NULL, contact_list;
     char *string_list;
     CManager cm;
 
-    MPI_Init(&argc, &argv);                /* Initialize MPI */
-    MPI_Comm_size(MPI_COMM_WORLD, &np);    /* Get nr of processes */
-    MPI_Comm_rank(MPI_COMM_WORLD, &me);    /* Get own identifier */
-  
+    MPI_Init(&argc, &argv); /* Initialize MPI */
+    MPI_Comm_size(MPI_COMM_WORLD, &np); /* Get nr of processes */
+    MPI_Comm_rank(MPI_COMM_WORLD, &me); /* Get own identifier */
+
     while (argc > 1) {
 	if (strcmp(argv[1], "-t") == 0) {
 	    transport = argv[2];
@@ -167,28 +166,29 @@ main(int argc, char* argv[])
     }
     CM_TRANSPORT = attr_atom_from_string("CM_TRANSPORT");
     if (transport || (transport = getenv("CMTransport")) != NULL) {
-	if (listen_list == NULL) listen_list = create_attr_list();
+	if (listen_list == NULL)
+	    listen_list = create_attr_list();
 	add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup(transport));
+		 (attr_value)strdup(transport));
     }
     cm = CManager_create();
     CMlisten_specific(cm, listen_list);
     contact_list = CMget_specific_contact_list(cm, listen_list);
-    
+
     if (transport != NULL) {
-      char *actual_transport = NULL;
-      get_string_attr(contact_list, CM_TRANSPORT, &actual_transport);
-      if (!actual_transport || (strcmp(actual_transport, transport) != 0)) {
-	printf("Failed to load transport \"%s\"\n", transport);
-	MPI_Finalize();
-	exit(1);
-      }
+	char *actual_transport = NULL;
+	get_string_attr(contact_list, CM_TRANSPORT, &actual_transport);
+	if (!actual_transport || (strcmp(actual_transport, transport) != 0)) {
+	    printf("Failed to load transport \"%s\"\n", transport);
+	    MPI_Finalize();
+	    exit(1);
+	}
     }
     string_list = attr_list_to_string(contact_list);
     free_attr_list(contact_list);
     strcpy(master_contact, string_list);
 
-    if (me == 0) {    /* Process 0 does this */
+    if (me == 0) { /* Process 0 does this */
 	CMFormat format;
 	int message_wait_condition;
 	time_t start, end;
@@ -197,9 +197,9 @@ main(int argc, char* argv[])
 	}
 	format = CMregister_format(cm, simple_format_list);
 	message_wait_condition = CMCondition_get(cm, NULL);
-	CMregister_handler(format, simple_handler, (void*)(long)message_wait_condition);
-	MPI_Bcast(master_contact,CONTACTLEN,MPI_CHAR,0,MPI_COMM_WORLD);
- 	start = time(NULL);
+	CMregister_handler(format, simple_handler, (void *)(long)message_wait_condition);
+	MPI_Bcast(master_contact, CONTACTLEN, MPI_CHAR, 0, MPI_COMM_WORLD);
+	start = time(NULL);
 	CMCondition_wait(cm, message_wait_condition);
 	end = time(NULL);
 	printf("Elapsed time was %d\n", (int)(end - start));
@@ -210,7 +210,7 @@ main(int argc, char* argv[])
 	simple_rec data;
 	attr_list attrs;
 	atom_t CMDEMO_TEST_ATOM;
-	MPI_Bcast(master_contact,CONTACTLEN,MPI_CHAR,0,MPI_COMM_WORLD);
+	MPI_Bcast(master_contact, CONTACTLEN, MPI_CHAR, 0, MPI_COMM_WORLD);
 	if (quiet <= 0) {
 	    printf("Node %d thinks master contact is %s\n", me, master_contact);
 	}

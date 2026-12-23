@@ -12,7 +12,7 @@
 #ifdef HAVE_COD_H
 #include "cod.h"
 #else
-#define cod_get_client_data(x,y) NULL
+#define cod_get_client_data(x, y) NULL
 typedef void *cod_exec_context;
 #endif
 #include "evpath.h"
@@ -60,10 +60,10 @@ typedef void *cod_exec_context;
 
 
 char *str_state[] = {"DFG_Joining", "DFG_Starting", "DFG_Running", "DFG_Reconfiguring", "DFG_Shutting_Down"};
-static char *master_msg_str[] = {"DFGnode_join", "DFGdeploy_ack", "DFGshutdown_contrib", "DFGconn_shutdown", 
-			  "DFGflush_reconfig", NULL};
+static char *master_msg_str[] = {"DFGnode_join", "DFGdeploy_ack", "DFGshutdown_contrib", "DFGconn_shutdown",
+				 "DFGflush_reconfig", NULL};
 char *stone_condition_str[EVstone_condition_last] = {"Undeployed", "Deployed", "Frozen", "Lost"};
-char *ACT_string[] = {"ACT_no_op", "ACT_create", "ACT_add_action", "ACT_set_auto_period", "ACT_link_port", "ACT_link_dest", 
+char *ACT_string[] = {"ACT_no_op", "ACT_create", "ACT_add_action", "ACT_set_auto_period", "ACT_link_port", "ACT_link_dest",
 		      "ACT_unlink_port", "ACT_unlink_dest", "ACT_set_attrs", "ACT_destroy", "ACT_freeze", "ACT_unfreeze",
 		      "ACT_assign_node", "ACT_create_bridge"};
 
@@ -76,108 +76,108 @@ static void handle_deploy_ack_wrapper(EVmaster master, EVmaster_msg_ptr);
 static void handle_shutdown_contrib(EVmaster master, EVmaster_msg_ptr);
 
 static void
-queue_master_msg(EVmaster master, void*vmsg, EVmaster_msg_type msg_type, CMConnection conn, int copy);
+queue_master_msg(EVmaster master, void *vmsg, EVmaster_msg_type msg_type, CMConnection conn, int copy);
 static void free_master_msg(EVmaster_msg *msg);
 static void free_dfg_state(EVdfg_configuration state);
 
 static void free_attrs_msg(EVflush_attrs_reconfig_ptr msg);
 
 static FMField EVleaf_element_flds[] = {
-    {"name", "string", sizeof(char*), FMOffset(leaf_element*, name)},
-    {"FMtype", "string", sizeof(char*), FMOffset(leaf_element*, FMtype)},
-    {NULL, NULL, 0, 0}
+    {"name", "string", sizeof(char *), FMOffset(leaf_element *, name)},
+    {"FMtype", "string", sizeof(char *), FMOffset(leaf_element *, FMtype)},
+    {NULL, NULL, 0, 0},
 };
 
 static FMField EVnode_join_msg_flds[] = {
-    {"node_name", "string", sizeof(char*), FMOffset(EVnode_join_ptr, node_name)},
-    {"contact_string", "string", sizeof(char*), FMOffset(EVnode_join_ptr, contact_string)},
+    {"node_name", "string", sizeof(char *), FMOffset(EVnode_join_ptr, node_name)},
+    {"contact_string", "string", sizeof(char *), FMOffset(EVnode_join_ptr, contact_string)},
     {"source_count", "integer", sizeof(int), FMOffset(EVnode_join_ptr, source_count)},
     {"sink_count", "integer", sizeof(int), FMOffset(EVnode_join_ptr, sink_count)},
     {"sources", "source_element[source_count]", sizeof(leaf_element), FMOffset(EVnode_join_ptr, sources)},
     {"sinks", "sink_element[sink_count]", sizeof(leaf_element), FMOffset(EVnode_join_ptr, sinks)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVdfg_node_join_format_list[] = {
     {"EVdfg_node_join", EVnode_join_msg_flds, sizeof(EVnode_join_msg), NULL},
     {"sink_element", EVleaf_element_flds, sizeof(leaf_element), NULL},
     {"source_element", EVleaf_element_flds, sizeof(leaf_element), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVready_msg_flds[] = {
     {"node_id", "integer", sizeof(int), FMOffset(EVready_ptr, node_id)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVdfg_ready_format_list[] = {
     {"EVdfg_ready", EVready_msg_flds, sizeof(EVready_msg), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVdeploy_ack_msg_flds[] = {
-    {"node_id", "string", sizeof(char*), FMOffset(EVdeploy_ack_ptr, node_id)},
-    {NULL, NULL, 0, 0}
+    {"node_id", "string", sizeof(char *), FMOffset(EVdeploy_ack_ptr, node_id)},
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVdfg_deploy_ack_format_list[] = {
     {"EVdfg_deploy_ack", EVdeploy_ack_msg_flds, sizeof(EVdeploy_ack_msg), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVshutdown_msg_flds[] = {
     {"value", "integer", sizeof(int), FMOffset(EVshutdown_ptr, value)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVclient_shutdown_format_list[] = {
     {"EVclient_shutdown", EVshutdown_msg_flds, sizeof(EVshutdown_msg), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVshutdown_contribution_msg_flds[] = {
     {"value", "integer", sizeof(int), FMOffset(EVshutdown_contribution_ptr, value)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVclient_shutdown_contribution_format_list[] = {
     {"EVclient_shutdown_contribution", EVshutdown_contribution_msg_flds, sizeof(EVshutdown_contribution_msg), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVconn_shutdown_msg_flds[] = {
     {"stone", "integer", sizeof(int), FMOffset(EVconn_shutdown_ptr, stone)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVdfg_conn_shutdown_format_list[] = {
     {"EVdfg_conn_shutdown", EVconn_shutdown_msg_flds, sizeof(EVconn_shutdown_msg), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVattr_stone_flds[] = {
     {"stone", "integer", sizeof(long), FMOffset(EVattr_stone_ptr, stone)},
-    {"attr_str", "string", sizeof(char*), FMOffset(EVattr_stone_ptr, attr_str)},
-    {NULL, NULL, 0, 0}
+    {"attr_str", "string", sizeof(char *), FMOffset(EVattr_stone_ptr, attr_str)},
+    {NULL, NULL, 0, 0},
 };
 
 static FMField EVflush_attrs_reconfig_msg_flds[] = {
     {"reconfig", "integer", sizeof(int), FMOffset(EVflush_attrs_reconfig_ptr, reconfig)},
     {"count", "integer", sizeof(long), FMOffset(EVflush_attrs_reconfig_ptr, count)},
     {"attr_stone_list", "attr_stone_element[count]", sizeof(EVattr_stone_struct), FMOffset(EVflush_attrs_reconfig_ptr, attr_stone_list)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVdfg_flush_attrs_reconfig_format_list[] = {
     {"EVflush_attrs_reconfig", EVflush_attrs_reconfig_msg_flds, sizeof(EVflush_attrs_reconfig_msg), NULL},
     {"attr_stone_element", EVattr_stone_flds, sizeof(EVattr_stone_struct), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 static FMField EVdfg_stone_flds[] = {
     {"global_stone_id", "integer", sizeof(int),
      FMOffset(deploy_msg_stone, global_stone_id)},
-    {"attrs", "string", sizeof(char*),
+    {"attrs", "string", sizeof(char *),
      FMOffset(deploy_msg_stone, attrs)},
     {"period_secs", "integer", sizeof(int),
      FMOffset(deploy_msg_stone, period_secs)},
@@ -187,28 +187,28 @@ static FMField EVdfg_stone_flds[] = {
      FMOffset(deploy_msg_stone, out_count)},
     {"out_links", "integer[out_count]", sizeof(int),
      FMOffset(deploy_msg_stone, out_links)},
-    {"action", "string", sizeof(char*),
+    {"action", "string", sizeof(char *),
      FMOffset(deploy_msg_stone, action)},
     {"extra_actions", "integer", sizeof(int),
      FMOffset(deploy_msg_stone, extra_actions)},
-    {"xactions", "string[extra_actions]", sizeof(char*),
+    {"xactions", "string[extra_actions]", sizeof(char *),
      FMOffset(deploy_msg_stone, xactions)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMField EVdfg_deploy_msg_flds[] = {
-    {"canonical_name", "string", sizeof(char*),
+    {"canonical_name", "string", sizeof(char *),
      FMOffset(EVdfg_deploy_ptr, canonical_name)},
     {"stone_count", "integer", sizeof(int),
      FMOffset(EVdfg_deploy_ptr, stone_count)},
     {"stone_list", "EVdfg_deploy_stone[stone_count]", sizeof(struct _EVdfg_msg_stone), FMOffset(EVdfg_deploy_ptr, stone_list)},
-    {NULL, NULL, 0, 0}
+    {NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec EVdfg_deploy_format_list[] = {
     {"EVdfg_deploy", EVdfg_deploy_msg_flds, sizeof(EVdfg_deploy_msg), NULL},
     {"EVdfg_deploy_stone", EVdfg_stone_flds, sizeof(struct _EVdfg_msg_stone), NULL},
-    {NULL, NULL, 0, NULL}
+    {NULL, NULL, 0, NULL},
 };
 
 
@@ -220,23 +220,22 @@ static FMStructDescRec EVdfg_deploy_format_list[] = {
 	I - ignore - discard (continue to next )
 	L - leave_queued - (continue to next )
 */
-static
-char action_model[DFG_Last_State][DFGlast_msg] = {
-/* join		deploy_ack	shutdown_contrib	conn_shutdown	flush_reconfig */
-  {'H', 	'U',	 	'U', 			'U', 		'U'},/* state Joining */
-  {'Q',		'H',		'H',			'Q',		'Q'},/* state Starting */
-  {'H',		'U',		'H',			'H',		'H'},/* state Running */
-  {'Q',		'H',		'H',			'Q',		'Q'},/* state Reconfiguring */
-  {'U',		'U',		'U',			'I',		'U'}/* state Shutting Down */
+static char action_model[DFG_Last_State][DFGlast_msg] = {
+    /* join		deploy_ack	shutdown_contrib	conn_shutdown	flush_reconfig */
+    {'H', 'U', 'U', 'U', 'U'}, /* state Joining */
+    {'Q', 'H', 'H', 'Q', 'Q'}, /* state Starting */
+    {'H', 'U', 'H', 'H', 'H'}, /* state Running */
+    {'Q', 'H', 'H', 'Q', 'Q'}, /* state Reconfiguring */
+    {'U', 'U', 'U', 'I', 'U'}, /* state Shutting Down */
 };
 
-typedef void (*master_msg_handler_func) (EVmaster master, EVmaster_msg_ptr msg);
+typedef void (*master_msg_handler_func)(EVmaster master, EVmaster_msg_ptr msg);
 static master_msg_handler_func master_msg_handler[DFGlast_msg] = {handle_node_join, handle_deploy_ack_wrapper, handle_shutdown_contrib, handle_conn_shutdown, handle_flush_reconfig};
-static void dfg_master_msg_handler(CManager cm, CMConnection conn, void *vmsg, 
+static void dfg_master_msg_handler(CManager cm, CMConnection conn, void *vmsg,
 				   void *client_data, attr_list attrs);
 
 static void
-handle_queued_messages(CManager cm, void* vmaster)
+handle_queued_messages(CManager cm, void *vmaster)
 {
     /* SHOULD */
     /*  1 - consolidate node failure messages (likely to get several for each node) and handle these first */
@@ -244,30 +243,30 @@ handle_queued_messages(CManager cm, void* vmaster)
     /* FOR THE MOMENT */
     /* just do everything in order */
     /* beware the the list might change while we're running a handler */
-    EVmaster master = (EVmaster) vmaster;
+    EVmaster master = (EVmaster)vmaster;
     EVmaster_msg_ptr next;
     EVmaster_msg_ptr *last_ptr;
 
     if (master->queued_messages == NULL) {
-        return;
+	return;
     }
     assert(CManager_locked(cm));
     next = master->queued_messages;
     last_ptr = &master->queued_messages;
-    while(next != NULL) {
+    while (next != NULL) {
 	char action = action_model[master->state][next->msg_type];
 	CMtrace_out(cm, EVdfgVerbose, "EVDFG handle_queued_messages -  master DFG state is %s\n", str_state[master->state]);
 	switch (action) {
 	case 'H':
 	    CMtrace_out(cm, EVdfgVerbose, "Master Message is type %s, calling handler\n", master_msg_str[next->msg_type]);
-	    *last_ptr = next->next;  /* remove msg from queue */
+	    *last_ptr = next->next; /* remove msg from queue */
 	    (*master_msg_handler[next->msg_type])(master, next);
 	    free_master_msg(next);
-	    next = master->queued_messages;   /* start from scratch in case state changed */
+	    next = master->queued_messages; /* start from scratch in case state changed */
 	    break;
 	case 'U':
 	    printf("Master Message is type %s, UNEXPECTED!  Discarding...\n", master_msg_str[next->msg_type]);
-	    *last_ptr = next->next;  /* remove msg from queue */
+	    *last_ptr = next->next; /* remove msg from queue */
 	    free_master_msg(next);
 	    next = *last_ptr;
 	    break;
@@ -279,18 +278,18 @@ handle_queued_messages(CManager cm, void* vmaster)
 	    printf("Unexpected action type '%c', discarding\n", action);
 	    /* falling through */
 	case 'I':
-	    *last_ptr = next->next;  /* remove msg from queue */
+	    *last_ptr = next->next; /* remove msg from queue */
 	    free_master_msg(next);
 	    next = *last_ptr;
 	    break;
 	}
 	CMtrace_out(cm, EVdfgVerbose, "EVDFG handle queued end loop -  master DFG state is now %s\n", str_state[master->state]);
-    }	    
+    }
     CMtrace_out(cm, EVdfgVerbose, "EVDFG handle queued exiting -  master DFG state is now %s\n", str_state[master->state]);
 }
 
 static void
-handle_queued_messages_lock(CManager cm, void* vmaster)
+handle_queued_messages_lock(CManager cm, void *vmaster)
 {
     CManager_lock(cm);
     handle_queued_messages(cm, vmaster);
@@ -310,7 +309,7 @@ INT_EVdfg_create_source_stone(EVdfg dfg, char *source_name)
     return tmp;
 }
 
-extern void 
+extern void
 INT_EVdfg_add_sink_action(EVdfg_stone stone, char *sink_name)
 {
     size_t len = strlen(sink_name) + strlen("sink:");
@@ -336,7 +335,7 @@ INT_EVdfg_create_sink_stone(EVdfg dfg, char *sink_name)
 
 static int
 EVdfg_perform_act_on_state(EVdfg_configuration state, EVdfg_config_action act, int build_queue);
-static void fdump_dfg_config_action(FILE* out, EVdfg_config_action a);
+static void fdump_dfg_config_action(FILE *out, EVdfg_config_action a);
 /*static void dump_dfg_config_action(EVdfg_config_action a)
 {
     fdump_dfg_config_action(stdout, a);
@@ -351,11 +350,11 @@ EVdfg_add_act_to_queue(EVdfg_configuration state, EVdfg_config_action act)
 	state->pending_action_queue[state->pending_action_count++] = act;
 	return;
     }
-    state->pending_action_queue = realloc(state->pending_action_queue, 
-					  sizeof(state->pending_action_queue[0]) * (state->pending_action_count+1));
+    state->pending_action_queue = realloc(state->pending_action_queue,
+					  sizeof(state->pending_action_queue[0]) * (state->pending_action_count + 1));
     if (act.type == ACT_create_bridge) {
 	/* insert at beginning */
-	memmove(&state->pending_action_queue[1], state->pending_action_queue, 
+	memmove(&state->pending_action_queue[1], state->pending_action_queue,
 		sizeof(state->pending_action_queue[0]) * state->pending_action_count);
 	state->pending_action_queue[0] = act;
 	state->pending_action_count++;
@@ -385,17 +384,17 @@ INT_EVdfg_create_stone(EVdfg dfg, char *action)
     act.stone_id = stone->stone_id;
     act.u.create.action = action ? strdup(action) : NULL;
     dfg->stones = realloc(dfg->stones, sizeof(dfg->stones[0]) * dfg->stone_count);
-    dfg->stones[dfg->stone_count-1] = stone;
+    dfg->stones[dfg->stone_count - 1] = stone;
     EVdfg_perform_act_on_state(dfg->working_state, act, 1 /* add to queue */);
     return stone;
 }
 
-static
-EVdfg_stone_state find_stone_state(int stone_id, EVdfg_configuration config)
+static EVdfg_stone_state
+find_stone_state(int stone_id, EVdfg_configuration config)
 {
     int i = 0;
-    for (i=0; i < config->stone_count ; i++) {
-	if (stone_id == config->stones[i]->stone_id) 
+    for (i = 0; i < config->stone_count; i++) {
+	if (stone_id == config->stones[i]->stone_id)
 	    return config->stones[i];
     }
     return NULL;
@@ -405,7 +404,7 @@ static void
 assign_actions_to_nodes(EVdfg_configuration config, EVmaster master)
 {
     int i;
-    for (i=0; i < config->pending_action_count; i++) {
+    for (i = 0; i < config->pending_action_count; i++) {
 	EVdfg_config_action act = config->pending_action_queue[i];
 	EVdfg_stone_state stone = find_stone_state(act.stone_id, config);
 	int node = stone->node;
@@ -424,12 +423,12 @@ assign_actions_to_nodes(EVdfg_configuration config, EVmaster master)
 	}
     }
 }
-	
+
 static void
 remove_actions_for_node(EVdfg_configuration config, int node, EVmaster master)
 {
     int i;
-    for (i=0; i < config->pending_action_count; i++) {
+    for (i = 0; i < config->pending_action_count; i++) {
 	EVdfg_config_action act = config->pending_action_queue[i];
 	if (act.node_for_action == node) {
 	    if (CMtrace_on(master->cm, EVdfgVerbose)) {
@@ -439,7 +438,7 @@ remove_actions_for_node(EVdfg_configuration config, int node, EVmaster master)
 	}
     }
 }
-	
+
 static void
 build_deploy_msg_for_node_stones(EVdfg_configuration config, int act_num, EVmaster master);
 
@@ -448,7 +447,7 @@ perform_actions_on_nodes(EVdfg_configuration config, EVmaster master)
 {
     CManager cm = master->cm;
     int i;
-    for (i=0; i < config->pending_action_count; i++) {
+    for (i = 0; i < config->pending_action_count; i++) {
 	EVdfg_config_action act = config->pending_action_queue[i];
 	int local = 0;
 	CMConnection conn = NULL;
@@ -460,7 +459,7 @@ perform_actions_on_nodes(EVdfg_configuration config, EVmaster master)
 	} else {
 	    conn = master->nodes[act.node_for_action].conn;
 	}
-	switch(act.type) {
+	switch (act.type) {
 	case ACT_no_op: break;
 	case ACT_create_bridge:
 	case ACT_create:
@@ -552,7 +551,7 @@ int
 EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, int build_queue)
 {
     int bridge = 0;
-    switch(act.type) {
+    switch (act.type) {
     case ACT_create_bridge:
 	bridge = 1;
 	/* falling through */
@@ -585,7 +584,7 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	if (config->stone_count == 0) {
 	    config->stones = malloc(sizeof(config->stones[0]));
 	} else {
-	    config->stones = realloc(config->stones, 
+	    config->stones = realloc(config->stones,
 				     sizeof(config->stones[0]) * (config->stone_count + 1));
 	}
 	config->stones[config->stone_count++] = stone;
@@ -636,18 +635,19 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	    return 0;
 	}
 	if (src->out_count == 0) {
-	    src->out_links = malloc(sizeof(src->out_links[0]) * (act.u.link.port+1));
-	    memset(src->out_links, 0, sizeof(src->out_links[0]) * (act.u.link.port+1));
+	    src->out_links = malloc(sizeof(src->out_links[0]) * (act.u.link.port + 1));
+	    memset(src->out_links, 0, sizeof(src->out_links[0]) * (act.u.link.port + 1));
 	    src->out_count = act.u.link.port + 1;
 	} else if (src->out_count < act.u.link.port + 1) {
 	    src->out_links = realloc(src->out_links,
-				     sizeof(src->out_links[0]) * (act.u.link.port+1));
-	    memset(&src->out_links[src->out_count], -1, sizeof(src->out_links[0]) * (act.u.link.port+1-src->out_count));
+				     sizeof(src->out_links[0]) * (act.u.link.port + 1));
+	    memset(&src->out_links[src->out_count], -1, sizeof(src->out_links[0]) * (act.u.link.port + 1 - src->out_count));
 	    src->out_count = act.u.link.port + 1;
 	}
-	in_link_found =  0;
-	for (i=0; i < dst->in_count; i++) {
-	    if (dst->in_links[i] == act.stone_id) in_link_found = 1;
+	in_link_found = 0;
+	for (i = 0; i < dst->in_count; i++) {
+	    if (dst->in_links[i] == act.stone_id)
+		in_link_found = 1;
 	}
 	if (in_link_found == 0) {
 	    if (dst->in_count == 0) {
@@ -656,8 +656,8 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 		dst->in_count = 1;
 	    } else {
 		dst->in_links = realloc(dst->in_links,
-					sizeof(dst->in_links[0]) * (dst->in_count+1));
-		memset(&dst->in_links[dst->in_count], 0, sizeof(dst->in_links[0]) * (dst->in_count+1-dst->in_count));
+					sizeof(dst->in_links[0]) * (dst->in_count + 1));
+		memset(&dst->in_links[dst->in_count], 0, sizeof(dst->in_links[0]) * (dst->in_count + 1 - dst->in_count));
 		dst->in_count++;
 	    }
 	    dst->in_links[dst->in_count - 1] = act.stone_id;
@@ -689,9 +689,10 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
     case ACT_link_dest: {
 	EVdfg_stone_state src = find_stone_state(act.stone_id, config);
 	EVdfg_stone_state dst = find_stone_state(act.u.link.dest_id, config);
-	int i, in_link_found, out_link_found =  0;
-	for (i=0; i < src->out_count; i++) {
-	    if (src->out_links[i] == act.u.link.dest_id) out_link_found = 1;
+	int i, in_link_found, out_link_found = 0;
+	for (i = 0; i < src->out_count; i++) {
+	    if (src->out_links[i] == act.u.link.dest_id)
+		out_link_found = 1;
 	}
 	if (out_link_found) {
 	    return 0;
@@ -700,18 +701,19 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	    return 0;
 	}
 	if (src->out_count == 0) {
-	    src->out_links = malloc(sizeof(src->out_links[0]) * (src->out_count+1));
-	    memset(src->out_links, 0, sizeof(src->out_links[0]) * (src->out_count+1));
+	    src->out_links = malloc(sizeof(src->out_links[0]) * (src->out_count + 1));
+	    memset(src->out_links, 0, sizeof(src->out_links[0]) * (src->out_count + 1));
 	    src->out_count++;
 	} else {
 	    src->out_links = realloc(src->out_links,
-				     sizeof(src->out_links[0]) * (src->out_count+1));
+				     sizeof(src->out_links[0]) * (src->out_count + 1));
 	    src->out_count++;
 	}
-	src->out_links[src->out_count-1] = act.u.link.dest_id;
+	src->out_links[src->out_count - 1] = act.u.link.dest_id;
 	in_link_found = 0;
-	for (i=0; i < dst->in_count; i++) {
-	    if (dst->in_links[i] == act.stone_id) in_link_found = 1;
+	for (i = 0; i < dst->in_count; i++) {
+	    if (dst->in_links[i] == act.stone_id)
+		in_link_found = 1;
 	}
 	if (in_link_found == 0) {
 	    if (dst->in_count == 0) {
@@ -720,8 +722,8 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 		dst->in_count = 1;
 	    } else {
 		dst->in_links = realloc(dst->in_links,
-					sizeof(dst->in_links[0]) * (dst->in_count+1));
-		memset(&dst->in_links[dst->in_count], 0, sizeof(dst->in_links[0]) * (dst->in_count+1-dst->in_count));
+					sizeof(dst->in_links[0]) * (dst->in_count + 1));
+		memset(&dst->in_links[dst->in_count], 0, sizeof(dst->in_links[0]) * (dst->in_count + 1 - dst->in_count));
 		dst->in_count++;
 	    }
 	    dst->in_links[dst->in_count - 1] = act.stone_id;
@@ -737,7 +739,8 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	if (!src) {
 	    return 0;
 	}
-	if (src->out_count <= act.u.link.port) return 0;
+	if (src->out_count <= act.u.link.port)
+	    return 0;
 	if (src->out_links[act.u.link.port] == -1) {
 	    /* unassigned, error to unlink */
 	    return 0;
@@ -767,10 +770,10 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	if (!src) {
 	    return 0;
 	}
-	for (i=0; i < src->out_count; i++) {
+	for (i = 0; i < src->out_count; i++) {
 	    if (src->out_links[i] == dest->stone_id) {
 		/* remove this, move remaining down */
-		memmove(&src->out_links[i], &src->out_links[i+1], 
+		memmove(&src->out_links[i], &src->out_links[i + 1],
 			sizeof(src->out_links[0]) * (src->out_count - i - 1));
 		found++;
 	    } else {
@@ -783,7 +786,7 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 		    dact.stone_id = possible_bridge->stone_id;
 		    EVdfg_perform_act_on_state(config, dact, build_queue);
 		    /* remove this link, move remaining down */
-		    memmove(&src->out_links[i], &src->out_links[i+1], 
+		    memmove(&src->out_links[i], &src->out_links[i + 1],
 			    sizeof(src->out_links[0]) * (src->out_count - i - 1));
 		    found++;
 		    /* rewrite action to refer to link by position */
@@ -795,7 +798,7 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	if (found == 0) {
 	    /* not found, error to unlink */
 	    return 0;
-	} 
+	}
 	if (build_queue) {
 	    EVdfg_add_act_to_queue(config, act);
 	}
@@ -837,7 +840,7 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 	break;
     }
     default:
-	switch(act.type) {
+	switch (act.type) {
 	case ACT_no_op:
 	case ACT_freeze:
 	case ACT_unfreeze:
@@ -855,7 +858,7 @@ EVdfg_perform_act_on_state(EVdfg_configuration config, EVdfg_config_action act, 
 static void
 fdump_dfg_config_action(FILE *out, EVdfg_config_action act)
 {
-    switch(act.type) {
+    switch (act.type) {
     case ACT_no_op:
 	fprintf(out, "Action is NO_OP\n");
 	break;
@@ -891,7 +894,7 @@ fdump_dfg_config_action(FILE *out, EVdfg_config_action act)
 	fprintf(out, "Action is UNLINK_DEST, src_stone_id = %x, dest %x\n",
 		act.stone_id, act.u.link.dest_id);
 	break;
-    case ACT_set_attrs: 
+    case ACT_set_attrs:
 	fprintf(out, "Action is SET_ATTRS, stone_id = %x, attrs ",
 		act.stone_id);
 	fdump_attr_list(out, act.u.attrs.attrs);
@@ -915,9 +918,9 @@ fdump_dfg_config_action(FILE *out, EVdfg_config_action act)
     }
 }
 
-extern void 
-INT_EVdfg_enable_auto_stone(EVdfg_stone stone, int period_sec, 
-			int period_usec)
+extern void
+INT_EVdfg_enable_auto_stone(EVdfg_stone stone, int period_sec,
+			    int period_usec)
 {
     EVdfg_config_action act;
     act.type = ACT_set_auto_period;
@@ -928,13 +931,14 @@ INT_EVdfg_enable_auto_stone(EVdfg_stone stone, int period_sec,
 }
 
 
-static void fdump_dfg_stone(FILE* out, EVdfg_stone_state s);
+static void fdump_dfg_stone(FILE *out, EVdfg_stone_state s);
 
 extern int
 INT_EVdfg_link_port(EVdfg_stone src, int port, EVdfg_stone dest)
 {
     EVdfg_config_action act;
-    if (port < 0) return 0;
+    if (port < 0)
+	return 0;
     act.type = ACT_link_port;
     act.stone_id = src->stone_id;
     act.u.link.port = port;
@@ -956,7 +960,8 @@ extern int
 INT_EVdfg_unlink_port(EVdfg_stone src, int port)
 {
     EVdfg_config_action act;
-    if (port < 0) return 0;
+    if (port < 0)
+	return 0;
     act.type = ACT_unlink_port;
     act.stone_id = src->stone_id;
     act.u.link.port = port;
@@ -990,17 +995,19 @@ INT_EVdfg_get_attr_list(EVdfg_stone stone)
     if (stone->dfg->deployed_state) {
 	EVdfg_stone_state dstone = find_stone_state(stone->stone_id, stone->dfg->deployed_state);
 	if (dstone) {
-	    if (dstone->attrs) add_ref_attr_list(dstone->attrs);
+	    if (dstone->attrs)
+		add_ref_attr_list(dstone->attrs);
 	    return dstone->attrs;
 	}
     }
     if (stone->dfg->working_state) {
 	EVdfg_stone_state wstone = find_stone_state(stone->stone_id, stone->dfg->deployed_state);
 	if (wstone) {
-	    if (wstone->attrs) add_ref_attr_list(wstone->attrs);
+	    if (wstone->attrs)
+		add_ref_attr_list(wstone->attrs);
 	    return wstone->attrs;
 	}
-    }	
+    }
     return NULL;
 }
 
@@ -1017,22 +1024,23 @@ enable_auto_stones(CManager cm, EVclient client)
     client->pending_auto_list = NULL;
     CMtrace_out(cm, EVdfgVerbose, "ENABLING AUTO STONES, list is %p\n", auto_list);
     while (auto_list && auto_list[i].period_secs != -1) {
-        /* everyone is ready, enable auto stones */
+	/* everyone is ready, enable auto stones */
 	CMtrace_out(cm, EVdfgVerbose, "auto stone %d, period %d sec, %d usec\n", auto_list[i].stone, auto_list[i].period_secs, auto_list[i].period_usecs);
 	INT_EVenable_auto_stone(cm, auto_list[i].stone, auto_list[i].period_secs, auto_list[i].period_usecs);
 	i++;
     }
-    if (auto_list) free(auto_list);
+    if (auto_list)
+	free(auto_list);
 }
 
 static void
-dfg_ready_handler(CManager cm, CMConnection conn, void *vmsg, 
+dfg_ready_handler(CManager cm, CMConnection conn, void *vmsg,
 		  void *client_data, attr_list attrs)
 {
     EVclient client = client_data;
-    EVready_ptr msg =  vmsg;
-    (void) conn;
-    (void) attrs;
+    EVready_ptr msg = vmsg;
+    (void)conn;
+    (void)attrs;
     client->my_node_id = msg->node_id;
     CManager_lock(cm);
     enable_auto_stones(cm, client);
@@ -1041,7 +1049,7 @@ dfg_ready_handler(CManager cm, CMConnection conn, void *vmsg,
 	INT_CMCondition_signal(cm, client->ready_condition);
     } else {
 	CMtrace_out(cm, EVdfgVerbose, "Client DFG %p Node id %d got ready, reconfig done\n", client, client->my_node_id);
-    }	
+    }
     CManager_unlock(cm);
 }
 
@@ -1069,7 +1077,7 @@ handle_conn_shutdown(EVmaster master, EVmaster_msg_ptr msg)
 	char *failed_node = NULL;
 	char *contact_str = NULL;
 	CMtrace_out(master->cm, EVdfgVerbose, "IN CONN_SHUTDOWN_HANDLER\n");
-	for (i=0; i< dfg->stone_count; i++) {
+	for (i = 0; i < dfg->stone_count; i++) {
 	    int j;
 	    for (j = 0; j < dfg->deployed_state->stones[i]->out_count; j++) {
 		if (dfg->deployed_state->stones[i]->out_links[j] == stone) {
@@ -1077,13 +1085,13 @@ handle_conn_shutdown(EVmaster master, EVmaster_msg_ptr msg)
 		    EVdfg_stone_state out_stone = find_stone_state(out_stone_id, dfg->deployed_state);
 		    CMtrace_out(master->cm, EVdfgVerbose, "Found reporting stone as output %d of stone %d\n",
 				j, i);
-		    parse_bridge_action_spec(out_stone->action, 
+		    parse_bridge_action_spec(out_stone->action,
 					     &target_stone, &contact_str);
 		    CMtrace_out(master->cm, EVdfgVerbose, "Dead stone is %d\n", target_stone);
 		}
 	    }
 	}
-	for (i=0; i< dfg->stone_count; i++) {
+	for (i = 0; i < dfg->stone_count; i++) {
 	    if (dfg->deployed_state->stones[i]->stone_id == target_stone) {
 		int node = dfg->deployed_state->stones[i]->node;
 		int j;
@@ -1091,8 +1099,9 @@ handle_conn_shutdown(EVmaster master, EVmaster_msg_ptr msg)
 			    master->nodes[node].canonical_name);
 		failed_node = master->nodes[node].canonical_name;
 		master->nodes[node].shutdown_status_contribution = STATUS_FAILED;
-		for (j=0; j< dfg->stone_count; j++) {
-		    if (dfg->deployed_state->stones[j]->node == node) {;
+		for (j = 0; j < dfg->stone_count; j++) {
+		    if (dfg->deployed_state->stones[j]->node == node) {
+			;
 			CMtrace_out(master->cm, EVdfgVerbose, "Dead node is %d, name %s\n", node,
 				    master->nodes[node].canonical_name);
 			dfg->deployed_state->stones[j]->condition = EVstone_Lost;
@@ -1110,11 +1119,11 @@ handle_conn_shutdown(EVmaster master, EVmaster_msg_ptr msg)
 }
 
 static void
-dfg_shutdown_handler(CManager cm, CMConnection conn, void *vmsg, 
-		  void *client_data, attr_list attrs)
+dfg_shutdown_handler(CManager cm, CMConnection conn, void *vmsg,
+		     void *client_data, attr_list attrs)
 {
     EVclient client = client_data;
-    EVshutdown_ptr msg =  vmsg;
+    EVshutdown_ptr msg = vmsg;
     (void)cm;
     (void)conn;
     (void)attrs;
@@ -1124,12 +1133,12 @@ dfg_shutdown_handler(CManager cm, CMConnection conn, void *vmsg,
     client->shutdown_value = msg->value;
     client->already_shutdown = 1;
     CMtrace_out(cm, EVdfgVerbose, "Client %d has confirmed shutdown\n", client->my_node_id);
-    while (client->shutdown_conditions && (client->shutdown_conditions[i] != -1)){
+    while (client->shutdown_conditions && (client->shutdown_conditions[i] != -1)) {
 	CMtrace_out(cm, EVdfgVerbose, "Client %d shutdown signalling %d\n", client->my_node_id, client->shutdown_conditions[i]);
 	INT_CMCondition_signal(client->cm, client->shutdown_conditions[i++]);
     }
-//GSE  - does client have state?
-//    CMtrace_out(cm, EVdfgVerbose, "EVDFG exit shutdown master DFG state is %s\n", str_state[client->state]);
+    //GSE  - does client have state?
+    //    CMtrace_out(cm, EVdfgVerbose, "EVDFG exit shutdown master DFG state is %s\n", str_state[client->state]);
     CManager_unlock(cm);
 }
 
@@ -1137,14 +1146,14 @@ static void
 handle_shutdown_contrib(EVmaster master, EVmaster_msg_ptr mmsg)
 {
 
-    EVshutdown_contribution_ptr msg =  &mmsg->u.shutdown_contrib;
+    EVshutdown_contribution_ptr msg = &mmsg->u.shutdown_contrib;
     possibly_signal_shutdown(master, msg->value, mmsg->conn);
     CMtrace_out(master->cm, EVdfgVerbose, "EVDFG exit shutdown master DFG state is %s\n", str_state[master->state]);
 }
 
 static void
-dfg_stone_close_handler(CManager cm, CMConnection conn, int stone, 
-		  void *client_data)
+dfg_stone_close_handler(CManager cm, CMConnection conn, int stone,
+			void *client_data)
 {
     EVclient client = (EVclient)client_data;
     event_path_data evp = cm->evp;
@@ -1158,7 +1167,7 @@ dfg_stone_close_handler(CManager cm, CMConnection conn, int stone,
     INT_EVfreeze_stone(cm, stone);
 
     int i;
-    for (i=0; i < evp->stone_lookup_table_size; i++ ) {
+    for (i = 0; i < evp->stone_lookup_table_size; i++) {
 	if (stone == evp->stone_lookup_table[i].local_id) {
 	    global_stone_id = evp->stone_lookup_table[i].global_id;
 	}
@@ -1173,7 +1182,7 @@ dfg_stone_close_handler(CManager cm, CMConnection conn, int stone,
     if (client->master_connection != NULL) {
 	INT_CMwrite(client->master_connection, conn_shutdown_msg, &msg);
     } else {
-	queue_master_msg(client->master, (void*)&msg, DFGconn_shutdown, NULL, /*copy*/0);
+	queue_master_msg(client->master, (void *)&msg, DFGconn_shutdown, NULL, /*copy*/ 0);
     }
     CManager_unlock(client->cm);
 }
@@ -1206,9 +1215,9 @@ handle_flush_reconfig(EVmaster master, EVmaster_msg_ptr mmsg)
 	master->state = DFG_Reconfiguring;
     }
     CMtrace_out(master->cm, EVdfgVerbose, "EVDFG flush_attr_reconfig -  master DFG state is now %s\n", str_state[master->state]);
-    for (i=0; i < msg->count; i++) {
+    for (i = 0; i < msg->count; i++) {
 	/* go through incoming attributes */
-	for (j=0; j< dfg->stone_count; j++) {
+	for (j = 0; j < dfg->stone_count; j++) {
 	    if (dfg->deployed_state->stones[j]->stone_id == msg->attr_stone_list[i].stone) {
 		if (dfg->deployed_state->stones[j]->attrs != NULL) {
 		    free_attr_list(dfg->deployed_state->stones[j]->attrs);
@@ -1257,7 +1266,7 @@ handle_node_join(EVmaster master, EVmaster_msg_ptr msg)
 		    master->nodes[node].self = 1;
 		    master->client->my_node_id = node;
 		} else {
-		    INT_CMConnection_add_reference(conn);  /* cause we'll be keeping this */
+		    INT_CMConnection_add_reference(conn); /* cause we'll be keeping this */
 		    master->nodes[node].conn = conn;
 		    master->nodes[node].str_contact_list = strdup(contact_string);
 		    master->nodes[node].contact_list = attr_list_from_string(master->nodes[node].str_contact_list);
@@ -1268,13 +1277,13 @@ handle_node_join(EVmaster master, EVmaster_msg_ptr msg)
 	    }
 	}
 	if (new_node == -1) {
-	    printf("Registering node \"%s\" not found in node list\n", 
+	    printf("Registering node \"%s\" not found in node list\n",
 		   node_name);
 	    return;
 	}
     } else {
 	int n;
-	
+
 	if (master->dfg && master->dfg->realized == 1 && master->reconfig == 0) {
 	    master->reconfig = 1;
 	    master->sig_reconfig_bool = 1;
@@ -1283,7 +1292,7 @@ handle_node_join(EVmaster master, EVmaster_msg_ptr msg)
 	    CMtrace_out(master->cm, EVdfgVerbose, "node_count = %d, stone_count = %d\n", master->node_count, master->dfg->stone_count);
 	}
 	n = master->node_count++;
-	master->nodes = realloc(master->nodes, (sizeof(master->nodes[0])*master->node_count));
+	master->nodes = realloc(master->nodes, (sizeof(master->nodes[0]) * master->node_count));
 	memset(&master->nodes[n], 0, sizeof(master->nodes[0]));
 	master->nodes[n].name = strdup(node_name);
 	master->nodes[n].canonical_name = NULL;
@@ -1293,7 +1302,7 @@ handle_node_join(EVmaster master, EVmaster_msg_ptr msg)
 	    master->nodes[n].self = 1;
 	    master->client->my_node_id = n;
 	} else {
-	    INT_CMConnection_add_reference(conn);  /* cause we'll be keeping this */
+	    INT_CMConnection_add_reference(conn); /* cause we'll be keeping this */
 	    master->nodes[n].self = 0;
 	    master->nodes[n].conn = conn;
 	    master->nodes[n].str_contact_list = strdup(contact_string);
@@ -1306,15 +1315,15 @@ handle_node_join(EVmaster master, EVmaster_msg_ptr msg)
 
 
 static void
-dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg, 
-		  void *client_data, attr_list attrs)
+dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
+		   void *client_data, attr_list attrs)
 {
-    EVclient client = (EVclient) client_data;
+    EVclient client = (EVclient)client_data;
     event_path_data evp = cm->evp;
-    (void) conn;
-    (void) attrs;
+    (void)conn;
+    (void)attrs;
     static int first_time_deploy = 1;
-    EVdfg_deploy_ptr msg =  vmsg;
+    EVdfg_deploy_ptr msg = vmsg;
     int i, base = evp->stone_lookup_table_size;
     int auto_stones = 0;
     auto_stone_list *auto_list = malloc(sizeof(auto_stone_list));
@@ -1324,19 +1333,19 @@ dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
     CManager_lock(cm);
     /* add stones to local lookup table */
     if (evp->stone_lookup_table_size == 0) {
-	evp->stone_lookup_table = 
+	evp->stone_lookup_table =
 	    malloc(sizeof(evp->stone_lookup_table[0]) * msg->stone_count);
     } else {
-	evp->stone_lookup_table = 
+	evp->stone_lookup_table =
 	    realloc(evp->stone_lookup_table,
-		    sizeof(evp->stone_lookup_table[0]) * (msg->stone_count+base));
+		    sizeof(evp->stone_lookup_table[0]) * (msg->stone_count + base));
     }
-    for (i=0; i < msg->stone_count; i++) {
+    for (i = 0; i < msg->stone_count; i++) {
 	evp->stone_lookup_table[base + i].global_id = msg->stone_list[i].global_stone_id;
 	evp->stone_lookup_table[base + i].local_id = INT_EValloc_stone(cm);
     }
     evp->stone_lookup_table_size = base + i;
-    for (i=0; i < msg->stone_count; i++) {
+    for (i = 0; i < msg->stone_count; i++) {
 	int local_stone = evp->stone_lookup_table[base + i].local_id;
 	int local_list[1024]; /* List of output actions for this stone... better be enough */
 	int j;
@@ -1345,7 +1354,7 @@ dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
 	    INT_EVset_attr_list(cm, local_stone, tmp_attrs);
 	    free_attr_list(tmp_attrs);
 	}
-	for (j=0; j < msg->stone_list[i].out_count; j++) {
+	for (j = 0; j < msg->stone_list[i].out_count; j++) {
 	    if (msg->stone_list[i].out_links[j] != -1) {
 		local_list[j] = lookup_local_stone(evp, msg->stone_list[i].out_links[j]);
 		if (local_list[j] == -1) {
@@ -1356,14 +1365,14 @@ dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
 	    }
 	}
 	local_list[msg->stone_list[i].out_count] = -1;
-	INT_EVassoc_general_action(cm, local_stone, msg->stone_list[i].action, 
+	INT_EVassoc_general_action(cm, local_stone, msg->stone_list[i].action,
 				   &local_list[0]);
-	for (j=0; j < msg->stone_list[i].extra_actions; j++) {
-	    INT_EVassoc_general_action(cm, local_stone, msg->stone_list[i].xactions[j], 
+	for (j = 0; j < msg->stone_list[i].extra_actions; j++) {
+	    INT_EVassoc_general_action(cm, local_stone, msg->stone_list[i].xactions[j],
 				       &local_list[0]);
-	}	    
+	}
 	if (msg->stone_list[i].period_secs != -1) {
-	    auto_list= realloc(auto_list, sizeof(auto_list[0]) * (auto_stones+2));
+	    auto_list = realloc(auto_list, sizeof(auto_list[0]) * (auto_stones + 2));
 	    auto_list[auto_stones].stone = local_stone;
 	    auto_list[auto_stones].period_secs = msg->stone_list[i].period_secs;
 	    auto_list[auto_stones].period_usecs = msg->stone_list[i].period_usecs;
@@ -1372,7 +1381,7 @@ dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
 	if (action_type(msg->stone_list[i].action) == Action_Terminal) {
 	    client->active_sink_count++;
 	}
-    }    
+    }
     auto_list[auto_stones].period_secs = -1;
     if (conn != NULL) {
 	CMFormat deploy_ack_msg = INT_CMlookup_format(client->cm, EVdfg_deploy_ack_format_list);
@@ -1381,7 +1390,7 @@ dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
 	INT_CMwrite(client->master_connection, deploy_ack_msg, &response_msg);
 	CMtrace_out(cm, EVdfgVerbose, "Client %d wrote deploy ack\n", client->my_node_id);
     } else {
-      	CMtrace_out(cm, EVdfgVerbose, "Client %d no master conn\n", client->my_node_id);
+	CMtrace_out(cm, EVdfgVerbose, "Client %d no master conn\n", client->my_node_id);
     }
     if (first_time_deploy) {
 	first_time_deploy = 0;
@@ -1391,7 +1400,7 @@ dfg_deploy_handler(CManager cm, CMConnection conn, void *vmsg,
 	auto_list = NULL;
     }
     client->pending_auto_list = auto_list;
-    
+
     CManager_unlock(cm);
 }
 
@@ -1401,17 +1410,19 @@ free_master(CManager cm, void *vmaster)
     (void)cm;
     EVmaster master = (EVmaster)vmaster;
     int i;
-    for (i=0; i < master->node_count; i++) {
-	if (master->nodes[i].name) free(master->nodes[i].name);
-	if (master->nodes[i].canonical_name) 
+    for (i = 0; i < master->node_count; i++) {
+	if (master->nodes[i].name)
+	    free(master->nodes[i].name);
+	if (master->nodes[i].canonical_name)
 	    free(master->nodes[i].canonical_name);
-	if (master->nodes[i].contact_list) 
+	if (master->nodes[i].contact_list)
 	    free_attr_list(master->nodes[i].contact_list);
-	if (master->nodes[i].str_contact_list) 
+	if (master->nodes[i].str_contact_list)
 	    free(master->nodes[i].str_contact_list);
     }
     free(master->nodes);
-    if (master->my_contact_str) atl_free(master->my_contact_str);
+    if (master->my_contact_str)
+	atl_free(master->my_contact_str);
     free(master);
 }
 
@@ -1420,10 +1431,12 @@ free_client(CManager cm, void *vclient)
 {
     (void)cm;
     EVclient client = (EVclient)vclient;
-    if (client->master_connection) 
+    if (client->master_connection)
 	INT_CMConnection_close(client->master_connection);
-    if (client->master_contact_str) free(client->master_contact_str);
-    if (client->shutdown_conditions) free(client->shutdown_conditions);
+    if (client->master_contact_str)
+	free(client->master_contact_str);
+    if (client->shutdown_conditions)
+	free(client->shutdown_conditions);
     free(client);
 }
 
@@ -1433,12 +1446,16 @@ free_dfg(CManager cm, void *vdfg)
     (void)cm;
     EVdfg dfg = vdfg;
     int i;
-    for (i=0; i < dfg->stone_count; i++) {
-	if (dfg->stones[i]) free(dfg->stones[i]);
+    for (i = 0; i < dfg->stone_count; i++) {
+	if (dfg->stones[i])
+	    free(dfg->stones[i]);
     }
-    if (dfg->stones) free(dfg->stones);
-    if (dfg->deployed_state) free_dfg_state(dfg->deployed_state);
-    if (dfg->working_state) free_dfg_state(dfg->working_state);
+    if (dfg->stones)
+	free(dfg->stones);
+    if (dfg->deployed_state)
+	free_dfg_state(dfg->deployed_state);
+    if (dfg->working_state)
+	free_dfg_state(dfg->working_state);
     free(dfg);
 }
 
@@ -1457,7 +1474,7 @@ build_attrs_msg(EVclient client)
 	    msg->attr_stone_list[i].stone = lookup_global_stone(evp, stone->local_id);
 	    msg->attr_stone_list[i].attr_str = attr_list_to_string(stone->stone_attrs);
 	    i++;
-	    msg->attr_stone_list = realloc(msg->attr_stone_list, sizeof(EVattr_stone_struct)*(i+1));
+	    msg->attr_stone_list = realloc(msg->attr_stone_list, sizeof(EVattr_stone_struct) * (i + 1));
 	}
     }
     msg->count = i;
@@ -1494,18 +1511,18 @@ flush_and_trigger(EVclient client, int reconfig)
 static void
 cod_EVdfg_trigger_reconfig(cod_exec_context ec)
 {
-    CManager cm = get_cm_from_ev_state((void*)cod_get_client_data(ec, 0x34567890));
+    CManager cm = get_cm_from_ev_state((void *)cod_get_client_data(ec, 0x34567890));
     event_path_data evp = cm->evp;
-    EVclient client = evp->app_stone_close_data;  /* cheating a bit.  We know we store the DFG pointer here */
+    EVclient client = evp->app_stone_close_data; /* cheating a bit.  We know we store the DFG pointer here */
     flush_and_trigger(client, 1);
 }
 
 static void
 cod_EVdfg_flush_attrs(cod_exec_context ec)
 {
-    CManager cm = get_cm_from_ev_state((void*)cod_get_client_data(ec, 0x34567890));
+    CManager cm = get_cm_from_ev_state((void *)cod_get_client_data(ec, 0x34567890));
     event_path_data evp = cm->evp;
-    EVclient client = evp->app_stone_close_data;  /* cheating a bit.  We know we store the DFG pointer here */
+    EVclient client = evp->app_stone_close_data; /* cheating a bit.  We know we store the DFG pointer here */
     flush_and_trigger(client, 0);
 }
 
@@ -1539,15 +1556,15 @@ INT_EVmaster_create(CManager cm)
      * EVdfg master-handled messages
      */
     INT_CMregister_handler(INT_CMregister_format(cm, EVdfg_node_join_format_list),
-			   dfg_master_msg_handler, (void*)(((uintptr_t)master)|DFGnode_join));
+			   dfg_master_msg_handler, (void *)(((uintptr_t)master) | DFGnode_join));
     INT_CMregister_handler(INT_CMregister_format(cm, EVdfg_deploy_ack_format_list),
-			   dfg_master_msg_handler, (void*)(((uintptr_t)master)|DFGdeploy_ack));
+			   dfg_master_msg_handler, (void *)(((uintptr_t)master) | DFGdeploy_ack));
     INT_CMregister_handler(INT_CMregister_format(cm, EVclient_shutdown_contribution_format_list),
-			   dfg_master_msg_handler, (void*)(((uintptr_t)master)|DFGshutdown_contrib));
+			   dfg_master_msg_handler, (void *)(((uintptr_t)master) | DFGshutdown_contrib));
     INT_CMregister_handler(INT_CMregister_format(cm, EVdfg_conn_shutdown_format_list),
-			   dfg_master_msg_handler, (void*)(((uintptr_t)master)|DFGconn_shutdown));
+			   dfg_master_msg_handler, (void *)(((uintptr_t)master) | DFGconn_shutdown));
     INT_CMregister_handler(INT_CMregister_format(cm, EVdfg_flush_attrs_reconfig_format_list),
-			   dfg_master_msg_handler, (void*)(((uintptr_t)master)|DFGflush_reconfig));
+			   dfg_master_msg_handler, (void *)(((uintptr_t)master) | DFGflush_reconfig));
 
     INT_CMadd_poll(cm, handle_queued_messages_lock, master);
     INT_CMadd_shutdown_task(cm, free_master, master, FREE_TASK);
@@ -1592,7 +1609,8 @@ INT_EVdfg_create(EVmaster master)
 }
 
 
-extern char *INT_EVmaster_get_contact_list(EVmaster master)
+extern char *
+INT_EVmaster_get_contact_list(EVmaster master)
 {
     attr_list contact_list = NULL;
     CManager cm = master->cm;
@@ -1602,7 +1620,7 @@ extern char *INT_EVmaster_get_contact_list(EVmaster master)
 #if defined(EVPATH_HAS_ENET) || defined(EVPATH_HAS_ZPL_ENET)
     atom_t CM_ENET_CONN_TIMEOUT = attr_atom_from_string("CM_ENET_CONN_TIMEOUT");
     atom_t CM_TRANSPORT = attr_atom_from_string("CM_TRANSPORT");
-    (void) CM_TRANSPORT;
+    (void)CM_TRANSPORT;
     attr_list listen_list = create_attr_list();
 #if defined(EVPATH_HAS_ENET)
     add_string_attr(listen_list, CM_TRANSPORT, strdup("enet"));
@@ -1611,8 +1629,8 @@ extern char *INT_EVmaster_get_contact_list(EVmaster master)
 #endif
     /* and kick up the connection timeout value.  We can wait 60 secs */
     contact_list = INT_CMget_specific_contact_list(cm, listen_list);
-    if(contact_list) {
-        add_int_attr(contact_list, CM_ENET_CONN_TIMEOUT, 60000);
+    if (contact_list) {
+	add_int_attr(contact_list, CM_ENET_CONN_TIMEOUT, 60000);
     }
     free_attr_list(listen_list);
 #endif
@@ -1624,8 +1642,8 @@ extern char *INT_EVmaster_get_contact_list(EVmaster master)
 	    contact_list = INT_CMget_contact_list(cm);
 	}
     }
-    if(contact_list) {
-        tmp = attr_list_to_string(contact_list);
+    if (contact_list) {
+	tmp = attr_list_to_string(contact_list);
     }
     free_attr_list(contact_list);
     return tmp;
@@ -1634,7 +1652,8 @@ extern char *INT_EVmaster_get_contact_list(EVmaster master)
 static int
 max_output_for_action(char *action, int cur_max)
 {
-    if (cur_max == -1) return -1;
+    if (cur_max == -1)
+	return -1;
     switch (action_type(action)) {
     case Action_NoAction:
     case Action_Terminal:
@@ -1665,10 +1684,10 @@ static void
 check_connectivity(EVdfg_configuration state, EVmaster master)
 {
     int i;
-    for (i=0; i< state->stone_count; i++) {
+    for (i = 0; i < state->stone_count; i++) {
 	int j;
 	int max_output = 0;
-	CMtrace_out(master->cm, EVdfgVerbose, "Stone %d - assigned to node %s, action %s\n", i, 
+	CMtrace_out(master->cm, EVdfgVerbose, "Stone %d - assigned to node %s, action %s\n", i,
 		    master->nodes[state->stones[i]->node].canonical_name, (state->stones[i]->action ? state->stones[i]->action : "NULL"));
 	if (state->stones[i]->node == -1) {
 	    printf("Warning, stone %d has not been assigned to any node.  This stone will not be deployed.\n", i);
@@ -1684,7 +1703,7 @@ check_connectivity(EVdfg_configuration state, EVmaster master)
 	    continue;
 	}
 	max_output = max_output_for_action(state->stones[i]->action, max_output);
-	for (j=0; j< state->stones[i]->action_count - 1; j++) {
+	for (j = 0; j < state->stones[i]->action_count - 1; j++) {
 	    max_output = max_output_for_action(state->stones[i]->extra_actions[j], max_output);
 	}
 	if ((state->stones[i]->out_count == 0) && (max_output > 0)) {
@@ -1711,7 +1730,7 @@ extern int
 INT_EVdfg_realize(EVdfg dfg)
 {
     check_connectivity(dfg->working_state, dfg->master);
-//    check_types(dfg);
+    //    check_types(dfg);
 
     if (dfg->realized == 1) {
 	dfg->master->reconfig = 0;
@@ -1724,7 +1743,8 @@ extern void
 INT_EVmaster_register_node_list(EVmaster master, char **nodes)
 {
     int count = 0, i = 0;
-    while(nodes[count] != NULL) count++;
+    while (nodes[count] != NULL)
+	count++;
     master->node_count = count;
     master->nodes = malloc(sizeof(master->nodes[0]) * count);
     memset(master->nodes, 0, sizeof(master->nodes[0]) * count);
@@ -1745,16 +1765,15 @@ INT_EVdfg_assign_node(EVdfg_stone stone, char *node_name)
 	EVint_node_list n = &master->nodes[i];
 	if (n->canonical_name && (strcmp(n->canonical_name, node_name) == 0)) {
 	    node = i;
-	} else 	if (n->name && (strcmp(n->name, node_name) == 0)) {
+	} else if (n->name && (strcmp(n->name, node_name) == 0)) {
 	    node = i;
 	}
-
     }
     if (node == -1) {
 	printf("Node \"%s\" not found in node list\n", node_name);
 	return 0;
     }
-	
+
     if (dfg->realized == 1) {
 	CMtrace_out(master->cm, EVdfgVerbose, "assign node, node# = %d\n", node);
     }
@@ -1762,11 +1781,11 @@ INT_EVdfg_assign_node(EVdfg_stone stone, char *node_name)
     act.type = ACT_assign_node;
     act.stone_id = stone->stone_id;
     act.u.assign.dest_node = node;
-    (void) EVdfg_perform_act_on_state(stone->dfg->working_state, act, 1 /* add to queue */);
+    (void)EVdfg_perform_act_on_state(stone->dfg->working_state, act, 1 /* add to queue */);
     return 1;
 }
 
-extern int 
+extern int
 INT_EVclient_ready_wait(EVclient client)
 {
     CMtrace_out(client->cm, EVdfgVerbose, "DFG %p wait for ready\n", client);
@@ -1774,7 +1793,6 @@ INT_EVclient_ready_wait(EVclient client)
     client->ready_condition = -1;
     CMtrace_out(client->cm, EVdfgVerbose, "DFG %p ready wait released\n", client);
     return 1;
-
 }
 
 extern int
@@ -1782,11 +1800,12 @@ INT_EVclient_shutdown(EVclient client, int result)
 {
     CMFormat shutdown_msg = INT_CMlookup_format(client->cm, EVclient_shutdown_contribution_format_list);
     EVshutdown_contribution_msg msg;
-    if (client->already_shutdown) printf("Node %d, already shut down BAD!\n", client->my_node_id);
+    if (client->already_shutdown)
+	printf("Node %d, already shut down BAD!\n", client->my_node_id);
     msg.value = result;
     CMtrace_out(client->cm, EVdfgVerbose, "Client %d calling client_shutdown\n", client->my_node_id);
     if (client->master_connection == NULL) {
-	queue_master_msg(client->master, (void*)&msg, DFGshutdown_contrib, NULL, /*copy*/0);
+	queue_master_msg(client->master, (void *)&msg, DFGshutdown_contrib, NULL, /*copy*/ 0);
     } else {
 	/* we are a client, tell the master to shutdown */
 	INT_CMwrite(client->master_connection, shutdown_msg, &msg);
@@ -1805,7 +1824,8 @@ extern int
 INT_EVclient_force_shutdown(EVclient client, int result)
 {
     result |= STATUS_FORCE;
-    if (client->already_shutdown) printf("Node %d, already contributed to shutdown.  Don't call shutdown twice!\n", client->my_node_id);
+    if (client->already_shutdown)
+	printf("Node %d, already contributed to shutdown.  Don't call shutdown twice!\n", client->my_node_id);
     CMtrace_out(client->cm, EVdfgVerbose, "Client %d calling client_FORCE_shutdown\n", client->my_node_id);
     if (client->master_connection != NULL) {
 	/* we are a client, tell the master to shutdown */
@@ -1836,38 +1856,41 @@ INT_EVclient_active_sink_count(EVclient client)
 extern void
 INT_EVclient_ready_for_shutdown(EVclient client)
 {
-    if (client->already_shutdown) return;
+    if (client->already_shutdown)
+	return;
     CMtrace_out(client->cm, EVdfgVerbose, "Client %d ready for shutdown \n", client->my_node_id);
     if (client->master_connection != NULL) {
 	/* we are a client, tell the master to shutdown */
 	CMFormat shutdown_msg = INT_CMlookup_format(client->cm, EVclient_shutdown_contribution_format_list);
 	EVshutdown_contribution_msg msg;
-	msg.value = STATUS_NO_CONTRIBUTION;   /* no status contribution */
+	msg.value = STATUS_NO_CONTRIBUTION; /* no status contribution */
 	INT_CMwrite(client->master_connection, shutdown_msg, &msg);
     } else {
 	possibly_signal_shutdown(client->master, STATUS_NO_CONTRIBUTION, NULL);
     }
 }
 
-extern int 
+extern int
 INT_EVclient_wait_for_shutdown(EVclient client)
 {
     CMtrace_out(client->cm, EVdfgVerbose, "Client %d wait for shutdown \n", client->my_node_id);
-    if (client->already_shutdown) return client->shutdown_value;
+    if (client->already_shutdown)
+	return client->shutdown_value;
     INT_CMCondition_wait(client->cm, new_shutdown_condition(client, client->master_connection));
     CMtrace_out(client->cm, EVdfgVerbose, "Client %d wait for shutdown DONE! \n", client->my_node_id);
     return client->shutdown_value;
 }
 
-extern int 
+extern int
 INT_EVclient_test_for_shutdown(EVclient client)
 {
     CMtrace_out(client->cm, EVdfgVerbose, "Client %d testing for shutdown return %d\n", client->my_node_id,
-	client->already_shutdown);
+		client->already_shutdown);
     return client->already_shutdown;
 }
 
-extern int INT_EVclient_source_active(EVsource src)
+extern int
+INT_EVclient_source_active(EVsource src)
 {
     return (src->local_stone_id != -1);
 }
@@ -1890,7 +1913,7 @@ INT_EVclient_register_source(char *name, EVsource src)
 }
 
 extern EVclient_sinks
-INT_EVclient_register_sink_handler(CManager cm, char *name, FMStructDescList list, EVSimpleHandlerFunc handler, void* client_data)
+INT_EVclient_register_sink_handler(CManager cm, char *name, FMStructDescList list, EVSimpleHandlerFunc handler, void *client_data)
 {
     event_path_data evp = cm->evp;
     if (evp->sink_handler_count == 0) {
@@ -1930,15 +1953,16 @@ new_shutdown_condition(EVclient client, CMConnection conn)
 {
     int cur_count = 0;
     if (client->shutdown_conditions == NULL) {
-	client->shutdown_conditions = malloc(2*sizeof(client->shutdown_conditions[0]));
+	client->shutdown_conditions = malloc(2 * sizeof(client->shutdown_conditions[0]));
     } else {
-	while (client->shutdown_conditions[cur_count++] != -1) ; 
+	while (client->shutdown_conditions[cur_count++] != -1)
+	    ;
 	cur_count--;
-	client->shutdown_conditions = realloc(client->shutdown_conditions, 
-					   (cur_count+2)*sizeof(client->shutdown_conditions[0]));
+	client->shutdown_conditions = realloc(client->shutdown_conditions,
+					      (cur_count + 2) * sizeof(client->shutdown_conditions[0]));
     }
     client->shutdown_conditions[cur_count] = INT_CMCondition_get(client->cm, conn);
-    client->shutdown_conditions[cur_count+1] = -1;
+    client->shutdown_conditions[cur_count + 1] = -1;
     return client->shutdown_conditions[cur_count];
 }
 
@@ -1948,16 +1972,17 @@ static char dfg_extern_string[] = "\
 ";
 
 static cod_extern_entry dfg_extern_map[] = {
-    {"EVdfg_trigger_reconfiguration", (void *) 0},
-    {"EVdfg_flush_attrs", (void *) 0},
-    {(void*)0, (void*)0}
+    {"EVdfg_trigger_reconfiguration", (void *)0},
+    {"EVdfg_flush_attrs", (void *)0},
+    {(void *)0, (void *)0},
 };
 
 extern EVclient
-dfg_assoc_client(CManager cm, char* node_name, char *master_contact, EVmaster master,
+dfg_assoc_client(CManager cm, char *node_name, char *master_contact, EVmaster master,
 		 EVclient_sources source_capabilities, EVclient_sinks sink_capabilities)
 {
-    (void)source_capabilities; (void)sink_capabilities;
+    (void)source_capabilities;
+    (void)sink_capabilities;
     event_path_data evp = cm->evp;
     attr_list master_attrs = NULL;
     CMConnection conn;
@@ -1975,8 +2000,8 @@ dfg_assoc_client(CManager cm, char* node_name, char *master_contact, EVmaster ma
 	fprintf(stderr, "Only one call to EVclient_assoc() or EVclient_assoc_local() per CManager allowed.\n");
 	return NULL;
     }
-    dfg_extern_map[0].extern_value = (void*)(intptr_t)cod_EVdfg_trigger_reconfig;
-    dfg_extern_map[1].extern_value = (void*)(intptr_t)cod_EVdfg_flush_attrs;
+    dfg_extern_map[0].extern_value = (void *)(intptr_t)cod_EVdfg_trigger_reconfig;
+    dfg_extern_map[1].extern_value = (void *)(intptr_t)cod_EVdfg_flush_attrs;
 
     INT_EVadd_standard_routines(cm, dfg_extern_string, dfg_extern_map);
 
@@ -2004,26 +2029,26 @@ dfg_assoc_client(CManager cm, char* node_name, char *master_contact, EVmaster ma
 
     my_contact_str = attr_list_to_string(contact_list);
     free_attr_list(contact_list);
-    
+
     msg.node_name = strdup(node_name);
     msg.contact_string = my_contact_str;
     msg.source_count = evp->source_count;
     msg.sources = malloc(msg.source_count * sizeof(msg.sources[0]));
-    for (i=0; i < evp->source_count; i++) {
+    for (i = 0; i < evp->source_count; i++) {
 	msg.sources[i].name = strdup(evp->sources[i].name);
 	msg.sources[i].FMtype = NULL;
     }
     msg.sink_count = evp->sink_handler_count;
     msg.sinks = malloc(msg.sink_count * sizeof(msg.sinks[0]));
-    for (i=0; i < evp->sink_handler_count; i++) {
+    for (i = 0; i < evp->sink_handler_count; i++) {
 	msg.sinks[i].name = strdup(evp->sink_handlers[i].name);
 	msg.sinks[i].FMtype = NULL;
     }
-    INT_EVregister_close_handler(cm, dfg_stone_close_handler, (void*)client);
-    
+    INT_EVregister_close_handler(cm, dfg_stone_close_handler, (void *)client);
+
     if (master) {
 	/* local master */
-	queue_master_msg(master, (void*)&msg, DFGnode_join, NULL, /*copy*/0);
+	queue_master_msg(master, (void *)&msg, DFGnode_join, NULL, /*copy*/ 0);
     } else {
 	/*
 	 * EVdfg client-sent messages
@@ -2052,11 +2077,11 @@ dfg_assoc_client(CManager cm, char* node_name, char *master_contact, EVmaster ma
 	}
 	INT_CMwrite(conn, register_msg, &msg);
 	client->master_connection = conn;
-	for (i=0; i < evp->source_count; i++) {
+	for (i = 0; i < evp->source_count; i++) {
 	    free(msg.sources[i].name);
 	}
 	free(msg.sources);
-	for (i=0; i < evp->sink_handler_count; i++) {
+	for (i = 0; i < evp->sink_handler_count; i++) {
 	    free(msg.sinks[i].name);
 	}
 	free(msg.sinks);
@@ -2064,21 +2089,22 @@ dfg_assoc_client(CManager cm, char* node_name, char *master_contact, EVmaster ma
 	free(msg.node_name);
     }
     CMtrace_out(cm, EVdfgVerbose, "DFG %p node name %s\n", client, node_name);
-    if (master_attrs) free_attr_list(master_attrs);
+    if (master_attrs)
+	free_attr_list(master_attrs);
     INT_CMadd_shutdown_task(cm, free_client, client, FREE_TASK);
     return client;
 }
 
 extern EVclient
-INT_EVclient_assoc_local(CManager cm, char* node_name, EVmaster master,
-			     EVclient_sources source_capabilities, EVclient_sinks sink_capabilities)
+INT_EVclient_assoc_local(CManager cm, char *node_name, EVmaster master,
+			 EVclient_sources source_capabilities, EVclient_sinks sink_capabilities)
 {
     return dfg_assoc_client(cm, node_name, NULL, master, source_capabilities, sink_capabilities);
 }
 
 extern EVclient
-INT_EVclient_assoc(CManager cm, char* node_name, char *master_contact_str,
-    EVclient_sources source_capabilities, EVclient_sinks sink_capabilities)
+INT_EVclient_assoc(CManager cm, char *node_name, char *master_contact_str,
+		   EVclient_sources source_capabilities, EVclient_sinks sink_capabilities)
 {
     return dfg_assoc_client(cm, node_name, master_contact_str, NULL, source_capabilities, sink_capabilities);
 }
@@ -2099,7 +2125,7 @@ create_bridge_stone(EVdfg dfg, EVdfg_stone_state target, int node)
     act.u.bridge.target_id = target->stone_id;
     act.stone_id = 0x80000000 | dfg->stone_count++;
     dfg->stones = realloc(dfg->stones, sizeof(dfg->stones[0]) * dfg->stone_count);
-    dfg->stones[dfg->stone_count-1] = NULL;  /* not a user-visible stone */
+    dfg->stones[dfg->stone_count - 1] = NULL; /* not a user-visible stone */
     act.node_for_action = node;
     EVdfg_perform_act_on_state(dfg->working_state, act, 1 /* add to queue */);
     link_act.type = ACT_link_dest;
@@ -2114,7 +2140,7 @@ static void
 add_bridge_stones(EVdfg dfg, EVdfg_configuration config)
 {
     int i;
-    for (i=0; i< config->stone_count; i++) {
+    for (i = 0; i < config->stone_count; i++) {
 	int j;
 	for (j = 0; j < config->stones[i]->out_count; j++) {
 	    EVdfg_stone_state cur = config->stones[i];
@@ -2154,7 +2180,7 @@ add_unfreeze_actions(EVdfg dfg, EVdfg_configuration config)
 {
     (void)dfg;
     int i;
-    for (i=0; i< config->stone_count; i++) {
+    for (i = 0; i < config->stone_count; i++) {
 	EVdfg_stone_state cur = config->stones[i];
 	if (cur->condition == EVstone_Frozen) {
 	    EVdfg_config_action fact;
@@ -2168,12 +2194,12 @@ add_unfreeze_actions(EVdfg dfg, EVdfg_configuration config)
 }
 
 static void
-add_stone_to_deploy_msg(EVdfg_configuration config, EVdfg_deploy_msg *msg, EVdfg_stone_state dstone) 	    
+add_stone_to_deploy_msg(EVdfg_configuration config, EVdfg_deploy_msg *msg, EVdfg_stone_state dstone)
 {
     (void)config;
     deploy_msg_stone mstone;
     int k;
-    msg->stone_list = realloc(msg->stone_list, (msg->stone_count +1) * sizeof(msg->stone_list[0]));
+    msg->stone_list = realloc(msg->stone_list, (msg->stone_count + 1) * sizeof(msg->stone_list[0]));
     memset(&msg->stone_list[msg->stone_count], 0, sizeof(msg->stone_list[0]));
     mstone = &msg->stone_list[msg->stone_count];
     mstone->global_stone_id = dstone->stone_id;
@@ -2189,8 +2215,8 @@ add_stone_to_deploy_msg(EVdfg_configuration config, EVdfg_deploy_msg *msg, EVdfg
 	mstone->out_links = NULL;
     } else {
 	mstone->out_count = dstone->out_count;
-	mstone->out_links = malloc(sizeof(mstone->out_links[0])*mstone->out_count);
-	for (k=0; k< dstone->out_count; k++) {
+	mstone->out_links = malloc(sizeof(mstone->out_links[0]) * mstone->out_count);
+	for (k = 0; k < dstone->out_count; k++) {
 	    if (dstone->out_links[k] != -1) {
 		mstone->out_links[k] = dstone->out_links[k];
 	    } else {
@@ -2201,8 +2227,8 @@ add_stone_to_deploy_msg(EVdfg_configuration config, EVdfg_deploy_msg *msg, EVdfg
     mstone->action = dstone->action;
     if (dstone->action_count > 1) {
 	mstone->extra_actions = dstone->action_count - 1;
-	mstone->xactions = malloc(sizeof(mstone->xactions[0])*mstone->extra_actions);
-	for (k=0; k < mstone->extra_actions; k++) {
+	mstone->xactions = malloc(sizeof(mstone->xactions[0]) * mstone->extra_actions);
+	for (k = 0; k < mstone->extra_actions; k++) {
 	    mstone->xactions[k] = dstone->extra_actions[k];
 	}
     } else {
@@ -2227,7 +2253,7 @@ build_deploy_msg_for_node_stones(EVdfg_configuration config, int act_num, EVmast
     msg.canonical_name = master->nodes[node].canonical_name;
     msg.stone_count = 0;
     msg.stone_list = malloc(sizeof(msg.stone_list[0]));
-    for (i=act_num; i< config->pending_action_count; i++) {
+    for (i = act_num; i < config->pending_action_count; i++) {
 	EVdfg_config_action act = config->pending_action_queue[i];
 	switch (act.type) {
 	case ACT_no_op: break;
@@ -2237,12 +2263,12 @@ build_deploy_msg_for_node_stones(EVdfg_configuration config, int act_num, EVmast
 	    /* kill all actions related to this stone (add_action, link_port, set_attrs, assign_node) */
 	    if (act.node_for_action == node) {
 		int j;
-		for (j=0; j < config->stone_count; j++) {
+		for (j = 0; j < config->stone_count; j++) {
 		    if (config->stones[j]->stone_id == act.stone_id) {
 			add_stone_to_deploy_msg(config, &msg, config->stones[j]);
 		    }
 		}
-		for (j=i; j < config->pending_action_count; j++) {
+		for (j = i; j < config->pending_action_count; j++) {
 		    if (config->pending_action_queue[j].stone_id == act.stone_id) {
 			config->pending_action_queue[j].type = ACT_no_op;
 		    }
@@ -2280,10 +2306,12 @@ build_deploy_msg_for_node_stones(EVdfg_configuration config, int act_num, EVmast
 	handle_deploy_ack(master, &mmsg);
 	CManager_lock(master->cm);
     }
-    for(i=0 ; i < msg.stone_count; i++) {
+    for (i = 0; i < msg.stone_count; i++) {
 	free(msg.stone_list[i].out_links);
-	if (msg.stone_list[i].attrs) free(msg.stone_list[i].attrs);
-	if (msg.stone_list[i].xactions) free(msg.stone_list[i].xactions);
+	if (msg.stone_list[i].attrs)
+	    free(msg.stone_list[i].attrs);
+	if (msg.stone_list[i].xactions)
+	    free(msg.stone_list[i].xactions);
     }
     free(msg.stone_list);
 }
@@ -2296,7 +2324,7 @@ deploy_to_node(EVdfg dfg, int node, EVdfg_configuration config)
     EVdfg_deploy_msg msg;
     CMFormat deploy_msg = INT_CMlookup_format(dfg->master->cm, EVdfg_deploy_format_list);
 
-    for (i=dfg->deployed_stone_count; i< dfg->stone_count; i++) {
+    for (i = dfg->deployed_stone_count; i < dfg->stone_count; i++) {
 	if (config->stones[i]->node == node) {
 	    stone_count++;
 	}
@@ -2304,15 +2332,15 @@ deploy_to_node(EVdfg dfg, int node, EVdfg_configuration config)
     CMtrace_out(dfg->master->cm, EVdfgVerbose, "Master in deploy_to_node for client %s, node %d, stones to deploy %d\n",
 		dfg->master->nodes[node].canonical_name, node, stone_count);
     if (stone_count == 0) {
-        dfg->deploy_ack_count++;
+	dfg->deploy_ack_count++;
 	dfg->master->nodes[node].needs_ready = 0;
-      	return;
+	return;
     }
     memset(&msg, 0, sizeof(msg));
     msg.canonical_name = dfg->master->nodes[node].canonical_name;
     msg.stone_count = 0;
     msg.stone_list = malloc(sizeof(msg.stone_list[0]));
-    for (i=dfg->deployed_stone_count; i< dfg->stone_count; i++) {
+    for (i = dfg->deployed_stone_count; i < dfg->stone_count; i++) {
 	if (config->stones[i]->node == node) {
 	    EVdfg_stone_state dstone = config->stones[i];
 	    add_stone_to_deploy_msg(config, &msg, dstone);
@@ -2330,10 +2358,12 @@ deploy_to_node(EVdfg dfg, int node, EVdfg_configuration config)
 	handle_deploy_ack(dfg->master, &mmsg);
 	CManager_lock(dfg->master->cm);
     }
-    for(i=0 ; i < msg.stone_count; i++) {
+    for (i = 0; i < msg.stone_count; i++) {
 	free(msg.stone_list[i].out_links);
-	if (msg.stone_list[i].attrs) free(msg.stone_list[i].attrs);
-	if (msg.stone_list[i].xactions) free(msg.stone_list[i].xactions);
+	if (msg.stone_list[i].attrs)
+	    free(msg.stone_list[i].attrs);
+	if (msg.stone_list[i].xactions)
+	    free(msg.stone_list[i].xactions);
     }
     free(msg.stone_list);
 }
@@ -2345,17 +2375,18 @@ dump_dfg_stone(EVdfg_stone_state s)
 }
 
 static void
-fdump_dfg_stone(FILE* out, EVdfg_stone_state s)
+fdump_dfg_stone(FILE *out, EVdfg_stone_state s)
 {
     int i;
 
-    (void)dump_dfg_stone;   /* stop warning aboud dump_dfg_stone, handy to keep around for debugging */
+    (void)dump_dfg_stone; /* stop warning aboud dump_dfg_stone, handy to keep around for debugging */
 
     fprintf(out, "stone %p, node %d, stone_id %x  (current condition %s)\n", s, s->node, s->stone_id,
 	    stone_condition_str[s->condition]);
-    if (s->bridge_stone) fprintf(out, "      bridge_stone\n");
+    if (s->bridge_stone)
+	fprintf(out, "      bridge_stone\n");
     fprintf(out, " out_count %d : ", s->out_count);
-    for (i=0; i < s->out_count; i++) {
+    for (i = 0; i < s->out_count; i++) {
 	fprintf(out, "%x, ", s->out_links[i]);
     }
     fprintf(out, "\n action_count %d, action = \"%s\"\n", s->action_count, (s->action ? s->action : "NULL"));
@@ -2365,22 +2396,26 @@ fdump_dfg_stone(FILE* out, EVdfg_stone_state s)
 static void
 free_master_msg(EVmaster_msg *msg)
 {
-    switch(msg->msg_type) {
+    switch (msg->msg_type) {
     case DFGnode_join: {
 	EVnode_join_ptr in = &msg->u.node_join;
 	int i;
 	free(in->node_name);
 	free(in->contact_string);
-	for (i=0; i < in->sink_count; i++) {
+	for (i = 0; i < in->sink_count; i++) {
 	    leaf_element *l = &in->sinks[i];
-	    if(l->name) free(l->name);
-	    if(l->FMtype) free(l->FMtype);
+	    if (l->name)
+		free(l->name);
+	    if (l->FMtype)
+		free(l->FMtype);
 	}
 	free(in->sinks);
-	for (i=0; i < in->source_count; i++) {
+	for (i = 0; i < in->source_count; i++) {
 	    leaf_element *l = &in->sources[i];
-	    if (l->name) free(l->name);
-	    if (l->FMtype) free(l->FMtype);
+	    if (l->name)
+		free(l->name);
+	    if (l->FMtype)
+		free(l->FMtype);
 	}
 	free(in->sources);
 	break;
@@ -2388,7 +2423,7 @@ free_master_msg(EVmaster_msg *msg)
     case DFGflush_reconfig: {
 	EVflush_attrs_reconfig_ptr in = &msg->u.flush_reconfig;
 	int i;
-	for (i=0 ; i < in->count; i++) {
+	for (i = 0; i < in->count; i++) {
 	    free(in->attr_stone_list[i].attr_str);
 	}
 	free(in->attr_stone_list);
@@ -2404,12 +2439,12 @@ free_master_msg(EVmaster_msg *msg)
 }
 
 static void
-queue_master_msg(EVmaster master, void*vmsg, EVmaster_msg_type msg_type, CMConnection conn, int copy)
+queue_master_msg(EVmaster master, void *vmsg, EVmaster_msg_type msg_type, CMConnection conn, int copy)
 {
     EVmaster_msg_ptr msg = malloc(sizeof(EVmaster_msg));
     msg->msg_type = msg_type;
     msg->conn = conn;
-    switch(msg_type) {
+    switch (msg_type) {
     case DFGnode_join: {
 	EVnode_join_ptr in = (EVnode_join_ptr)vmsg;
 	if (!copy) {
@@ -2420,14 +2455,14 @@ queue_master_msg(EVmaster master, void*vmsg, EVmaster_msg_type msg_type, CMConne
 	    msg->u.node_join.contact_string = strdup(in->contact_string);
 	    msg->u.node_join.source_count = in->source_count;
 	    msg->u.node_join.sink_count = in->sink_count;
-	    msg->u.node_join.sinks = (leaf_element*)malloc(sizeof(leaf_element) * in->sink_count);
-	    for (i=0; i < in->sink_count; i++) {
+	    msg->u.node_join.sinks = (leaf_element *)malloc(sizeof(leaf_element) * in->sink_count);
+	    for (i = 0; i < in->sink_count; i++) {
 		leaf_element *l = &in->sinks[i];
 		msg->u.node_join.sinks[i].name = l->name ? strdup(l->name) : NULL;
 		msg->u.node_join.sinks[i].FMtype = l->FMtype ? strdup(l->FMtype) : NULL;
 	    }
-	    msg->u.node_join.sources = (leaf_element*)malloc(sizeof(leaf_element) * in->source_count);
-	    for (i=0; i < in->source_count; i++) {
+	    msg->u.node_join.sources = (leaf_element *)malloc(sizeof(leaf_element) * in->source_count);
+	    for (i = 0; i < in->source_count; i++) {
 		leaf_element *l = &in->sources[i];
 		msg->u.node_join.sources[i].name = l->name ? strdup(l->name) : NULL;
 		msg->u.node_join.sources[i].FMtype = l->FMtype ? strdup(l->FMtype) : NULL;
@@ -2445,7 +2480,7 @@ queue_master_msg(EVmaster master, void*vmsg, EVmaster_msg_type msg_type, CMConne
 	msg->u.shutdown_contrib = *in;
 	break;
     }
-    case  DFGconn_shutdown: {
+    case DFGconn_shutdown: {
 	EVconn_shutdown_ptr in = (EVconn_shutdown_ptr)vmsg;
 	msg->u.conn_shutdown = *in;
 	break;
@@ -2456,7 +2491,7 @@ queue_master_msg(EVmaster master, void*vmsg, EVmaster_msg_type msg_type, CMConne
 	if (copy) {
 	    int i;
 	    msg->u.flush_reconfig.attr_stone_list = malloc(sizeof(EVattr_stone_struct) * in->count);
-	    for (i=0 ; i < in->count; i++) {
+	    for (i = 0; i < in->count; i++) {
 		msg->u.flush_reconfig.attr_stone_list[i].stone = in->attr_stone_list[i].stone;
 		msg->u.flush_reconfig.attr_stone_list[i].attr_str = strdup(in->attr_stone_list[i].attr_str);
 	    }
@@ -2472,7 +2507,8 @@ queue_master_msg(EVmaster master, void*vmsg, EVmaster_msg_type msg_type, CMConne
 	master->queued_messages = msg;
     } else {
 	EVmaster_msg_ptr last = master->queued_messages;
-	while (last->next != NULL) last = last->next;
+	while (last->next != NULL)
+	    last = last->next;
 	last->next = msg;
     }
     if (master->cm->control_list->server_thread != 0) {
@@ -2486,10 +2522,11 @@ static void
 dfg_master_msg_handler(CManager cm, CMConnection conn, void *vmsg,
 		       void *client_data, attr_list attrs)
 {
-    (void)cm; (void)attrs;
+    (void)cm;
+    (void)attrs;
     EVmaster master = (EVmaster)((uintptr_t)client_data & (~0x7));
-    EVmaster_msg_type msg_type = (EVmaster_msg_type) ((uintptr_t)client_data & 0x7);
-    queue_master_msg(master, vmsg, msg_type, conn, /*copy*/1);
+    EVmaster_msg_type msg_type = (EVmaster_msg_type)((uintptr_t)client_data & 0x7);
+    queue_master_msg(master, vmsg, msg_type, conn, /*copy*/ 1);
     /* we'll handle this in the poll handler */
 }
 
@@ -2505,7 +2542,7 @@ handle_deploy_ack_wrapper(EVmaster master, EVmaster_msg_ptr mmsg)
 static void
 handle_deploy_ack(EVmaster master, EVmaster_msg_ptr mmsg)
 {
-    EVdeploy_ack_ptr msg =  &mmsg->u.deploy_ack;
+    EVdeploy_ack_ptr msg = &mmsg->u.deploy_ack;
     CManager cm = master->cm;
     EVdfg dfg = master->dfg;
     master->dfg->deploy_ack_count++;
@@ -2519,35 +2556,36 @@ handle_deploy_ack(EVmaster master, EVmaster_msg_ptr mmsg)
 	master->state = DFG_Running;
 	CMtrace_out(cm, EVdfgVerbose, "EVDFG  -  master DFG state set to %s\n", str_state[master->state]);
     } else {
-      if (master->state == DFG_Reconfiguring) {
-	  if (master->dfg->deploy_ack_count == dfg->master->node_count) {
-	      master->state = DFG_Running;
-	      CMtrace_out(cm, EVdfgVerbose, "EVDFG after reconfiguration -  master DFG state set to %s\n", str_state[master->state]);
-	  } else {
-	      CMtrace_out(cm, EVdfgVerbose, "EVDFG reconfiguration in progress.  Deploy ack count %d, -  master DFG state set remains %s\n", master->dfg->deploy_ack_count, 
-			  str_state[master->state]);
-	  }
-      }
+	if (master->state == DFG_Reconfiguring) {
+	    if (master->dfg->deploy_ack_count == dfg->master->node_count) {
+		master->state = DFG_Running;
+		CMtrace_out(cm, EVdfgVerbose, "EVDFG after reconfiguration -  master DFG state set to %s\n", str_state[master->state]);
+	    } else {
+		CMtrace_out(cm, EVdfgVerbose, "EVDFG reconfiguration in progress.  Deploy ack count %d, -  master DFG state set remains %s\n", master->dfg->deploy_ack_count,
+			    str_state[master->state]);
+	    }
+	}
     }
     CMtrace_out(cm, EVdfgVerbose, "EVDFG exit deploy ack handler -  master DFG state is %s\n", str_state[master->state]);
 }
 
-extern void INT_EVdfg_reconfig_transfer_events(EVdfg dfg, int src_stone_index, int src_port, int dest_stone_index, int dest_port) 
+extern void
+INT_EVdfg_reconfig_transfer_events(EVdfg dfg, int src_stone_index, int src_port, int dest_stone_index, int dest_port)
 {
-	
+
     if (dfg->transfer_events_count == 0) {
 	dfg->transfer_events_list = malloc(sizeof(int *));
     } else {
 	dfg->transfer_events_list = realloc(dfg->transfer_events_list, (dfg->transfer_events_count + 1) * sizeof(int *));
     }
-	
+
     dfg->transfer_events_list[dfg->transfer_events_count] = malloc(4 * sizeof(int));
-	
+
     dfg->transfer_events_list[dfg->transfer_events_count][0] = src_stone_index;
     dfg->transfer_events_list[dfg->transfer_events_count][1] = src_port;
     dfg->transfer_events_list[dfg->transfer_events_count][2] = dest_stone_index;
     dfg->transfer_events_list[dfg->transfer_events_count][3] = dest_port;
-	
+
     ++dfg->transfer_events_count;
 }
 
@@ -2566,26 +2604,26 @@ perform_deployment(EVdfg dfg)
 	if (dfg->deploy_ack_condition == -1) {
 	    dfg->deploy_ack_condition = INT_CMCondition_get(master->cm, NULL);
 	}
-	for (i=0; i < dfg->master->node_count; i++) {
+	for (i = 0; i < dfg->master->node_count; i++) {
 	    deploy_to_node(dfg, i, dfg->working_state);
-	    dfg->master->nodes[i].needs_ready = 1;   /* everyone needs a ready the first time through */
+	    dfg->master->nodes[i].needs_ready = 1; /* everyone needs a ready the first time through */
 	}
     } else {
-        CMtrace_out(master->cm, EVdfgVerbose, "EVDFG perform_deployment -  master DFG state set to %s\n", str_state[master->state]);
+	CMtrace_out(master->cm, EVdfgVerbose, "EVDFG perform_deployment -  master DFG state set to %s\n", str_state[master->state]);
 	assert(master->state == DFG_Reconfiguring);
 	assign_actions_to_nodes(dfg->working_state, dfg->master);
 	add_bridge_stones(dfg, dfg->working_state);
 	add_unfreeze_actions(dfg, dfg->working_state);
 	if (CMtrace_on(master->cm, EVdfgVerbose)) {
 	    fprintf(master->cm->CMTrace_file, "EVDFG pending actions to be done on nodes\n");
-	    for (i=0; i < dfg->working_state->pending_action_count; i++) {
+	    for (i = 0; i < dfg->working_state->pending_action_count; i++) {
 		EVdfg_config_action act = dfg->working_state->pending_action_queue[i];
 		fdump_dfg_config_action(master->cm->CMTrace_file, act);
 	    }
 	}
-	for (i=dfg->master->old_node_count; i < dfg->master->node_count; i++) {
+	for (i = dfg->master->old_node_count; i < dfg->master->node_count; i++) {
 	    deploy_to_node(dfg, i, dfg->working_state);
-	    dfg->master->nodes[i].needs_ready = 1;   /* everyone needs a ready the first time through */
+	    dfg->master->nodes[i].needs_ready = 1; /* everyone needs a ready the first time through */
 	    remove_actions_for_node(dfg->working_state, i, master);
 	}
 	perform_actions_on_nodes(dfg->working_state, dfg->master);
@@ -2598,7 +2636,7 @@ static void
 wait_for_deploy_acks(EVdfg dfg)
 {
     if (dfg->deploy_ack_count != dfg->master->node_count) {
-	if (dfg->deploy_ack_condition != -1)  {
+	if (dfg->deploy_ack_condition != -1) {
 	    CManager_unlock(dfg->master->cm);
 	    CMCondition_wait(dfg->master->cm, dfg->deploy_ack_condition);
 	    CManager_lock(dfg->master->cm);
@@ -2614,16 +2652,16 @@ signal_ready(EVdfg dfg)
     EVready_msg msg;
     CMtrace_out(dfg->master->cm, EVdfgVerbose, "Master signaling DFG %p ready for operation\n",
 		dfg);
-    for (i=0; i < dfg->master->node_count; i++) {
+    for (i = 0; i < dfg->master->node_count; i++) {
 	if (!dfg->master->nodes[i].needs_ready) {
-	    CMtrace_out(dfg->master->cm, EVdfgVerbose, "Master - ready not required for node %d \"%s\"\n", i, 
+	    CMtrace_out(dfg->master->cm, EVdfgVerbose, "Master - ready not required for node %d \"%s\"\n", i,
 			dfg->master->nodes[i].name);
 	    continue;
 	}
 	if (dfg->master->nodes[i].conn != NULL) {
 	    msg.node_id = i;
 	    INT_CMwrite(dfg->master->nodes[i].conn, ready_msg, &msg);
-	    CMtrace_out(dfg->master->cm, EVdfgVerbose, "Master - ready sent to node %d \"%s\"\n", i, 
+	    CMtrace_out(dfg->master->cm, EVdfgVerbose, "Master - ready sent to node %d \"%s\"\n", i,
 			dfg->master->nodes[i].name);
 	} else {
 	    if (!dfg->master->nodes[i].self) {
@@ -2652,7 +2690,7 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
     int signal_from_client = -1;
     assert(CManager_locked(master->cm));
     CMtrace_out(master->cm, EVdfgVerbose, "possibly signal shutdown\n");
-    for (i=0; i < master->node_count; i++) {
+    for (i = 0; i < master->node_count; i++) {
 	if ((conn == NULL) && master->nodes[i].self) {
 	    /* we're the master and node i */
 	    signal_from_client = i;
@@ -2660,10 +2698,10 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
 	    signal_from_client = i;
 	}
     }
-	
+
     if ((value >= 0) && ((value & STATUS_FORCE) == STATUS_FORCE)) {
 	force_shutdown = 1;
-	value ^= STATUS_FORCE;   /* yes, that's xor-assign */
+	value ^= STATUS_FORCE; /* yes, that's xor-assign */
     }
     if (force_shutdown) {
 	CMtrace_out(master->cm, EVdfgVerbose, "Client %d signals %d, forces shutdown\n", signal_from_client, value);
@@ -2672,7 +2710,7 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
     }
     master->nodes[signal_from_client].shutdown_status_contribution = value;
     int contributed_status = 0;
-    for (i=0; i < master->node_count; i++) {
+    for (i = 0; i < master->node_count; i++) {
 	CMtrace_out(master->cm, EVdfgVerbose, "NODE %d status is :", i);
 	switch (master->nodes[i].shutdown_status_contribution) {
 	case STATUS_UNDETERMINED:
@@ -2714,7 +2752,7 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
     master->state = DFG_Shutting_Down;
     CMtrace_out(master->cm, EVdfgVerbose, "EVDFG possibly signal shutdown -  master DFG state is %s\n", str_state[master->state]);
     msg.value = status;
-    for (i=0; i < master->node_count; i++) {
+    for (i = 0; i < master->node_count; i++) {
 	if (master->nodes[i].conn != NULL) {
 	    INT_CMwrite(master->nodes[i].conn, shutdown_msg, &msg);
 	    CMtrace_out(master->cm, EVdfgVerbose, "DFG shutdown message sent to client \"%s\"(%d)\n", master->nodes[i].canonical_name, i);
@@ -2727,7 +2765,7 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
     }
     /* sleep briefly to let the shutdown messages go out */
     INT_CMsleep(master->cm, 1);
-    for (i=0; i < master->node_count; i++) {
+    for (i = 0; i < master->node_count; i++) {
 	if (master->nodes[i].conn != NULL) {
 	    if (master->nodes[i].conn->closed) {
 		INT_CMConnection_dereference(master->nodes[i].conn);
@@ -2741,7 +2779,7 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
 	master->client->shutdown_value = status;
 	i = 0;
 	master->client->already_shutdown = 1;
-	while(master->client->shutdown_conditions && (master->client->shutdown_conditions[i] != -1)) {
+	while (master->client->shutdown_conditions && (master->client->shutdown_conditions[i] != -1)) {
 	    CMtrace_out(master->cm, EVdfgVerbose, "Client %d shutdown signalling %d\n", master->client->my_node_id, master->client->shutdown_conditions[i]);
 	    INT_CMCondition_signal(master->cm, master->client->shutdown_conditions[i++]);
 	}
@@ -2749,17 +2787,20 @@ possibly_signal_shutdown(EVmaster master, int value, CMConnection conn)
     }
 }
 
-extern void INT_EVmaster_node_join_handler(EVmaster master, EVmasterJoinHandlerFunc func)
+extern void
+INT_EVmaster_node_join_handler(EVmaster master, EVmasterJoinHandlerFunc func)
 {
     master->node_join_handler = func;
 }
 
-extern void INT_EVmaster_node_fail_handler(EVmaster master, EVmasterFailHandlerFunc func)
+extern void
+INT_EVmaster_node_fail_handler(EVmaster master, EVmasterFailHandlerFunc func)
 {
     master->node_fail_handler = func;
 }
 
-extern void INT_EVmaster_node_reconfig_handler(EVmaster master, EVmasterReconfigHandlerFunc func)
+extern void
+INT_EVmaster_node_reconfig_handler(EVmaster master, EVmasterReconfigHandlerFunc func)
 {
     master->node_reconfig_handler = func;
 }
@@ -2768,21 +2809,26 @@ static void
 free_dfg_state(EVdfg_configuration state)
 {
     int i;
-    for (i=0; i < state->stone_count; i++) {
-    	if (state->stones[i]->out_links) free(state->stones[i]->out_links);
-    	if (state->stones[i]->in_links) free(state->stones[i]->in_links);
-    	if (state->stones[i]->action) free(state->stones[i]->action);
-    	if (state->stones[i]->extra_actions) {
-    	    int j;
-    	    for (j=0; j < state->stones[i]->action_count-1; j++) {
-    		free(state->stones[i]->extra_actions[j]);
-    	    }
-    	    free(state->stones[i]->extra_actions);
-    	}
-    	if (state->stones[i]->attrs) free_attr_list(state->stones[i]->attrs);
-    	free(state->stones[i]);
+    for (i = 0; i < state->stone_count; i++) {
+	if (state->stones[i]->out_links)
+	    free(state->stones[i]->out_links);
+	if (state->stones[i]->in_links)
+	    free(state->stones[i]->in_links);
+	if (state->stones[i]->action)
+	    free(state->stones[i]->action);
+	if (state->stones[i]->extra_actions) {
+	    int j;
+	    for (j = 0; j < state->stones[i]->action_count - 1; j++) {
+		free(state->stones[i]->extra_actions[j]);
+	    }
+	    free(state->stones[i]->extra_actions);
+	}
+	if (state->stones[i]->attrs)
+	    free_attr_list(state->stones[i]->attrs);
+	free(state->stones[i]);
     }
-    if (state->pending_action_queue) free(state->pending_action_queue);
+    if (state->pending_action_queue)
+	free(state->pending_action_queue);
     free(state->stones);
     free(state);
 }
@@ -2794,36 +2840,38 @@ copy_dfg_state(EVdfg_configuration state)
     EVdfg_configuration ret = malloc(sizeof(*ret));
     memset(ret, 0, sizeof(*ret));
     ret->stone_count = state->stone_count;
-    ret->stones = malloc(sizeof(ret->stones[0])*state->stone_count);
-    for (i=0; i < state->stone_count; i++) {
+    ret->stones = malloc(sizeof(ret->stones[0]) * state->stone_count);
+    for (i = 0; i < state->stone_count; i++) {
 	ret->stones[i] = malloc(sizeof(*ret->stones[i]));
 	*(ret->stones[i]) = *(state->stones[i]);
-    	if (state->stones[i]->out_links) {
+	if (state->stones[i]->out_links) {
 	    ret->stones[i]->out_links = malloc(sizeof(ret->stones[i]->out_links[0]) * state->stones[i]->out_count);
 	    memcpy(ret->stones[i]->out_links, state->stones[i]->out_links,
 		   sizeof(ret->stones[i]->out_links[0]) * ret->stones[i]->out_count);
 	}
-    	if (state->stones[i]->in_links) {
+	if (state->stones[i]->in_links) {
 	    ret->stones[i]->in_links = malloc(sizeof(ret->stones[i]->in_links[0]) * state->stones[i]->in_count);
 	    memcpy(ret->stones[i]->in_links, state->stones[i]->in_links,
 		   sizeof(ret->stones[i]->in_links[0]) * ret->stones[i]->in_count);
 	}
-    	if (state->stones[i]->action) ret->stones[i]->action = strdup(state->stones[i]->action);
-    	if (state->stones[i]->extra_actions) {
-    	    int j;
-	    ret->stones[i]->extra_actions = malloc(sizeof(char*) * state->stones[i]->action_count);
-    	    for (j=0; j < state->stones[i]->action_count-1; j++) {
-		if (state->stones[i]->extra_actions[j]) 
+	if (state->stones[i]->action)
+	    ret->stones[i]->action = strdup(state->stones[i]->action);
+	if (state->stones[i]->extra_actions) {
+	    int j;
+	    ret->stones[i]->extra_actions = malloc(sizeof(char *) * state->stones[i]->action_count);
+	    for (j = 0; j < state->stones[i]->action_count - 1; j++) {
+		if (state->stones[i]->extra_actions[j])
 		    ret->stones[i]->extra_actions[j] = strdup(state->stones[i]->extra_actions[j]);
-    	    }
-    	}
-    	if (state->stones[i]->attrs) add_ref_attr_list(state->stones[i]->attrs);
+	    }
+	}
+	if (state->stones[i]->attrs)
+	    add_ref_attr_list(state->stones[i]->attrs);
     }
     return ret;
 }
 
 static void
-fdump_dfg_gml(FILE* out, EVdfg_configuration state)
+fdump_dfg_gml(FILE *out, EVdfg_configuration state)
 {
     int i;
     char *prefix = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
@@ -2841,16 +2889,16 @@ fdump_dfg_gml(FILE* out, EVdfg_configuration state)
   <graph id=\"G\" edgedefault=\"directed\">\n";
 
     fprintf(out, "%s", prefix);
-    for (i=0; i < state->stone_count; i++) {
+    for (i = 0; i < state->stone_count; i++) {
 	int j;
 	fprintf(out, "<node id=\"n%d\" name=\"stone%d\">\n", i, i);
-	for (j=0; j< state->stones[i]->out_count; j++) {
+	for (j = 0; j < state->stones[i]->out_count; j++) {
 	    fprintf(out, "<port name=\"P%d\"/>\n", j);
 	}
 	fprintf(out, "      <data key=\"d1\">\n        <y:ShapeNode>\n            <y:NodeLabel>S%d</y:NodeLabel>                    <!-- label text -->\n        </y:ShapeNode>\n      </data>\n", i);
-	fprintf(out, "</node>\n"); 
-	for (j=0; j< state->stones[i]->out_count; j++) {
-	    fprintf(out, "<edge id=\"n%de%d\" source=\"n%d\" sourceport=\"P%d\" target=\"n%d\">\n", i, ~0x80000000 & state->stones[i]->out_links[j], i,  j, ~0x80000000 & state->stones[i]->out_links[j]);
+	fprintf(out, "</node>\n");
+	for (j = 0; j < state->stones[i]->out_count; j++) {
+	    fprintf(out, "<edge id=\"n%de%d\" source=\"n%d\" sourceport=\"P%d\" target=\"n%d\">\n", i, ~0x80000000 & state->stones[i]->out_links[j], i, j, ~0x80000000 & state->stones[i]->out_links[j]);
 	    fprintf(out, "</edge>\n");
 	}
     }
@@ -2866,7 +2914,7 @@ dump_dfg_gml(EVdfg_configuration state)
 void
 INT_EVdfg_dump_graph(EVdfg_state_type which, EVdfg dfg)
 {
-    switch(which) {
+    switch (which) {
     case EVdfgWorking:
 	dump_dfg_gml(dfg->working_state);
 	break;
@@ -2881,22 +2929,23 @@ check_all_nodes_registered(EVmaster master)
     int i;
     EVdfg dfg = master->dfg;
     if (master->node_join_handler != NULL) {
-	EVint_node_list node = &master->nodes[master->node_count-1];
+	EVint_node_list node = &master->nodes[master->node_count - 1];
 	CManager_unlock(master->cm);
 	(master->node_join_handler)(master, node->name, NULL, NULL);
 	CManager_lock(master->cm);
 	dfg = master->dfg;
-	if ((dfg == NULL) || (dfg->realized == 0) || 
-	    (dfg->realized == 1 && master->reconfig == 1)) return;
+	if ((dfg == NULL) || (dfg->realized == 0) ||
+	    (dfg->realized == 1 && master->reconfig == 1))
+	    return;
     } else {
 	/* must be static node list */
-	for(i=0; i<master->node_count; i++) {
+	for (i = 0; i < master->node_count; i++) {
 	    if (!master->nodes[i].self && (master->nodes[i].conn == NULL)) {
 		return;
 	    }
 	}
     }
-	
+
     if (master->no_deployment == 0) {
 	perform_deployment(dfg);
 	wait_for_deploy_acks(dfg);
@@ -2907,7 +2956,7 @@ check_all_nodes_registered(EVmaster master)
     }
     dfg->deployed_state = dfg->working_state;
     dfg->working_state = copy_dfg_state(dfg->deployed_state);
-    
+
     signal_ready(dfg);
     dfg->deployed_stone_count = dfg->stone_count;
     master->old_node_count = master->node_count;

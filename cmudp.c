@@ -62,7 +62,7 @@
 #endif
 
 #ifdef _WIN32
-#define getpid()	_getpid()
+#define getpid() _getpid()
 #endif
 #include <atl.h>
 #include "evpath.h"
@@ -76,14 +76,14 @@
 #define INVALID_SOCKET -1
 #endif
 
-#if defined (__INTEL_COMPILER)
-#  pragma warning (disable: 869)
-#  pragma warning (disable: 310)
-#  pragma warning (disable: 1418)
-#  pragma warning (disable: 180)
-#  pragma warning (disable: 177)
-#  pragma warning (disable: 2259)
-#  pragma warning (disable: 981)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 869)
+#pragma warning(disable : 310)
+#pragma warning(disable : 1418)
+#pragma warning(disable : 180)
+#pragma warning(disable : 177)
+#pragma warning(disable : 2259)
+#pragma warning(disable : 981)
 #endif
 
 struct udp_connection_data;
@@ -162,15 +162,13 @@ unlink_connection(udp_transport_data_ptr utd, udp_conn_data_ptr ucd)
 }
 
 #ifdef NOTDEF
-static
-void
-dump_sockaddr(who, sa)
-char *who;
+static void
+    dump_sockaddr(who, sa) char *who;
 struct sockaddr_in *sa;
 {
     unsigned char *addr;
 
-    addr = (unsigned char *) &(sa->sin_addr.s_addr);
+    addr = (unsigned char *)&(sa->sin_addr.s_addr);
 
     printf("%s: family=%d port=%d addr=%d.%d.%d.%d\n",
 	   who,
@@ -179,10 +177,8 @@ struct sockaddr_in *sa;
 	   addr[0], addr[1], addr[2], addr[3]);
 }
 
-static
-void
-dump_sockinfo(msg, fd)
-char *msg;
+static void
+    dump_sockinfo(msg, fd) char *msg;
 int fd;
 {
     socklen_t nl;
@@ -191,11 +187,11 @@ int fd;
     printf("Dumping sockinfo for fd=%d: %s\n", fd, msg);
 
     nl = sizeof(me);
-    getsockname(fd, (struct sockaddr *) &me, &nl);
+    getsockname(fd, (struct sockaddr *)&me, &nl);
     dump_sockaddr("Me", &me);
 
     nl = sizeof(peer);
-    getpeername(fd, (struct sockaddr *) &peer, &nl);
+    getpeername(fd, (struct sockaddr *)&peer, &nl);
     dump_sockaddr("Peer", &peer);
 }
 
@@ -213,7 +209,8 @@ libcmudp_LTX_shutdown_conn(CMtrans_services svc, udp_conn_data_ptr ucd)
 #include "qual_hostname.c"
 
 #ifdef _MSC_VER
-static int inet_aton(const char* cp, struct in_addr* addr)
+static int
+inet_aton(const char *cp, struct in_addr *addr)
 {
     addr->s_addr = inet_addr(cp);
     return (addr->s_addr == INADDR_NONE) ? 0 : 1;
@@ -235,7 +232,7 @@ check_host(char *hostname, void *sin_addr)
 	    return 0;
 	}
 	assert(sizeof(int) == sizeof(struct in_addr));
-	*((int *) sin_addr) = *((int*) &addr);
+	*((int *)sin_addr) = *((int *)&addr);
     } else {
 	memcpy(sin_addr, host_addr->h_addr, host_addr->h_length);
     }
@@ -247,7 +244,7 @@ initiate_udp_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr
 {
     (void)conn_attr_list;
     int int_port_num;
-    udp_transport_data_ptr utd = (udp_transport_data_ptr) trans->trans_data;
+    udp_transport_data_ptr utd = (udp_transport_data_ptr)trans->trans_data;
     char *host_name;
     static int udp_ip = 0;
     struct sockaddr_in dest_addr;
@@ -255,14 +252,14 @@ initiate_udp_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr
 
     memset(&dest_addr, 0, sizeof(dest_addr));
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_name)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_name)) {
 	svc->trace_out(cm, "UDP transport found no UDP_HOST attribute");
 	host_name = NULL;
     } else {
-        svc->trace_out(cm, "UDP transport connect to host %s", host_name);
+	svc->trace_out(cm, "UDP transport connect to host %s", host_name);
     }
     if (!query_attr(attrs, CM_UDP_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &udp_ip)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&udp_ip)) {
 	svc->trace_out(cm, "CMUDP transport found no UDP_ADDR attribute");
 	/* wasn't there */
 	udp_ip = 0;
@@ -273,7 +270,7 @@ initiate_udp_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr
 	return -1;
 
     if (!query_attr(attrs, CM_UDP_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "CMUDP transport found no UDP_PORT attribute");
 	return -1;
     } else {
@@ -294,9 +291,9 @@ initiate_udp_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr
 	    strcat(new_host_name, network_string);
 	    strcat(new_host_name, first_dot);
 	}
-	if (check_host(new_host_name, (void *) &dest_addr.sin_addr) == 0) {
+	if (check_host(new_host_name, (void *)&dest_addr.sin_addr) == 0) {
 	    /* host has no NETWORK interface */
-	    if (check_host(host_name, (void *) &dest_addr.sin_addr) == 0) {
+	    if (check_host(host_name, (void *)&dest_addr.sin_addr) == 0) {
 		svc->trace_out(cm, "--> Host not found \"%s\"",
 			       host_name);
 	    }
@@ -307,7 +304,7 @@ initiate_udp_conn(CManager cm, CMtrans_services svc, transport_entry trans, attr
 	svc->free_func(new_host_name);
     } else {
 	if (host_name != NULL) {
-	    if (check_host(host_name, (void *) &dest_addr.sin_addr) == 0) {
+	    if (check_host(host_name, (void *)&dest_addr.sin_addr) == 0) {
 		if (udp_ip == 0) {
 		    svc->trace_out(cm, "CMSocket connect FAILURE --> Host not found \"%s\", no IP addr supplied in contact list", host_name);
 		} else {
@@ -338,31 +335,31 @@ static void
 libcmudp_data_available(void *vtrans, void *vinput)
 {
     transport_entry trans = vtrans;
-    SOCKET input_fd = (SOCKET) (intptr_t) vinput;
+    SOCKET input_fd = (SOCKET)(intptr_t)vinput;
     ssize_t nbytes;
-    udp_transport_data_ptr utd = (udp_transport_data_ptr) trans->trans_data;
+    udp_transport_data_ptr utd = (udp_transport_data_ptr)trans->trans_data;
     udp_conn_data_ptr ucd = utd->connections;
     struct sockaddr_in addr;
     socklen_t addrlen = sizeof(addr);
     char *msgbuf;
     int unused;
 
-    if (recvfrom(input_fd, (char*) & unused, 4, MSG_PEEK,
-		 (struct sockaddr *) &addr, &addrlen) != 4) {
+    if (recvfrom(input_fd, (char *)&unused, 4, MSG_PEEK,
+		 (struct sockaddr *)&addr, &addrlen) != 4) {
 #ifdef _WIN32
-        /* On Windows, WSAEMSGSIZE means the message is larger than our peek buffer,
+	/* On Windows, WSAEMSGSIZE means the message is larger than our peek buffer,
            which is fine - it means data IS available, just larger than 4 bytes */
-        if (WSAGetLastError() != WSAEMSGSIZE) {
-            return;
-        }
+	if (WSAGetLastError() != WSAEMSGSIZE) {
+	    return;
+	}
 #else
-        return;
+	return;
 #endif
     }
     while (ucd != NULL) {
 	if (memcmp(&addr, &ucd->dest_addr, sizeof(addr)) == 0) {
-	    utd->svc->trace_out(trans->cm, "UDP data available on existing connetion, IP addr %lx\n", 
-			   ucd->udp_IP);
+	    utd->svc->trace_out(trans->cm, "UDP data available on existing connetion, IP addr %lx\n",
+				ucd->udp_IP);
 	    break;
 	}
 	ucd = ucd->next;
@@ -384,19 +381,19 @@ libcmudp_data_available(void *vtrans, void *vinput)
 	ucd->next = NULL;
 	add_connection(utd, ucd);
 	add_attr(conn_attr_list, CM_UDP_ADDR, Attr_Int4,
-		 (attr_value) (long)ucd->udp_IP);
+		 (attr_value)(long)ucd->udp_IP);
 	add_attr(conn_attr_list, CM_UDP_PORT, Attr_Int4,
-		 (attr_value) (long)ucd->udp_port);
+		 (attr_value)(long)ucd->udp_port);
 
-	utd->svc->trace_out(trans->cm, "UDP data available on new connetion, IP addr %lx\n", 
-			   ucd->udp_IP);
+	utd->svc->trace_out(trans->cm, "UDP data available on new connetion, IP addr %lx\n",
+			    ucd->udp_IP);
     }
 
     ucd->read_buffer = utd->svc->get_data_buffer(trans->cm, MSGBUFSIZE + 4);
 
-    msgbuf = &((char*)ucd->read_buffer->buffer)[0];
+    msgbuf = &((char *)ucd->read_buffer->buffer)[0];
     if ((nbytes = recvfrom(input_fd, msgbuf, MSGBUFSIZE, 0,
-			   (struct sockaddr *) &addr, &addrlen)) < 0) {
+			   (struct sockaddr *)&addr, &addrlen)) < 0) {
 	perror("recvfrom");
 	exit(1);
     }
@@ -421,15 +418,15 @@ libcmudp_LTX_initiate_conn(CManager cm, CMtrans_services svc, transport_entry tr
     }
 
     add_attr(conn_attr_list, CM_UDP_ADDR, Attr_Int4,
-	     (attr_value) (long)udp_conn_data->udp_IP);
+	     (attr_value)(long)udp_conn_data->udp_IP);
     add_attr(conn_attr_list, CM_UDP_PORT, Attr_Int4,
-	     (attr_value) (long)udp_conn_data->udp_port);
+	     (attr_value)(long)udp_conn_data->udp_port);
 
     conn = svc->connection_create(trans, udp_conn_data, conn_attr_list);
     add_connection(udp_conn_data->utd, udp_conn_data);
     udp_conn_data->conn = conn;
     udp_conn_data->attrs = conn_attr_list;
-    svc->connection_addref(conn);  /* one ref count went to select (and CM), 
+    svc->connection_addref(conn); /* one ref count went to select (and CM), 
 				the other to the user */
     return conn;
 }
@@ -452,18 +449,19 @@ libcmudp_LTX_self_check(CManager cm, CMtrans_services svc, transport_entry trans
 	IP = get_self_ip_addr(cm, svc);
     }
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_name)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_name)) {
 	svc->trace_out(cm, "CMself check UDP transport found no IP_HOST attribute");
 	host_name = NULL;
     }
     if (!query_attr(attrs, CM_UDP_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_addr)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_addr)) {
 	svc->trace_out(cm, "CMself check UDP transport found no UDP_ADDR attribute");
-	if (host_name == NULL) return 0;
+	if (host_name == NULL)
+	    return 0;
 	host_addr = 0;
     }
     if (!query_attr(attrs, CM_UDP_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "CMself check UDP transport found no UDP_PORT attribute");
 	return 0;
     }
@@ -495,19 +493,19 @@ libcmudp_LTX_connection_eq(CManager cm, CMtrans_services svc, transport_entry tr
     char *host_name = NULL;
 
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *)(intptr_t) & host_name)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&host_name)) {
 	svc->trace_out(cm, "UDP transport found no UDP_HOST attribute");
 	host_name = NULL;
     } else {
-        svc->trace_out(cm, "UDP transport connect to host %s", host_name);
+	svc->trace_out(cm, "UDP transport connect to host %s", host_name);
     }
     if (!query_attr(attrs, CM_UDP_PORT, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &int_port_num)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&int_port_num)) {
 	svc->trace_out(cm, "Conn Eq CMUdp transport found no UDP_PORT attribute");
 	return 0;
     }
     if (!query_attr(attrs, CM_UDP_ADDR, /* type pointer */ NULL,
-    /* value pointer */ (attr_value *) (intptr_t) &requested_IP)) {
+		    /* value pointer */ (attr_value *)(intptr_t)&requested_IP)) {
 	svc->trace_out(cm, "CMUdp transport found no UDP_ADDR attribute");
     }
     svc->trace_out(cm, "CMUdp Conn_eq comparing IP/ports %x/%d and %x/%d",
@@ -515,7 +513,7 @@ libcmudp_LTX_connection_eq(CManager cm, CMtrans_services svc, transport_entry tr
 		   requested_IP, int_port_num);
 
     if (requested_IP == -1) {
-	check_host(host_name, (void *) &requested_IP);
+	check_host(host_name, (void *)&requested_IP);
 	svc->trace_out(cm, "IP translation for hostname %s is %x", host_name,
 		       requested_IP);
     }
@@ -545,7 +543,7 @@ libcmudp_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transport_en
 
     if (listen_info != NULL &&
 	(!query_attr(listen_info, CM_UDP_PORT, /* type pointer */ NULL,
-		     (attr_value *) (intptr_t) &int_port_num))) {
+		     (attr_value *)(intptr_t)&int_port_num))) {
 	svc->trace_out(cm, "CMUDP transport found no UDP_PORT attribute");
 	int_port_num = 0;
     } else {
@@ -563,39 +561,39 @@ libcmudp_LTX_non_blocking_listen(CManager cm, CMtrans_services svc, transport_en
 
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);	/* N.B.: differs from *
+    addr.sin_addr.s_addr = htonl(INADDR_ANY); /* N.B.: differs from *
 						 * sender */
     addr.sin_port = htons(port_num);
 #ifdef SO_REUSEPORT
-    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEPORT, (char *) &one, sizeof(one)) == -1) {
+    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEPORT, (char *)&one, sizeof(one)) == -1) {
 	perror("setsockopt reuseport");
     }
 #else
-    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, (char *) &one, sizeof(one)) == -1) {
+    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, (char *)&one, sizeof(one)) == -1) {
 	perror("setsockopt reuseport");
     }
 #endif
     /* bind to receive address */
-    if (bind(socket_fd, (struct sockaddr *) &addr, sizeof(addr)) < 0) {
+    if (bind(socket_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
 	perror("bind");
 	exit(1);
     }
     nl = sizeof(struct sockaddr_in);
-    if (getsockname(socket_fd, (struct sockaddr *) &addr, &nl) != 0)
+    if (getsockname(socket_fd, (struct sockaddr *)&addr, &nl) != 0)
 	perror("getsockname");
-    
+
 
     addr.sin_addr.s_addr = htonl(IP);
     listen_list = create_attr_list();
     add_attr(listen_list, CM_UDP_ADDR, Attr_Int4,
-	     (attr_value) (long)IP);
+	     (attr_value)(long)IP);
     add_attr(listen_list, CM_UDP_PORT, Attr_Int4,
-	     (attr_value) (long) ntohs(addr.sin_port));
+	     (attr_value)(long)ntohs(addr.sin_port));
     add_attr(listen_list, CM_TRANSPORT, Attr_String,
-	     (attr_value) strdup("udp"));
+	     (attr_value)strdup("udp"));
     svc->trace_out(cm, "CMudp Adding libcmudp_data_available as action on fd %d", socket_fd);
     svc->fd_add_select(cm, socket_fd, libcmudp_data_available,
-		       (void *) trans, (void *) (intptr_t)socket_fd);
+		       (void *)trans, (void *)(intptr_t)socket_fd);
     utd->socket_fd = socket_fd;
     utd->self_ip = IP;
     utd->self_port = ntohs(addr.sin_port);
@@ -652,7 +650,7 @@ libcmudp_LTX_writev_func(CMtrans_services svc, udp_conn_data_ptr ucd, struct iov
     struct sockaddr_in addr = ucd->dest_addr;
     struct msghdr msg;
     memset(&msg, 0, sizeof(msg));
-    msg.msg_name = (void*)&addr;
+    msg.msg_name = (void *)&addr;
     msg.msg_namelen = sizeof(addr);
     msg.msg_iov = &iov[0];
     msg.msg_iovlen = iovcnt;
@@ -666,11 +664,11 @@ libcmudp_LTX_writev_func(CMtrans_services svc, udp_conn_data_ptr ucd, struct iov
     size_t i;
     struct sockaddr_in addr = ucd->dest_addr;
     for (i = 0; i < iovcnt && i < IOV_MAX; i++) {
-	wsa_bufs[i].buf = (char*)iov[i].iov_base;
+	wsa_bufs[i].buf = (char *)iov[i].iov_base;
 	wsa_bufs[i].len = (ULONG)iov[i].iov_len;
     }
     if (WSASendTo(fd, wsa_bufs, (DWORD)iovcnt, &bytes_sent, 0,
-		  (struct sockaddr*)&addr, sizeof(addr), NULL, NULL) == SOCKET_ERROR) {
+		  (struct sockaddr *)&addr, sizeof(addr), NULL, NULL) == SOCKET_ERROR) {
 	fprintf(stderr, "WSASendTo failed: %d\n", WSAGetLastError());
 	exit(1);
     }
@@ -689,7 +687,7 @@ static void
 free_udp_data(CManager cm, void *utdv)
 {
     (void)cm;
-    udp_transport_data_ptr utd = (udp_transport_data_ptr) utdv;
+    udp_transport_data_ptr utd = (udp_transport_data_ptr)utdv;
     CMtrans_services svc = utd->svc;
     free_attr_list(utd->characteristics);
     svc->free_func(utd);
@@ -732,15 +730,16 @@ libcmudp_LTX_initialize(CManager cm, CMtrans_services svc)
     udp_data->connections = NULL;
     udp_data->characteristics = create_attr_list();
     add_int_attr(udp_data->characteristics, CM_TRANSPORT_RELIABLE, 0);
-    svc->add_shutdown_task(cm, free_udp_data, (void *) udp_data, FREE_TASK);
-    return (void *) udp_data;
+    svc->add_shutdown_task(cm, free_udp_data, (void *)udp_data, FREE_TASK);
+    return (void *)udp_data;
 }
 
 extern attr_list
 libcmudp_LTX_get_transport_characteristics(transport_entry trans, CMtrans_services svc,
 					   udp_transport_data_ptr utd)
 {
-    (void)trans; (void)svc;
+    (void)trans;
+    (void)svc;
     add_ref_attr_list(utd->characteristics);
     return utd->characteristics;
 }
@@ -759,11 +758,12 @@ cmudp_add_static_transport(CManager cm, CMtrans_services svc)
     transport->connection_eq = (CMTransport_connection_eq_func)libcmudp_LTX_connection_eq;
     transport->shutdown_conn = (CMTransport_shutdown_conn_func)libcmudp_LTX_shutdown_conn;
     transport->read_to_buffer_func = (CMTransport_read_to_buffer_func)NULL;
-    transport->read_block_func = (CMTransport_read_block_func)libcmudp_LTX_read_block_func;;
+    transport->read_block_func = (CMTransport_read_block_func)libcmudp_LTX_read_block_func;
+    ;
     transport->writev_func = (CMTransport_writev_func)libcmudp_LTX_writev_func;
     transport->NBwritev_func = (CMTransport_writev_func)NULL;
     transport->set_write_notify = (CMTransport_set_write_notify_func)NULL;
-    transport->get_transport_characteristics = (CMTransport_get_transport_characteristics) libcmudp_LTX_get_transport_characteristics;
+    transport->get_transport_characteristics = (CMTransport_get_transport_characteristics)libcmudp_LTX_get_transport_characteristics;
     if (transport->transport_init) {
 	transport->trans_data = transport->transport_init(cm, svc, transport);
     }

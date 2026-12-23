@@ -45,5 +45,3 @@ CManager_locked(CManager cm)
 {
     return cm->locked;
 }
-
-

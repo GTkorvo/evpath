@@ -1,10 +1,12 @@
 
 #define EV_INTERNAL_H
 
-#include <stddef.h>  /* for offsetof */
-#include <string.h>  /* for memcpy */
+#include <stddef.h> /* for offsetof */
+#include <string.h> /* for memcpy */
 
-typedef enum { Event_App_Owned,  Event_Freeable, Event_CM_Owned } event_pkg_contents;
+typedef enum { Event_App_Owned,
+	       Event_Freeable,
+	       Event_CM_Owned } event_pkg_contents;
 
 typedef struct _event_item {
     int ref_count;
@@ -29,14 +31,29 @@ typedef struct _event_item {
  * Copy event_item fields except ref_count to avoid TSan race.
  * ref_count is always set explicitly after the copy.
  */
-#define EVENT_ITEM_COPY_FIELDS(dst, src) \
-    memcpy((char*)(dst) + offsetof(event_item, event_encoded), \
-           (char*)(src) + offsetof(event_item, event_encoded), \
-           sizeof(event_item) - offsetof(event_item, event_encoded))
+#define EVENT_ITEM_COPY_FIELDS(dst, src)                        \
+    memcpy((char *)(dst) + offsetof(event_item, event_encoded), \
+	   (char *)(src) + offsetof(event_item, event_encoded), \
+	   sizeof(event_item) - offsetof(event_item, event_encoded))
 
-typedef enum { Action_NoAction = 0, Action_Bridge, Action_Thread_Bridge, Action_Terminal, Action_Filter, Action_Immediate, Action_Multi, Action_Decode, Action_Encode_to_Buffer, Action_Split, Action_Store, Action_Congestion, Action_Source } action_value;
+typedef enum { Action_NoAction = 0,
+	       Action_Bridge,
+	       Action_Thread_Bridge,
+	       Action_Terminal,
+	       Action_Filter,
+	       Action_Immediate,
+	       Action_Multi,
+	       Action_Decode,
+	       Action_Encode_to_Buffer,
+	       Action_Split,
+	       Action_Store,
+	       Action_Congestion,
+	       Action_Source } action_value;
 
-typedef enum {Immediate, Immediate_and_Multi, Bridge, Congestion} action_class;
+typedef enum { Immediate,
+	       Immediate_and_Multi,
+	       Bridge,
+	       Congestion } action_class;
 
 /*!
  * The prototype of a specific queued handler funcion.
@@ -46,11 +63,11 @@ typedef enum {Immediate, Immediate_and_Multi, Bridge, Congestion} action_class;
  * external so that EVPath's response to unknown data can be customized.
  * However, at the moment this is an internal interface.
  */
-struct queue_item;  /* forward decl */
+struct queue_item; /* forward decl */
 struct _queue;
-typedef int (*EVMultiHandlerFunc) (CManager cm, struct _queue *queue,
-				   struct queue_item *item, void *client_data,
-				   int out_count, int *out_stones);
+typedef int (*EVMultiHandlerFunc)(CManager cm, struct _queue *queue,
+				  struct queue_item *item, void *client_data,
+				  int out_count, int *out_stones);
 
 typedef struct bridge_action_struct {
     CMConnection conn;
@@ -119,8 +136,8 @@ typedef struct _storage_queue_ops {
 
 typedef struct _storage_queue {
     union {
-        void *data;
-        queue_struct queue;
+	void *data;
+	queue_struct queue;
     } u;
     struct _storage_queue_ops *ops;
 } storage_queue;
@@ -134,7 +151,10 @@ struct storage_proto_vals {
     storage_queue queue;
 };
 
-typedef enum {Accepts_All, Requires_Decoded, Requires_Contig_Encoded, Requires_Vector_Encoded} encode_state;
+typedef enum { Accepts_All,
+	       Requires_Decoded,
+	       Requires_Contig_Encoded,
+	       Requires_Vector_Encoded } encode_state;
 
 typedef struct _proto_action {
     action_value action_type;
@@ -146,32 +166,32 @@ typedef struct _proto_action {
 	thread_bridge_action_vals thr_bri;
 	decode_action_vals decode;
 	immediate_action_vals imm;
-        struct storage_proto_vals store;
-    }o;
+	struct storage_proto_vals store;
+    } o;
     encode_state data_state;
     attr_list attrs;
-    double event_length_sum;  /*in KBytes*/
+    double event_length_sum; /*in KBytes*/
 } proto_action;
 
 typedef struct response_cache_element {
     FMFormat reference_format;
     action_class stage;
-    action_value action_type;		/* if -1, no action */
+    action_value action_type; /* if -1, no action */
     int proto_action_id;
     int requires_decoded;
     union {
 	decode_action_vals decode;
 	immediate_cache_vals imm;
 	multi_cache_vals multi;
-    }o;
+    } o;
 } response_cache_element;
 
 typedef enum {
-    Stall_None      = 0,
-    Stall_Overload  = 1 << 0, /* too many queued messages */
-    Stall_Squelch   = 1 << 1, /* squelched by remote stone */
+    Stall_None = 0,
+    Stall_Overload = 1 << 0, /* too many queued messages */
+    Stall_Squelch = 1 << 1, /* squelched by remote stone */
     Stall_Requested = 1 << 2, /* requested explicitly (EVstall/unstall_stone) */
-    Stall_Upstream  = 1 << 3 /* upstream stalled while we were stalled; thus we need to make
+    Stall_Upstream = 1 << 3 /* upstream stalled while we were stalled; thus we need to make
                                  special considerations when unstalling */
 } stall_source;
 
@@ -209,7 +229,7 @@ typedef struct _stone {
     int squelch_depth;
     stall_callback *unstall_callbacks;
 } *stone_type;
-    
+
 #ifndef HAVE_COD_H
 struct _ecl_code_struct;
 typedef struct extern_entry {
@@ -298,35 +318,35 @@ extern int
 internal_path_submit(CManager cm, int local_path_id, event_item *event);
 extern void INT_EVsubmit(EVsource source, void *data, attr_list attrs);
 extern EVaction
-INT_EVassoc_raw_terminal_action(CManager cm, EVstone stone_num, 
+INT_EVassoc_raw_terminal_action(CManager cm, EVstone stone_num,
 				EVRawHandlerFunc handler,
 				void *client_data);
 extern int
 INT_EVsubmit_or_wait(EVsource source, void *data, attr_list attrs,
 		     EVSubmitCallbackFunc cb, void *user_data);
-extern int INT_EVsubmit_encoded_or_wait ( CManager cm, EVstone stone, void *data, int data_len, attr_list attrs, EVSubmitCallbackFunc cb, void *user_data );
+extern int INT_EVsubmit_encoded_or_wait(CManager cm, EVstone stone, void *data, int data_len, attr_list attrs, EVSubmitCallbackFunc cb, void *user_data);
 extern EVstone INT_EVcreate_bridge_action(CManager cm, attr_list contact_list, EVstone remote_stone);
 extern EVaction INT_EVassoc_thread_bridge_action(CManager cm, EVstone stone, CManager target_cm, EVstone target_stone);
 extern EVstone INT_EVcreate_thread_bridge_action(CManager cm, CManager target_cm, EVstone target_stone);
 extern EVstone INT_EVcreate_immediate_action(CManager cm, char *action_spec, EVstone *target_list);
 extern EVstone INT_EVcreate_split_action(CManager cm, EVstone *target_list);
-extern EVstone INT_EVcreate_terminal_action(CManager cm, FMStructDescList format_list, 
-					    EVSimpleHandlerFunc handler, 
+extern EVstone INT_EVcreate_terminal_action(CManager cm, FMStructDescList format_list,
+					    EVSimpleHandlerFunc handler,
 					    void *client_data);
-extern EVstone INT_EVcreate_auto_stone(CManager cm, int period_sec, 
-				       int period_usec, char *action_spec, 
+extern EVstone INT_EVcreate_auto_stone(CManager cm, int period_sec,
+				       int period_usec, char *action_spec,
 				       EVstone out_stone);
 extern EVstone INT_EVcreate_store_action(CManager cm, EVstone out_tsone, int store_limit);
 extern EVaction
 INT_EVassoc_mutated_multi_action(CManager cm, EVstone stone_id, EVaction act_num,
-				 EVMultiHandlerFunc func, void *client_data, 
+				 EVMultiHandlerFunc func, void *client_data,
 				 FMFormat *reference_formats, int_free_func free_func);
 extern EVaction
-INT_EVassoc_congestion_action(CManager cm, EVstone stone_num, 
+INT_EVassoc_congestion_action(CManager cm, EVstone stone_num,
 			      char *action_spec, void *client_data);
 
 extern EVevent_list extract_events_from_queue(CManager cm, queue_ptr que, EVevent_list list);
-extern event_item * get_free_event(event_path_data evp);
+extern event_item *get_free_event(event_path_data evp);
 extern void return_event(event_path_data evp, event_item *event);
 extern void cod_encode_event(CManager cm, event_item *event);
 extern event_item *cod_decode_event(CManager cm, int stone_num, int act_num, event_item *event);
@@ -336,7 +356,7 @@ extern void INT_EVstall_stone(CManager cm, EVstone stone_id);
 extern void INT_EVunstall_stone(CManager cm, EVstone stone_id);
 extern void REVPinit(CManager cm);
 extern int
-internal_write_event(CMConnection conn, CMFormat format, 
+internal_write_event(CMConnection conn, CMFormat format,
 		     void *remote_path_id, int path_len, event_item *event,
 		     attr_list attrs, size_t *event_len_p);
 extern EVaction
@@ -348,16 +368,16 @@ INT_EVassoc_conversion_action(CManager cm, int stone_id, int stage, FMFormat tar
 			      FMFormat incoming_format);
 extern void
 INT_EVaction_remove_split_target(CManager cm, EVstone stone, EVaction action,
-			  EVstone target_stone);
+				 EVstone target_stone);
 extern EVaction
-INT_EVassoc_bridge_action(CManager cm, EVstone stone, attr_list contact_list, 
+INT_EVassoc_bridge_action(CManager cm, EVstone stone, attr_list contact_list,
 			  EVstone remote_stone);
 extern EVaction
-INT_EVassoc_terminal_action(CManager cm, EVstone stone, FMStructDescList format_list, 
-			    EVSimpleHandlerFunc handler, void* client_data);
+INT_EVassoc_terminal_action(CManager cm, EVstone stone, FMStructDescList format_list,
+			    EVSimpleHandlerFunc handler, void *client_data);
 extern int
 INT_EVaction_add_split_target(CManager cm, EVstone stone, EVaction action,
-			  EVstone target_stone);
+			      EVstone target_stone);
 extern int
 INT_EVstone_add_split_target(CManager cm, EVstone stone, EVstone target_stone);
 
@@ -368,39 +388,39 @@ void
 INT_EVadd_dll_search_dir(char *path_string);
 
 extern int
-INT_EVaction_set_output(CManager cm, EVstone stone, EVaction action, 
-		    int output_index, EVstone output_stone);
+INT_EVaction_set_output(CManager cm, EVstone stone, EVaction action,
+			int output_index, EVstone output_stone);
 extern int
 INT_EVstone_set_output(CManager cm, EVstone stone, int output_index, EVstone output_stone);
 
 extern EVaction
-INT_EVassoc_filter_action(CManager cm, EVstone stone, 
-			  FMStructDescList incoming_format_list, 
+INT_EVassoc_filter_action(CManager cm, EVstone stone,
+			  FMStructDescList incoming_format_list,
 			  EVSimpleHandlerFunc handler, EVstone out_stone,
-			  void* client_data);
+			  void *client_data);
 extern void
-INT_EVenable_auto_stone(CManager cm, EVstone stone_num, int period_sec, 
-		    int period_usec);
+INT_EVenable_auto_stone(CManager cm, EVstone stone_num, int period_sec,
+			int period_usec);
 extern void
 INT_EVsubmit_general(EVsource source, void *data, EVFreeFunction free_func,
-		 attr_list attrs);
+		     attr_list attrs);
 extern void
 INT_EVsubmit_encoded(CManager cm, EVstone stone, void *data, size_t data_len, attr_list attrs);
 extern EVsource
 
 INT_EVcreate_submit_handle_free(CManager cm, EVstone stone, FMStructDescList data_format,
-			    EVFreeFunction free_func, void *client_data);
+				EVFreeFunction free_func, void *client_data);
 extern EVaction
-INT_EVassoc_multi_action(CManager cm, EVstone stone, char *queue_spec, 
-		      void *client_data);
+INT_EVassoc_multi_action(CManager cm, EVstone stone, char *queue_spec,
+			 void *client_data);
 extern EVaction
-INT_EVassoc_immediate_action(CManager cm, EVstone stone, char *queue_spec, 
-		      void *client_data);
+INT_EVassoc_immediate_action(CManager cm, EVstone stone, char *queue_spec,
+			     void *client_data);
 extern void INT_EVfree_stone(CManager cm, EVstone stone);
 extern EVstone INT_EValloc_stone(CManager cm);
 extern void INT_EVsend_stored(CManager cm, EVstone stone, EVaction action);
 extern void INT_EVclear_stored(CManager cm, EVstone stone, EVaction action);
-extern EVaction INT_EVassoc_store_action(CManager cm, EVstone stone, EVstone out_stone, int store_limit); 
+extern EVaction INT_EVassoc_store_action(CManager cm, EVstone stone, EVstone out_stone, int store_limit);
 extern EVaction INT_EVassoc_general_action(CManager cm, EVstone stone, char *action_spec, EVstone *target_list);
 extern EVaction
 INT_EVassoc_split_action(CManager cm, EVstone stone, EVstone *target_list);

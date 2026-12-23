@@ -5,7 +5,7 @@
 
 #include "ffs.h"
 #include "atl.h"
-#ifdef	__cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -15,8 +15,6 @@ extern "C" {
 #ifndef FALSE
 #define FALSE 0
 #endif
-
-
 
 
 struct _CManager;
@@ -57,8 +55,8 @@ typedef struct _CMTaskHandle *CMTaskHandle;
  * and a pointer to their locations.
  */
 typedef struct buf_entry {
-    size_t length;	/*!< length of the encoded buffer */
-    void *buffer;	/*!< base address of the encoded buffer */
+    size_t length; /*!< length of the encoded buffer */
+    void *buffer; /*!< base address of the encoded buffer */
 } *EVevent_list;
 
 /*!
@@ -78,10 +76,10 @@ typedef struct buf_entry {
  * was delivered with.  These are determined by the transport and may
  * include those specified in CMwrite_attr() when the data was written.
  */
-typedef void (*CMHandlerFunc) (CManager cm, 
-			       CMConnection conn,
-			       void *message, void *client_data,
-			       attr_list attrs);
+typedef void (*CMHandlerFunc)(CManager cm,
+			      CMConnection conn,
+			      void *message, void *client_data,
+			      attr_list attrs);
 
 /*!
  * The prototype for a CM polling handler (and others).
@@ -93,7 +91,7 @@ typedef void (*CMHandlerFunc) (CManager cm,
  * supplied in the CMadd_poll() call.  It is not interpreted by CM,
  * but instead can be used to maintain some application context.
  */
-typedef void (*CMPollFunc) (CManager cm, void *client_data);
+typedef void (*CMPollFunc)(CManager cm, void *client_data);
 
 /*!
  * The prototype for a CM connection close handler.
@@ -106,8 +104,8 @@ typedef void (*CMPollFunc) (CManager cm, void *client_data);
  * supplied in the CMregister_close_handler() call.  It is not interpreted 
  * by CM, but instead can be used to maintain some application context.
  */
-typedef void (*CMCloseHandlerFunc) (CManager cm, CMConnection conn,
-				    void *client_data);
+typedef void (*CMCloseHandlerFunc)(CManager cm, CMConnection conn,
+				   void *client_data);
 
 /*!
  * The prototype for a CM write possible callback.
@@ -120,9 +118,8 @@ typedef void (*CMCloseHandlerFunc) (CManager cm, CMConnection conn,
  * supplied in the CMregister_write_callback() call.  It is not interpreted 
  * by CM, but instead can be used to maintain some application context.
  */
-typedef void (*CMWriteCallbackFunc) (CManager cm, CMConnection conn,
-				     void *client_data);
-
+typedef void (*CMWriteCallbackFunc)(CManager cm, CMConnection conn,
+				    void *client_data);
 
 
 /*!
@@ -150,7 +147,7 @@ extern CManager CManager_create_control(char *control_module);
  * termination of any network handling thread.
  * \param cm The CManager to be shut down.
  */
-extern void CManager_close (CManager cm);
+extern void CManager_close(CManager cm);
 
 /*!
  * specify a numerical identifier to be used as part of a trace output filename
@@ -160,7 +157,7 @@ extern void CManager_close (CManager cm);
  *
  */
 /*NOLOCK*/
-extern void CMTrace_file_id (int ID);
+extern void CMTrace_file_id(int ID);
 
 /*!
  * fork a thread to handle the network input operations of a CM.
@@ -176,7 +173,7 @@ extern void CMTrace_file_id (int ID);
  * used), one of the gen_thread init routines should be called <b>before</b>
  * the call to CManager_create().  Otherwise bad things will happen.
  */
-extern int CMfork_comm_thread (CManager cm);
+extern int CMfork_comm_thread(CManager cm);
 
 /*!
  * Tell CM to listen for incoming network connections.
@@ -189,7 +186,7 @@ extern int CMfork_comm_thread (CManager cm);
  * \note The listening transports will add their contact information to the
  * list returned by CMget_contact_list().
  */
-extern int CMlisten (CManager cm);
+extern int CMlisten(CManager cm);
 
 /*!
  * Tell CM to listen for incoming network connections with 
@@ -216,7 +213,7 @@ extern int CMlisten (CManager cm);
  * - the <b>nnti</b> transport  - a multi-network RDMA transport.
  * - the <b>ib</b> transport - kind-of-functional InfiniBand transport.
  */
-extern int CMlisten_specific (CManager cm, attr_list listen_info);
+extern int CMlisten_specific(CManager cm, attr_list listen_info);
 
 /*!
  * get the contact information for this CM.
@@ -228,7 +225,7 @@ extern int CMlisten_specific (CManager cm, attr_list listen_info);
  * \return the contact list.
  */
 extern attr_list
-CMget_contact_list (CManager cm);
+CMget_contact_list(CManager cm);
 
 /*!
  * insert contact information into this CM.
@@ -240,7 +237,7 @@ CMget_contact_list (CManager cm);
  * \param attrs the information to add.
  */
 extern void
-CM_insert_contact_info (CManager cm, attr_list attrs);
+CM_insert_contact_info(CManager cm, attr_list attrs);
 
 /*!
  * get a specific subset of the contact information for this CM.
@@ -254,7 +251,7 @@ CM_insert_contact_info (CManager cm, attr_list attrs);
  * \return the contact list.
  */
 extern attr_list
-CMget_specific_contact_list (CManager cm, attr_list attrs);
+CMget_specific_contact_list(CManager cm, attr_list attrs);
 
 /*!
  * get a thread-owned version of a shared attribute list in a thread-safe way
@@ -278,7 +275,7 @@ CMderef_and_copy_list(CManager cm, attr_list attrs);
  * information in the cm. 0 otherwise.
  */
 extern int
-CMcontact_self_check (CManager cm, attr_list attrs);
+CMcontact_self_check(CManager cm, attr_list attrs);
 
 /*!
  * acquire a (possibly existing) connection to another CM process.
@@ -295,7 +292,7 @@ CMcontact_self_check (CManager cm, attr_list attrs);
  * performed using the contact list and its result value is returned.
  */
 extern CMConnection
-CMget_conn (CManager cm, attr_list contact_list);
+CMget_conn(CManager cm, attr_list contact_list);
 
 /*!
  * initiate connection to another CM process.
@@ -313,7 +310,7 @@ CMget_conn (CManager cm, attr_list contact_list);
  * succeeds will attempt to initiate a connection using only that transport.
  */
 extern CMConnection
-CMinitiate_conn (CManager cm, attr_list contact_list);
+CMinitiate_conn(CManager cm, attr_list contact_list);
 
 /*!
  * kill and potentially deallocate a connection.
@@ -330,7 +327,7 @@ CMinitiate_conn (CManager cm, attr_list contact_list);
  * with connections that are passively created (accepted through CMlisten()).
 */
 extern void
-CMConnection_close (CMConnection conn);
+CMConnection_close(CMConnection conn);
 
 /*!
  * manually increment the reference count of a connection.
@@ -341,7 +338,7 @@ CMConnection_close (CMConnection conn);
  * have closed it.
 */
 extern void
-CMConnection_add_reference (CMConnection conn);
+CMConnection_add_reference(CMConnection conn);
 
 /*!
  * manually decrement the reference count of a connection.
@@ -352,7 +349,7 @@ CMConnection_add_reference (CMConnection conn);
  * have closed it.
 */
 extern void
-CMConnection_dereference (CMConnection conn);
+CMConnection_dereference(CMConnection conn);
 
 /*!
  * register a function to be called when a connection is closed.
@@ -365,17 +362,17 @@ CMConnection_dereference (CMConnection conn);
  * registrations overwrite each other.
  */
 extern void
-CMconn_register_close_handler (CMConnection conn, 
-			       CMCloseHandlerFunc func, 
-			       void *client_data);
+CMconn_register_close_handler(CMConnection conn,
+			      CMCloseHandlerFunc func,
+			      void *client_data);
 /*!
  * return the list of attributes associated with a connection.
  *
  * \param conn the connection for which to return the attributes.
  * \return an attr_list value containing connection attributes.
  */
-extern attr_list 
-CMConnection_get_attrs (CMConnection conn);
+extern attr_list
+CMConnection_get_attrs(CMConnection conn);
 
 /*!
  * modify the characteristics of a connection.
@@ -385,7 +382,7 @@ CMConnection_get_attrs (CMConnection conn);
  * \return a true/false failure value.
  */
 extern int
-CMConnection_set_character (CMConnection conn, attr_list attrs);
+CMConnection_set_character(CMConnection conn, attr_list attrs);
 
 /*!
  * return connection 'i' associated with a CM value.
@@ -395,7 +392,7 @@ CMConnection_set_character (CMConnection conn, attr_list attrs);
  * \return a CMConnection value associated with connection 'i'
  */
 extern CMConnection
-CMget_indexed_conn (CManager cm, int i);
+CMget_indexed_conn(CManager cm, int i);
 
 /*!
  * register a format with CM.
@@ -410,7 +407,7 @@ CMget_indexed_conn (CManager cm, int i);
  * handler for incoming messages.
  */
 extern CMFormat
-CMregister_format (CManager cm, FMStructDescList format_list);
+CMregister_format(CManager cm, FMStructDescList format_list);
 
 /*!
  * register a simple (no internal structures) format with CM.
@@ -428,7 +425,7 @@ CMregister_format (CManager cm, FMStructDescList format_list);
  * struct_size and the opt_info specified as NULL.
  */
 extern CMFormat
-CMregister_simple_format (CManager cm, char *format_name, FMFieldList field_list, int struct_size);
+CMregister_simple_format(CManager cm, char *format_name, FMFieldList field_list, int struct_size);
 
 /*!
  * lookup the CMFormat associated with a particular FMStructDescList
@@ -452,7 +449,7 @@ CMregister_simple_format (CManager cm, char *format_name, FMFieldList field_list
  * guarantee that all field lists used to register formats have a unique
  * address. 
  */
-extern CMFormat CMlookup_format (CManager cm, FMStructDescList format_list);
+extern CMFormat CMlookup_format(CManager cm, FMStructDescList format_list);
 
 /*!
  * return the FMContext value used by a CM.
@@ -477,7 +474,7 @@ extern FMContext CMget_FMcontext(CManager cm);
  * passed for the attrs parameter.
  */
 extern int
-CMwrite (CMConnection conn, CMFormat format, void *data);
+CMwrite(CMConnection conn, CMFormat format, void *data);
 
 /*!
  * send a message on a connection with particular attributes.
@@ -499,8 +496,8 @@ CMwrite (CMConnection conn, CMFormat format, void *data);
  * equivalent to CMwrite().
  */
 extern int
-CMwrite_attr (CMConnection conn, CMFormat format, void *data, 
-	      attr_list attrs);
+CMwrite_attr(CMConnection conn, CMFormat format, void *data,
+	     attr_list attrs);
 
 /*!
  * register a function to be called when message matching a particular 
@@ -512,8 +509,8 @@ CMwrite_attr (CMConnection conn, CMFormat format, void *data,
  * when it is called.
  */
 extern void
-CMregister_handler (CMFormat format, CMHandlerFunc handler, 
-		    void *client_data);
+CMregister_handler(CMFormat format, CMHandlerFunc handler,
+		   void *client_data);
 
 /*!
  * register a function to be called when a write is again possible on a particular CMconnection.
@@ -526,9 +523,9 @@ CMregister_handler (CMFormat format, CMHandlerFunc handler,
  * 
  */
 extern void
-CMregister_write_callback (CMConnection conn, 
-			   CMWriteCallbackFunc handler,
-			   void *client_data);
+CMregister_write_callback(CMConnection conn,
+			  CMWriteCallbackFunc handler,
+			  void *client_data);
 
 /*!
  * test whether a write to a particular connection would block
@@ -546,7 +543,7 @@ CMregister_write_callback (CMConnection conn,
  * again FALSE).)
  */
 extern int
-CMConnection_write_would_block (CMConnection conn);
+CMConnection_write_would_block(CMConnection conn);
 
 /*!
  * assume control over a incoming buffer of data.
@@ -565,7 +562,7 @@ CMConnection_write_would_block (CMConnection conn);
  * the CMHandlerFunc).
  * \return NULL on error, otherwise returns the data parameter. 
 */
-extern void *CMtake_buffer (CManager cm, void *data);
+extern void *CMtake_buffer(CManager cm, void *data);
 
 /*!
  * return a buffer of incoming data.
@@ -576,7 +573,7 @@ extern void *CMtake_buffer (CManager cm, void *data);
  * \param data The base address of the data (I.E. same value that was passed
  * to CMtake_buffer().
 */
-extern void CMreturn_buffer (CManager cm, void *data);
+extern void CMreturn_buffer(CManager cm, void *data);
 
 #include "cm_transport.h"
 /*!
@@ -589,8 +586,8 @@ extern void CMreturn_buffer (CManager cm, void *data);
  * \return 0 if the message was completely handled.  
  *   Otherwise return the number of additional bytes necessary.
  */
-typedef int (*CMNonCMHandler) (CMConnection conn, CMTransport transport,
-			       char *buffer, size_t length);
+typedef int (*CMNonCMHandler)(CMConnection conn, CMTransport transport,
+			      char *buffer, size_t length);
 
 /*!
  * register a handler for raw (non-CM) messages.
@@ -612,17 +609,17 @@ typedef int (*CMNonCMHandler) (CMConnection conn, CMTransport transport,
  */
 /*NOLOCK*/
 extern void
-CMregister_non_CM_message_handler (int header, CMNonCMHandler handler);
+CMregister_non_CM_message_handler(int header, CMNonCMHandler handler);
 
 /*!
  * register a handler for CM messages that don't match registered handlers.
  *
  */
-typedef void (*CMUnregCMHandler) (CMConnection conn, char *format_name);
+typedef void (*CMUnregCMHandler)(CMConnection conn, char *format_name);
 
 /*NOLOCK*/
 extern void
-CMregister_invalid_message_handler (CManager cm, CMUnregCMHandler handler);
+CMregister_invalid_message_handler(CManager cm, CMUnregCMHandler handler);
 
 /*!
  * return the pointer to the static transport services structure.
@@ -634,9 +631,9 @@ CMregister_invalid_message_handler (CManager cm, CMUnregCMHandler handler);
  */
 /*NOLOCK*/
 extern CMtrans_services
-CMget_static_trans_services ();
+CMget_static_trans_services();
 
-  /*!
+/*!
    * return the pointer to a CMConnection's transport data.
    *
    * Think of this structure as the cross-product of a transport and CMConnection.
@@ -644,8 +641,8 @@ CMget_static_trans_services ();
    *
    * \return returns the pointer to the transport data structure.
    */
-extern void*
-CMget_transport_data (CMConnection conn);
+extern void *
+CMget_transport_data(CMConnection conn);
 
 /*!
  * add a task (function) to be executed occasionally.
@@ -658,7 +655,7 @@ CMget_transport_data (CMConnection conn);
  * once per call to CMpoll_network() if that function is used.
  */
 extern void
-CMadd_poll (CManager cm, CMPollFunc func, void *client_data);
+CMadd_poll(CManager cm, CMPollFunc func, void *client_data);
 
 /*!
  * add a task (function) to be executed with a specified periodicity.
@@ -680,8 +677,8 @@ CMadd_poll (CManager cm, CMPollFunc func, void *client_data);
  * executed). 
  */
 extern CMTaskHandle
-CMadd_periodic_task (CManager cm, int period_sec, int period_usec, 
-		     CMPollFunc func, void *client_data);
+CMadd_periodic_task(CManager cm, int period_sec, int period_usec,
+		    CMPollFunc func, void *client_data);
 
 /*!
  * add a task (function) to be executed at a later time.
@@ -701,8 +698,8 @@ CMadd_periodic_task (CManager cm, int period_sec, int period_usec,
  * when the first opportunity arises after it is scheduled.  
  */
 extern CMTaskHandle
-CMadd_delayed_task (CManager cm, int secs, int usecs, CMPollFunc func,
-		    void *client_data);
+CMadd_delayed_task(CManager cm, int secs, int usecs, CMPollFunc func,
+		   void *client_data);
 
 /*!
  * remove a registered periodic or delayed task.
@@ -710,7 +707,7 @@ CMadd_delayed_task (CManager cm, int secs, int usecs, CMPollFunc func,
  * \param handle The handle to the task to remove.
  */
 extern void
-CMremove_task (CMTaskHandle handle);
+CMremove_task(CMTaskHandle handle);
 
 /*!
  * add a task (function) to be called when the CM is shut down.
@@ -725,7 +722,7 @@ CMremove_task (CMTaskHandle handle);
  * in the order registered.  There is currently no API for removing them.
  */
 extern void
-CMadd_shutdown_task (CManager cm, CMPollFunc func, void *client_data, int task_type);
+CMadd_shutdown_task(CManager cm, CMPollFunc func, void *client_data, int task_type);
 
 /*!
  * task type for CMadd_shutdown_task.  NO_TASK is used internally 
@@ -752,8 +749,8 @@ CMadd_shutdown_task (CManager cm, CMPollFunc func, void *client_data, int task_t
  * \deprecated Use CMadd_periodic_task().
  */
 extern CMTaskHandle
-CMadd_periodic (CManager cm, long period, CMPollFunc func,
-		void *client_data);
+CMadd_periodic(CManager cm, long period, CMPollFunc func,
+	       void *client_data);
 
 /*!
  * remove a registered periodic task.
@@ -762,7 +759,7 @@ CMadd_periodic (CManager cm, long period, CMPollFunc func,
  * \deprecated Use CMremove_task()
  */
 extern void
-CMremove_periodic (CMTaskHandle handle);
+CMremove_periodic(CMTaskHandle handle);
 
 /*!
  * sleep for a given number of seconds.
@@ -777,7 +774,7 @@ CMremove_periodic (CMTaskHandle handle);
  * \param secs The number of seconds for which to sleep.
  */
 extern void
-CMsleep (CManager cm, int secs);
+CMsleep(CManager cm, int secs);
 
 /*!
  * sleep for a given number of microseconds.
@@ -792,7 +789,7 @@ CMsleep (CManager cm, int secs);
  * \param usecs The number of microseconds for which to sleep.
  */
 extern void
-CMusleep (CManager cm, int usecs);
+CMusleep(CManager cm, int usecs);
 
 /*!
  * handle one round of network events
@@ -806,8 +803,7 @@ CMusleep (CManager cm, int usecs);
  * \note Not all pending messages will be handled, but generally one message
  * will be handled for each connection upon which input is pending.
  */
-extern 
-void CMpoll_network (CManager cm);
+extern void CMpoll_network(CManager cm);
 
 /*!
  * handle network events until shutdown.
@@ -818,8 +814,7 @@ void CMpoll_network (CManager cm);
  * a connection request or message arrival. The routine CMrun_network()
  * essentially handles network events until the CManager is shutdown.
  */
-extern 
-void CMrun_network (CManager cm);
+extern void CMrun_network(CManager cm);
 
 /*!
  * The prototype for a CM select handling function.
@@ -829,7 +824,7 @@ void CMrun_network (CManager cm);
  * \param param1 is the value specified as param1 in the CM_fd_add_select() call.
  * \param param2 is the value specified as param2 in the CM_fd_add_select() call.
  */
-typedef void (*select_func) (void *param1, void*param2);
+typedef void (*select_func)(void *param1, void *param2);
 
 /*!
  * Register an application routine to be called with a particular 
@@ -842,8 +837,8 @@ typedef void (*select_func) (void *param1, void*param2);
  * \param param2 The value to be passed as param2 to the handler_func.
  */
 extern void
-CM_fd_add_select (CManager cm, SOCKET fd, select_func handler_func,
-		  void *param1, void *param2);
+CM_fd_add_select(CManager cm, SOCKET fd, select_func handler_func,
+		 void *param1, void *param2);
 
 /*!
  * allocate a new CM condition value.
@@ -865,7 +860,7 @@ CM_fd_add_select (CManager cm, SOCKET fd, select_func handler_func,
  * then that connection should be specified as the dep parameter in this
  * call.  If there is no such reliance, dep can be NULL.
  */
-extern int CMCondition_get (CManager cm, CMConnection dep);
+extern int CMCondition_get(CManager cm, CMConnection dep);
 
 /*!
  * wait for a CM condition value.
@@ -890,7 +885,7 @@ extern int CMCondition_get (CManager cm, CMConnection dep);
  * CMCondition_wait() and should not be used in any subsequent call
  * (including calls to CMCondition_get_client_data(), etc.).
  */
-extern int CMCondition_wait (CManager cm, int condition);
+extern int CMCondition_wait(CManager cm, int condition);
 
 /*!
  * signal a CM condition value.
@@ -903,7 +898,7 @@ extern int CMCondition_wait (CManager cm, int condition);
  * satisfy a particular condition variable has occurred and any waiting
  * thread should awaken.
  */
-extern void CMCondition_signal (CManager cm, int condition);
+extern void CMCondition_signal(CManager cm, int condition);
 
 /*!
  * set the client_data associated with a condition value.
@@ -927,8 +922,8 @@ extern void CMCondition_signal (CManager cm, int condition);
  * the request to ensure that the response doesn't arrive before the client
  * data is set.
  */
-extern void CMCondition_set_client_data (CManager cm, int condition,
-				       void *client_data);
+extern void CMCondition_set_client_data(CManager cm, int condition,
+					void *client_data);
 /*!
  * get the client_data associated with a condition value.
  *
@@ -947,7 +942,7 @@ extern void CMCondition_set_client_data (CManager cm, int condition,
  * condition value is considered 'free'd upon return from CMCondition_wait()
  * and should not be used in any subsequent call.
  */
-extern void *CMCondition_get_client_data (CManager cm, int condition);
+extern void *CMCondition_get_client_data(CManager cm, int condition);
 
 /*!
  * test whether or not a particular condition has been signaled.
@@ -961,7 +956,7 @@ extern void *CMCondition_get_client_data (CManager cm, int condition);
  * \warning This call should not be used on a condition after
  * a CMCondition_wait() has been performed.
  */
-extern int CMCondition_has_signaled (CManager cm, int condition);
+extern int CMCondition_has_signaled(CManager cm, int condition);
 /*!
  * test whether or not a particular condition has failed.
  *
@@ -974,7 +969,7 @@ extern int CMCondition_has_signaled (CManager cm, int condition);
  * \warning This call should not be used on a condition after
  * a CMCondition_wait() has been performed.
  */
-extern int CMCondition_has_failed (CManager cm, int condition);
+extern int CMCondition_has_failed(CManager cm, int condition);
 
 /** @defgroup malloc CM memory allocation functions
  *
@@ -992,7 +987,7 @@ extern int CMCondition_has_failed (CManager cm, int condition);
  * \return a pointer to the new block
  */
 /*NOLOCK*/
-extern void* CMrealloc (void *ptr, long size);
+extern void *CMrealloc(void *ptr, long size);
 /*!
  * allocate a chunk of memory
  *
@@ -1000,14 +995,14 @@ extern void* CMrealloc (void *ptr, long size);
  * \return a pointer to the new block
  */
 /*NOLOCK*/
-extern void* CMmalloc (long size);
+extern void *CMmalloc(long size);
 /*!
  * free a chunk of memory
  *
  * \param ptr the memory to free
  */
 /*NOLOCK*/
-extern void CMfree (void *ptr);
+extern void CMfree(void *ptr);
 
 /** @defgroup perf Performance-query functions
  * These functions intrusively test the characteristics of a connection,
@@ -1032,8 +1027,8 @@ extern void CMfree (void *ptr);
  * time required for each.  The return value is the average of these final
  * operations. 
 */
-extern long CMprobe_latency (CMConnection conn, long msg_size,
-				  attr_list attrs);
+extern long CMprobe_latency(CMConnection conn, long msg_size,
+			    attr_list attrs);
 
 /*!
  * Probe the available bandwidth on a particular connection by sending a
@@ -1051,7 +1046,7 @@ extern long CMprobe_latency (CMConnection conn, long msg_size,
  * That is, CMprobe_bandwidth sends about 100Kbytes of data.
 */
 extern double
-CMprobe_bandwidth (CMConnection conn, long size, attr_list attrs);
+CMprobe_bandwidth(CMConnection conn, long size, attr_list attrs);
 
 /*!
  * Probe the available bandwidth on a particular connection by sending several streams
@@ -1069,7 +1064,7 @@ CMprobe_bandwidth (CMConnection conn, long size, attr_list attrs);
  * That is, CMprobe_bandwidth sends about 100Kbytes of data.
 */
 extern double
-CMregressive_probe_bandwidth (CMConnection conn, long size, attr_list attrs);
+CMregressive_probe_bandwidth(CMConnection conn, long size, attr_list attrs);
 
 /*@}*/
 /*!
@@ -1143,8 +1138,8 @@ typedef struct _EVSource *EVsource;
  * \param client_data This value is the same client_data value that was
  * supplied in the call.
  */
-typedef void (*EVSubmitCallbackFunc) (CManager cm, EVstone target, 
-					  void *client_data);
+typedef void (*EVSubmitCallbackFunc)(CManager cm, EVstone target,
+				     void *client_data);
 
 /*!
  * The prototype for an EVPath terminal handler function.
@@ -1162,8 +1157,8 @@ typedef void (*EVSubmitCallbackFunc) (CManager cm, EVstone target,
  * was delivered with.  These are determined by the transport and may
  * include those specified in CMwrite_attr() when the data was written.
  */
-typedef int (*EVSimpleHandlerFunc) (CManager cm, void *message, void *client_data,
-				    attr_list attrs);
+typedef int (*EVSimpleHandlerFunc)(CManager cm, void *message, void *client_data,
+				   attr_list attrs);
 
 /*!
  * The prototype for an EVPath raw terminal handler function.
@@ -1182,8 +1177,8 @@ typedef int (*EVSimpleHandlerFunc) (CManager cm, void *message, void *client_dat
  * was delivered with.  These are determined by the transport and may
  * include those specified in CMwrite_attr() when the data was written.
  */
-typedef int (*EVRawHandlerFunc) (CManager cm, void *message, size_t msg_len, void *client_data,
-				 attr_list attrs);
+typedef int (*EVRawHandlerFunc)(CManager cm, void *message, size_t msg_len, void *client_data,
+				attr_list attrs);
 
 /*!
  * The prototype for a EVPath bridge stone close handler.
@@ -1197,7 +1192,7 @@ typedef int (*EVRawHandlerFunc) (CManager cm, void *message, size_t msg_len, voi
  * supplied in the EVregister_close_handler() call.  It is not interpreted 
  * by CM, but instead can be used to maintain some application context.
  */
-typedef void (*EVStoneCloseHandlerFunc) (CManager cm, CMConnection conn, int stone, void *client_data);
+typedef void (*EVStoneCloseHandlerFunc)(CManager cm, CMConnection conn, int stone, void *client_data);
 
 struct _event_item;
 
@@ -1248,8 +1243,8 @@ EVfree_stone(CManager cm, EVstone stone);
  */
 /*REMOTE*/
 extern EVaction
-EVassoc_terminal_action(CManager cm, EVstone stone, FMStructDescList format_list, 
-			EVSimpleHandlerFunc handler, void* client_data);
+EVassoc_terminal_action(CManager cm, EVstone stone, FMStructDescList format_list,
+			EVSimpleHandlerFunc handler, void *client_data);
 
 /*!
  * Associate a raw terminal action (sink) with a stone.
@@ -1269,8 +1264,8 @@ EVassoc_terminal_action(CManager cm, EVstone stone, FMStructDescList format_list
  * in subsequent calls to modify or remove the action.
  */
 extern EVaction
-EVassoc_raw_terminal_action(CManager cm, EVstone stone, 
-			    EVRawHandlerFunc handler, void* client_data);
+EVassoc_raw_terminal_action(CManager cm, EVstone stone,
+			    EVRawHandlerFunc handler, void *client_data);
 
 /*!
  * Associate a terminal action (sink) with a new stone.
@@ -1293,8 +1288,8 @@ EVassoc_raw_terminal_action(CManager cm, EVstone stone,
  */
 /*REMOTE*/
 extern EVstone
-EVcreate_terminal_action(CManager cm, FMStructDescList format_list, 
-			EVSimpleHandlerFunc handler, void* client_data);
+EVcreate_terminal_action(CManager cm, FMStructDescList format_list,
+			 EVSimpleHandlerFunc handler, void *client_data);
 
 /*!
  * Associate a multiple-event action with a stone.
@@ -1321,7 +1316,7 @@ EVcreate_terminal_action(CManager cm, FMStructDescList format_list,
  */
 /*REMOTE*/
 extern EVaction
-EVassoc_multi_action(CManager cm, EVstone stone, char *action_spec, 
+EVassoc_multi_action(CManager cm, EVstone stone, char *action_spec,
 		     void *client_data);
 
 /*!
@@ -1345,8 +1340,8 @@ EVassoc_multi_action(CManager cm, EVstone stone, char *action_spec,
  */
 /*REMOTE*/
 extern EVaction
-EVassoc_immediate_action(CManager cm, EVstone stone, char *action_spec, 
-		      void *client_data);
+EVassoc_immediate_action(CManager cm, EVstone stone, char *action_spec,
+			 void *client_data);
 
 /*!
  * Associate an immediate non-terminal action with a new stone.
@@ -1398,7 +1393,7 @@ EVcreate_immediate_action(CManager cm, char *action_spec, EVstone *target_list);
  */
 /*REMOTE*/
 extern int
-EVaction_set_output(CManager cm, EVstone stone, EVaction action, 
+EVaction_set_output(CManager cm, EVstone stone, EVaction action,
 		    int output_index, EVstone target_stone);
 
 /*!
@@ -1444,10 +1439,10 @@ EVstone_set_output(CManager cm, EVstone stone, int output_index, EVstone target_
  */
 /*REMOTE*/
 extern EVaction
-EVassoc_filter_action(CManager cm, EVstone stone, 
-		      FMStructDescList incoming_format_list, 
+EVassoc_filter_action(CManager cm, EVstone stone,
+		      FMStructDescList incoming_format_list,
 		      EVSimpleHandlerFunc handler, EVstone out_stone,
-		      void* client_data);
+		      void *client_data);
 
 /*!
  * Associate a bridge action with a stone.
@@ -1474,7 +1469,7 @@ EVassoc_filter_action(CManager cm, EVstone stone,
  */
 /*REMOTE*/
 extern EVaction
-EVassoc_bridge_action(CManager cm, EVstone stone, attr_list contact_list, 
+EVassoc_bridge_action(CManager cm, EVstone stone, attr_list contact_list,
 		      EVstone remote_stone);
 
 /*!
@@ -1503,7 +1498,7 @@ EVassoc_bridge_action(CManager cm, EVstone stone, attr_list contact_list,
  */
 /*REMOTE*/
 extern EVstone
-EVcreate_bridge_action(CManager cm, attr_list contact_list, 
+EVcreate_bridge_action(CManager cm, attr_list contact_list,
 		       EVstone remote_stone);
 
 /*!
@@ -1625,7 +1620,7 @@ EVaction_add_split_target(CManager cm, EVstone stone, EVaction action,
 /*REMOTE*/
 extern void
 EVaction_remove_split_target(CManager cm, EVstone stone, EVaction action,
-			  EVstone target_stone);
+			     EVstone target_stone);
 
 /*!
  * Add a particular target to any split action associated with a stone.
@@ -1675,7 +1670,7 @@ EVstone_remove_split_target(CManager cm, EVstone stone, EVstone target_stone);
  */
 extern EVaction
 EVassoc_congestion_action(CManager cm, EVstone stone, char *action_spec,
-			  void* client_data);
+			  void *client_data);
 
 /*!
  * Create a new storage stone.
@@ -1723,9 +1718,9 @@ EVcreate_stone_action(CManager cm, char *action_spec);
  * \return The number of the newly created action.
  */
 /*REMOTE*/
-extern EVaction 
+extern EVaction
 EVassoc_store_action(CManager cm, EVstone stone_num, EVstone out_stone,
-                        int store_limit);
+		     int store_limit);
 
 /*!
  * Clear the contents stored in the specified storage action.
@@ -1757,8 +1752,8 @@ EVsend_stored(CManager cm, EVstone stone_num, EVaction action_num);
  * \param action_num The action created (return value of EVassoc_store_action())
  * \return Number of events stored
  */
-extern int 
-EVstore_count(CManager cm, EVstone stone_num, EVaction action_num); 
+extern int
+EVstore_count(CManager cm, EVstone stone_num, EVaction action_num);
 
 /*!
  * Return whether we are sending from this storage stone.
@@ -1779,7 +1774,7 @@ EVstore_is_sending(CManager cm, EVstone stone_num, EVaction action_num);
  * \param action_num The action created
  */
 extern void
-EVstore_start_send(CManager cm, EVstone stone_num, EVaction action_num); 
+EVstore_start_send(CManager cm, EVstone stone_num, EVaction action_num);
 
 /*!
  * Set the maximum number of items stored in a storage stone,
@@ -1793,7 +1788,7 @@ EVstore_start_send(CManager cm, EVstone stone_num, EVaction action_num);
  */
 extern void
 EVset_store_limit(CManager cm, EVstone stone_num, EVaction action_num,
-    int store_limit);
+		  int store_limit);
 
 /*!
  * Create a submission handle (EVsource).
@@ -1838,7 +1833,7 @@ EVfree_source(EVsource source);
  * the same client_data value that was specified in the
  * EVcreate_submit_handle_free() call.
  */
-typedef void (*EVFreeFunction) (void *event_data, void *client_data);
+typedef void (*EVFreeFunction)(void *event_data, void *client_data);
 
 /*!
  * Create a submission handle (EVsource), specifying a free function for the
@@ -1964,7 +1959,7 @@ EVtransfer_events(CManager cm, EVstone src_stone, EVstone dest_stone);
  * \return 0 on error, 1 on success;
 */
 extern int
-EVtake_event_buffer (CManager cm, void *event);
+EVtake_event_buffer(CManager cm, void *event);
 
 /*!
  * Return a buffer of incoming data.
@@ -1976,7 +1971,7 @@ EVtake_event_buffer (CManager cm, void *event);
  * to EVtake_event_buffer().
 */
 extern void
-EVreturn_event_buffer (CManager cm, void *event);
+EVreturn_event_buffer(CManager cm, void *event);
 
 /*!
  * return the FFSDataHandle associated with an EVsource handle.
@@ -2002,7 +1997,7 @@ EVget_src_ref_format(EVsource source);
  */
 /*REMOTE*/
 extern void
-EVenable_auto_stone(CManager cm, EVstone stone_num, int period_sec, 
+EVenable_auto_stone(CManager cm, EVstone stone_num, int period_sec,
 		    int period_usec);
 
 /*!
@@ -2022,7 +2017,7 @@ EVenable_auto_stone(CManager cm, EVstone stone_num, int period_sec,
  */
 /*REMOTE*/
 extern EVstone
-EVcreate_auto_stone(CManager cm, int period_sec, int period_usec, 
+EVcreate_auto_stone(CManager cm, int period_sec, int period_usec,
 		    char *action_spec, EVstone out_stone);
 
 
@@ -2052,7 +2047,7 @@ EVstall_stone(CManager cm, EVstone stone_id);
  */
 /*REMOTE*/
 extern void
-EVunstall_stone(CManager cm, EVstone stone_id); 
+EVunstall_stone(CManager cm, EVstone stone_id);
 
 /*!
  * If the stone pointed to by the source handle is not stalled, submit normally
@@ -2079,7 +2074,7 @@ EVsubmit_or_wait(EVsource source, void *data, attr_list attrs, EVSubmitCallbackF
  */
 extern int
 EVsubmit_encoded_or_wait(CManager cm, EVstone stone, void *data, int data_len, attr_list attrs,
-                            EVSubmitCallbackFunc cb, void *user_data);
+			 EVSubmitCallbackFunc cb, void *user_data);
 
 /*!
  * Cause a stone to suspend operation
@@ -2092,7 +2087,7 @@ EVsubmit_encoded_or_wait(CManager cm, EVstone stone, void *data, int data_len, a
  * \param cm The CManager in which the stone is registered
  * \param stone_id The stone which is to be frozen
  * \return Returns 1 on success, 0 on failure
- */ 
+ */
 /*REMOTE*/
 extern int
 EVfreeze_stone(CManager cm, EVstone stone_id);
@@ -2106,7 +2101,7 @@ EVfreeze_stone(CManager cm, EVstone stone_id);
  * \param cm The CManager in which the stone is registered
  * \param stone_id The stone to unfreeze
  * \return Returns 1 on success, 0 on failure
- */ 
+ */
 /*REMOTE*/
 extern int
 EVunfreeze_stone(CManager cm, EVstone stone_id);
@@ -2198,7 +2193,7 @@ EVset_attr_list(CManager cm, EVstone stone_id, attr_list list);
  * \param cm The CManager in which the stone is registered
  * \param stone_id The stone which is to be destroyed
  * \return Returns 1 on success, 0 on failure
- */ 
+ */
 /*REMOTE*/
 extern int
 EVdestroy_stone(CManager cm, EVstone stone_id);
@@ -2270,7 +2265,7 @@ create_multityped_action_spec(FMStructDescList *input_format_lists, char *functi
  * You must include cod.h for this routine to be visible.
  */
 extern void
-EVadd_standard_routines(CManager cm, char *extern_string, 
+EVadd_standard_routines(CManager cm, char *extern_string,
 			cod_extern_entry *externs);
 #endif
 
@@ -2310,7 +2305,7 @@ EVregister_close_handler(CManager cm, EVStoneCloseHandlerFunc handler, void *cli
  * \param stone_num  The stone to dump.
  */
 void
-EVdump_stone(CManager cm,  EVstone stone_num);
+EVdump_stone(CManager cm, EVstone stone_num);
 
 /*!
  * The prototype of a specific immediate handler function.
@@ -2320,9 +2315,9 @@ EVdump_stone(CManager cm,  EVstone stone_num);
  * external so that EVPath's response to unknown data can be customized.
  * However, at the moment this is an internal interface.
  */
-typedef int (*EVImmediateHandlerFunc) (CManager cm, struct _event_item *event, 
-				       void *client_data, attr_list attrs, 
-				       int out_count, int *out_stones);
+typedef int (*EVImmediateHandlerFunc)(CManager cm, struct _event_item *event,
+				      void *client_data, attr_list attrs,
+				      int out_count, int *out_stones);
 /*!
  * Associate a conversion action.
  *
@@ -2406,7 +2401,7 @@ extern void
 CMadd_stone_to_global_lookup(CManager cm, int stone_num, int global_stone_num);
 /* @}*/
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 }
 #endif
 

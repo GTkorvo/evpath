@@ -60,17 +60,16 @@
 #define SOCKET_ERROR -1
 #endif
 
-#if defined (__INTEL_COMPILER)
-#pragma warning (disable: 869)
-#pragma warning (disable: 310)
-#pragma warning (disable: 1418)
-#pragma warning (disable: 180)
-#pragma warning (disable: 2259)
-#pragma warning (disable: 177)
+#if defined(__INTEL_COMPILER)
+#pragma warning(disable : 869)
+#pragma warning(disable : 310)
+#pragma warning(disable : 1418)
+#pragma warning(disable : 180)
+#pragma warning(disable : 2259)
+#pragma warning(disable : 177)
 #endif
 
-typedef struct func_list_item
-{
+typedef struct func_list_item {
     select_list_func func;
     void *arg1;
     void *arg2;
@@ -78,8 +77,7 @@ typedef struct func_list_item
 
 typedef struct socket_data_map_entry *socket_data_map_ptr;
 
-typedef struct udt4_transport_data
-{
+typedef struct udt4_transport_data {
     CManager cm;
     char *hostname;
     int listen_port;
@@ -91,8 +89,7 @@ typedef struct udt4_transport_data
     socket_data_map_ptr map;
 } *udt4_transport_data_ptr;
 
-typedef struct udt4_connection_data
-{
+typedef struct udt4_connection_data {
     int remote_IP;
     int remote_contact_port;
     UDTSOCKET udtsock;
@@ -102,8 +99,7 @@ typedef struct udt4_connection_data
     int read_buffer_len;
 } *udt4_conn_data_ptr;
 
-struct socket_data_map_entry
-{
+struct socket_data_map_entry {
     UDTSOCKET udtsock;
     udt4_conn_data_ptr ucd;
 };
@@ -129,8 +125,16 @@ static atom_t CM_IP_PORT = -1;
 static atom_t CM_IP_HOSTNAME = -1;
 static atom_t CM_IP_ADDR = -1;
 
-#define TIMING_GUARD_START {     struct timeval t0,t1,diff; gettimeofday(&t0, NULL);
-#define TIMING_GUARD_STOP gettimeofday(&t1, NULL);    timersub(&t1, &t0, &diff); if (diff.tv_sec > 0) fprintf(stderr, "TIME GUARD at %s:%d exceeded, time was was <%ld.%06ld> secs\n", __FILE__, __LINE__, (long)diff.tv_sec, (long)diff.tv_usec);}
+#define TIMING_GUARD_START           \
+    {                                \
+	struct timeval t0, t1, diff; \
+	gettimeofday(&t0, NULL);
+#define TIMING_GUARD_STOP                                                                                                                            \
+    gettimeofday(&t1, NULL);                                                                                                                         \
+    timersub(&t1, &t0, &diff);                                                                                                                       \
+    if (diff.tv_sec > 0)                                                                                                                             \
+	fprintf(stderr, "TIME GUARD at %s:%d exceeded, time was was <%ld.%06ld> secs\n", __FILE__, __LINE__, (long)diff.tv_sec, (long)diff.tv_usec); \
+    }
 
 static int
 check_host(char *hostname, void *sin_addr)
@@ -147,7 +151,7 @@ check_host(char *hostname, void *sin_addr)
 	    return 0;
 	}
 	assert(sizeof(int) == sizeof(struct in_addr));
-	*((int *) sin_addr) = *((int *) &addr);
+	*((int *)sin_addr) = *((int *)&addr);
     } else {
 	memcpy(sin_addr, host_addr->h_addr, host_addr->h_length);
     }
@@ -158,8 +162,7 @@ static udt4_conn_data_ptr
 create_udt4_conn_data(CMtrans_services svc)
 {
     udt4_conn_data_ptr ucd =
-	(udt4_conn_data_ptr) svc->
-	malloc_func(sizeof(struct udt4_connection_data));
+	(udt4_conn_data_ptr)svc->malloc_func(sizeof(struct udt4_connection_data));
     memset(ucd, 0, sizeof(struct udt4_connection_data));
     ucd->remote_contact_port = -1;
     ucd->udtsock = -1;
@@ -173,12 +176,13 @@ add_sock_map_data(udt4_transport_data_ptr udt, UDTSOCKET sock,
 		  udt4_conn_data_ptr ucd)
 {
     if (udt->conn_count == 0) {
-	udt->map = (socket_data_map_entry *) malloc(sizeof(udt->map[0]));
+	udt->map = (socket_data_map_entry *)malloc(sizeof(udt->map[0]));
     } else {
 	udt->map =
-	    (socket_data_map_entry *) realloc(udt->map,
-					      (udt->conn_count +
-					       1) * sizeof(udt->map[0]));
+	    (socket_data_map_entry *)realloc(udt->map,
+					     (udt->conn_count +
+					      1) *
+						 sizeof(udt->map[0]));
     }
     udt->map[udt->conn_count].udtsock = sock;
     udt->map[udt->conn_count].ucd = ucd;
@@ -200,19 +204,19 @@ libcmudt4_LTX_shutdown_conn(CMtrans_services svc, udt4_conn_data_ptr ucd)
 static int
 is_private_192(int IP)
 {
-    return ((IP & 0xffff0000) == 0xC0A80000);	/* equal 192.168.x.x */
+    return ((IP & 0xffff0000) == 0xC0A80000); /* equal 192.168.x.x */
 }
 
 static int
 is_private_182(int IP)
 {
-    return ((IP & 0xffff0000) == 0xB6100000);	/* equal 182.16.x.x */
+    return ((IP & 0xffff0000) == 0xB6100000); /* equal 182.16.x.x */
 }
 
 static int
 is_private_10(int IP)
 {
-    return ((IP & 0xff000000) == 0x0A000000);	/* equal 10.x.x.x */
+    return ((IP & 0xff000000) == 0x0A000000); /* equal 10.x.x.x */
 }
 
 extern "C" attr_list
@@ -230,12 +234,11 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
     int int_port_num;
     u_short port_num;
     udt4_transport_data_ptr utd =
-	(udt4_transport_data_ptr) trans->trans_data;
+	(udt4_transport_data_ptr)trans->trans_data;
     char *host_name;
     int remote_IP = -1;
     static int host_ip = 0;
-    union
-    {
+    union {
 	struct sockaddr s;
 	struct sockaddr_in s_I4;
 	struct sockaddr_in6 s_l6;
@@ -246,14 +249,14 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
 	assert(CM_LOCKED(svc, utd->cm));
     }
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *) (long) &host_name)) {
+		    /* value pointer */ (attr_value *)(long)&host_name)) {
 	svc->trace_out(cm, "udt4 transport found no IP_HOST attribute");
 	host_name = NULL;
     } else {
 	svc->trace_out(cm, "udt4 transport connect to host %s", host_name);
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *) (long) &host_ip)) {
+		    /* value pointer */ (attr_value *)(long)&host_ip)) {
 	svc->trace_out(cm, "udt4 transport found no IP_ADDR attribute");
 	/* wasn't there */
 	host_ip = 0;
@@ -265,8 +268,8 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
 	return -1;
 
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-		    /* value pointer */ 
-		    (attr_value *) (long) &int_port_num)) {
+		    /* value pointer */
+		    (attr_value *)(long)&int_port_num)) {
 	svc->trace_out(cm, "udt4 transport found no IP_PORT attribute");
 	return -1;
     } else {
@@ -290,9 +293,9 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
 		       " UDT4 connect FAILURE --> Couldn't create socket");
 	return -1;
     }
-    ((struct sockaddr_in *) &sock_addr)->sin_family = AF_INET;
+    ((struct sockaddr_in *)&sock_addr)->sin_family = AF_INET;
     if (host_name != NULL) {
-	if (check_host(host_name, (void *) &sock_addr.s_I4.sin_addr) == 0) {
+	if (check_host(host_name, (void *)&sock_addr.s_I4.sin_addr) == 0) {
 	    if (host_ip == 0) {
 		svc->trace_out(cm,
 			       "UDT4 connect FAILURE --> Host not found \"%s\", no IP addr supplied in contact list",
@@ -326,8 +329,8 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
 		   host_name == 0 ? "(unknown)" : host_name, ip_str,
 		   ntohs(sock_addr.s_I4.sin_port));
     if (UDT::
-	connect(sock, (struct sockaddr *) &sock_addr,
-		sizeof(sock_addr.s_I4)) == SOCKET_ERROR) {
+	    connect(sock, (struct sockaddr *)&sock_addr,
+		    sizeof(sock_addr.s_I4)) == SOCKET_ERROR) {
 	printf("Errno was %d\n", errno);
 	svc->trace_out(cm,
 		       "UDT4 connect FAILURE --> Connect() to IP %s failed",
@@ -335,7 +338,7 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
 	UDT::close(sock);
     }
     int local_listen_port = htonl(utd->listen_port);
-    if (UDT::send(sock, (char *) &local_listen_port, 4, 0) < 0) {
+    if (UDT::send(sock, (char *)&local_listen_port, 4, 0) < 0) {
 	svc->trace_out(cm, "UDT4 send of listen port failed\n");
 	return -1;
     }
@@ -346,17 +349,17 @@ initiate_conn(CManager cm, CMtrans_services svc, transport_entry trans,
     ucd->udtsock = sock;
     ucd->utd = utd;
 
-    add_attr(conn_attr_list, CM_FD, Attr_Int4, (attr_value) (long) sock);
+    add_attr(conn_attr_list, CM_FD, Attr_Int4, (attr_value)(long)sock);
     add_attr(conn_attr_list, CM_THIS_CONN_PORT, Attr_Int4,
-	     (attr_value) (long) int_port_num);
+	     (attr_value)(long)int_port_num);
     add_attr(conn_attr_list, CM_PEER_IP, Attr_Int4,
-	     (attr_value) (long) ucd->remote_IP);
+	     (attr_value)(long)ucd->remote_IP);
     add_sock_map_data(utd, sock, ucd);
     int localFD = UDT::usock_getfd(sock);
     svc->trace_out(cm, "Adding UDT4 UDP socket %d to select list\n",
 		   localFD);
-    svc->fd_add_select(cm, localFD, udt4_service_epoll, (void *) trans,
-		       (void *) utd);
+    svc->fd_add_select(cm, localFD, udt4_service_epoll, (void *)trans,
+		       (void *)utd);
     return sock;
 }
 
@@ -375,18 +378,18 @@ libcmudt4_LTX_initiate_conn(CManager cm, CMtrans_services svc,
     CMConnection conn;
     int sock;
     udt4_transport_data_ptr utd =
-	(udt4_transport_data_ptr) trans->trans_data;
+	(udt4_transport_data_ptr)trans->trans_data;
 
     if (utd->cm) {
 	/* assert CM is locked */
 	assert(CM_LOCKED(svc, utd->cm));
     }
     if ((sock =
-	 initiate_conn(cm, svc, trans, attrs, ucd, conn_attr_list)) < 0)
+	     initiate_conn(cm, svc, trans, attrs, ucd, conn_attr_list)) < 0)
 	return NULL;
 
     add_attr(conn_attr_list, CM_PEER_LISTEN_PORT, Attr_Int4,
-	     (attr_value) (long) ucd->remote_contact_port);
+	     (attr_value)(long)ucd->remote_contact_port);
     conn = svc->connection_create(trans, ucd, conn_attr_list);
     ucd->utd = utd;
     ucd->conn = conn;
@@ -399,7 +402,7 @@ libcmudt4_LTX_initiate_conn(CManager cm, CMtrans_services svc,
 
     free_attr_list(conn_attr_list);
     /* dump_sockinfo("initiate ", sock); */
-    svc->connection_addref(conn);	/* one ref count went to select
+    svc->connection_addref(conn); /* one ref count went to select
 					 * (and CM), the other to the
 					 * user */
     return conn;
@@ -417,7 +420,7 @@ libcmudt4_LTX_self_check(CManager cm, CMtrans_services svc,
 {
 
     udt4_transport_data_ptr utd =
-	(udt4_transport_data_ptr) trans->trans_data;
+	(udt4_transport_data_ptr)trans->trans_data;
     int host_addr;
     int int_port_num;
     char *host_name;
@@ -425,20 +428,20 @@ libcmudt4_LTX_self_check(CManager cm, CMtrans_services svc,
     static int IP = 0;
 
     get_IP_config(my_host_name, sizeof(host_name), &IP, NULL, NULL, NULL,
-		  NULL, svc->trace_out, (void *) cm);
+		  NULL, svc->trace_out, (void *)cm);
 
     if (IP == 0) {
 	if (IP == 0)
 	    IP = INADDR_LOOPBACK;
     }
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *) (long) &host_name)) {
+		    /* value pointer */ (attr_value *)(long)&host_name)) {
 	svc->trace_out(cm,
 		       "CMself check udt4 transport found no IP_HOST attribute");
 	host_name = NULL;
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *) (long) &host_addr)) {
+		    /* value pointer */ (attr_value *)(long)&host_addr)) {
 	svc->trace_out(cm,
 		       "CMself check udt4 transport found no IP_ADDR attribute");
 	if (host_name == NULL)
@@ -446,8 +449,8 @@ libcmudt4_LTX_self_check(CManager cm, CMtrans_services svc,
 	host_addr = 0;
     }
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-		    /* value pointer */ 
-		    (attr_value *) (long) &int_port_num)) {
+		    /* value pointer */
+		    (attr_value *)(long)&int_port_num)) {
 	svc->trace_out(cm,
 		       "CMself check udt4 transport found no IP_PORT attribute");
 	return 0;
@@ -482,23 +485,23 @@ libcmudt4_LTX_connection_eq(CManager cm, CMtrans_services svc,
     char *host_name = NULL;
 
     if (!query_attr(attrs, CM_IP_HOSTNAME, /* type pointer */ NULL,
-		    /* value pointer */ (attr_value *) (long) &host_name)) {
+		    /* value pointer */ (attr_value *)(long)&host_name)) {
 	svc->trace_out(cm, "udt4 transport found no IP_HOST attribute");
     }
     if (!query_attr(attrs, CM_IP_PORT, /* type pointer */ NULL,
-		    /* value pointer */ 
-		    (attr_value *) (long) &int_port_num)) {
+		    /* value pointer */
+		    (attr_value *)(long)&int_port_num)) {
 	svc->trace_out(cm,
 		       "Conn Eq udt4 transport found no IP_PORT attribute");
 	return 0;
     }
     if (!query_attr(attrs, CM_IP_ADDR, /* type pointer */ NULL,
-		    /* value pointer */ 
-		    (attr_value *) (long) &requested_IP)) {
+		    /* value pointer */
+		    (attr_value *)(long)&requested_IP)) {
 	svc->trace_out(cm, "udt4 transport found no IP_ADDR attribute");
     }
     if (requested_IP == -1) {
-	check_host(host_name, (void *) &requested_IP);
+	check_host(host_name, (void *)&requested_IP);
 	requested_IP = ntohl(requested_IP);
 	svc->trace_out(cm, "IP translation for hostname %s is %x",
 		       host_name, requested_IP);
@@ -528,7 +531,7 @@ build_listen_attrs(CManager cm, CMtrans_services svc,
 
     svc->trace_out(cm, "CMUdt4 listen succeeded on port %d", int_port_num);
     get_IP_config(host_name, sizeof(host_name), &IP, NULL, NULL,
-		  &use_hostname, listen_info, svc->trace_out, (void *) cm);
+		  &use_hostname, listen_info, svc->trace_out, (void *)cm);
 
     ret_list = create_attr_list();
 
@@ -537,19 +540,19 @@ build_listen_attrs(CManager cm, CMtrans_services svc,
 	sd->listen_port = int_port_num;
     }
     if ((IP != 0) && !use_hostname) {
-	add_attr(ret_list, CM_IP_ADDR, Attr_Int4, (attr_value) (long) IP);
+	add_attr(ret_list, CM_IP_ADDR, Attr_Int4, (attr_value)(long)IP);
     }
     if ((getenv("CMUseHostname") != NULL) || use_hostname) {
 	add_attr(ret_list, CM_IP_HOSTNAME, Attr_String,
-		 (attr_value) strdup(host_name));
+		 (attr_value)strdup(host_name));
     } else if (IP == 0) {
 	add_int_attr(ret_list, CM_IP_ADDR, INADDR_LOOPBACK);
     }
     add_attr(ret_list, CM_IP_PORT, Attr_Int4,
-	     (attr_value) (long) int_port_num);
+	     (attr_value)(long)int_port_num);
 
     add_attr(ret_list, CM_TRANSPORT, Attr_String,
-	     (attr_value) strdup("udt4"));
+	     (attr_value)strdup("udt4"));
     return ret_list;
 }
 
@@ -562,7 +565,7 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 				  attr_list listen_info)
 {
     udt4_transport_data_ptr utd =
-	(udt4_transport_data_ptr) trans->trans_data;
+	(udt4_transport_data_ptr)trans->trans_data;
     int length;
     struct sockaddr_in sock_addr;
     int sock_opt_val = 1;
@@ -582,8 +585,7 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 	    return build_listen_attrs(cm, svc, NULL, listen_info,
 				      utd->listen_port);
 	} else {
-	    printf
-		("CMlisten_specific() requesting a specific port follows other Udt4 operation which initiated listen at another port.  Only one listen allowed, second listen fails.\n");
+	    printf("CMlisten_specific() requesting a specific port follows other Udt4 operation which initiated listen at another port.  Only one listen allowed, second listen fails.\n");
 	    return NULL;
 	}
     }
@@ -601,9 +603,8 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
     /* 
      *  Check to see if a bind to a specific port was requested
      */
-    if (listen_info != NULL
-	&& !query_attr(listen_info, CM_IP_PORT,
-		       NULL, (attr_value *) (long) &attr_port_num)) {
+    if (listen_info != NULL && !query_attr(listen_info, CM_IP_PORT,
+					   NULL, (attr_value *)(long)&attr_port_num)) {
 	port_num = 0;
     } else {
 	if (attr_port_num > USHRT_MAX || attr_port_num < 0) {
@@ -618,7 +619,7 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 		   attr_port_num);
     get_IP_config(host_name, sizeof(host_name), &IP, &port_range_low,
 		  &port_range_high, &use_hostname, listen_info,
-		  svc->trace_out, (void *) cm);
+		  svc->trace_out, (void *)cm);
 
     sock_addr.sin_family = AF_INET;
     sock_addr.sin_addr.s_addr = INADDR_ANY;
@@ -628,9 +629,9 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 	/* specific port requested. set REUSEADDR, REUSEPORT because
 	 * previous server might have died badly */
 	if (UDT::
-	    setsockopt(conn_sock, SOL_SOCKET, UDT_REUSEADDR,
-		       (char *) &sock_opt_val,
-		       sizeof(sock_opt_val)) != 0) {
+		setsockopt(conn_sock, SOL_SOCKET, UDT_REUSEADDR,
+			   (char *)&sock_opt_val,
+			   sizeof(sock_opt_val)) != 0) {
 	    fprintf(stderr,
 		    "Failed to set REUSEADDR on INET socket before bind\n");
 	    perror("setsockopt(SO_REUSEADDR) failed");
@@ -639,8 +640,8 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 	svc->trace_out(cm, "UDT4 trying to bind selected port %d",
 		       port_num);
 	if (UDT::
-	    bind(conn_sock, (struct sockaddr *) &sock_addr,
-		 sizeof sock_addr) == SOCKET_ERROR) {
+		bind(conn_sock, (struct sockaddr *)&sock_addr,
+		     sizeof sock_addr) == SOCKET_ERROR) {
 	    fprintf(stderr, "Cannot bind INET socket\n");
 	    return NULL;
 	}
@@ -654,8 +655,8 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 	svc->trace_out(cm, "UDT4 trying to bind to any available port");
 	sock_addr.sin_port = 0;
 	if (UDT::
-	    bind(conn_sock, (struct sockaddr *) &sock_addr,
-		 sizeof sock_addr) == SOCKET_ERROR) {
+		bind(conn_sock, (struct sockaddr *)&sock_addr,
+		     sizeof sock_addr) == SOCKET_ERROR) {
 	    fprintf(stderr, "Cannot bind INET socket\n");
 	    return NULL;
 	}
@@ -678,7 +679,7 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 	    sock_addr.sin_port = htons(target);
 	    int_port_num = target;
 	    svc->trace_out(cm, "UDT4 trying to bind port %d", target);
-	    result = UDT::bind(conn_sock, (struct sockaddr *) &sock_addr,
+	    result = UDT::bind(conn_sock, (struct sockaddr *)&sock_addr,
 			       sizeof sock_addr);
 	    tries--;
 	    /* begin listening for conns */
@@ -719,8 +720,8 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
     }
     length = sizeof sock_addr;
     if (UDT::
-	getsockname(conn_sock, (struct sockaddr *) &sock_addr,
-		    &length) < 0) {
+	    getsockname(conn_sock, (struct sockaddr *)&sock_addr,
+			&length) < 0) {
 	fprintf(stderr, "Cannot get socket name\n");
 	return NULL;
     }
@@ -730,8 +731,8 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
     int localFD = UDT::usock_getfd(conn_sock);
     svc->trace_out(cm, "Adding UDT4 UDP socket %d to select list\n",
 		   localFD);
-    svc->fd_add_select(cm, localFD, udt4_service_epoll, (void *) trans,
-		       (void *) utd);
+    svc->fd_add_select(cm, localFD, udt4_service_epoll, (void *)trans,
+		       (void *)utd);
     utd->listen_sock = conn_sock;
 
     {
@@ -744,28 +745,27 @@ libcmudt4_LTX_non_blocking_listen(CManager cm, CMtrans_services svc,
 	utd->hostname = strdup(host_name);
 	utd->listen_port = int_port_num;
 	add_attr(ret_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup("udt4"));
+		 (attr_value)strdup("udt4"));
 	if ((IP != 0) && (!use_hostname)) {
 	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4,
-		     (attr_value) (long) IP);
+		     (attr_value)(long)IP);
 	}
 	if ((getenv("Cmudt4UseHostname") != NULL) || use_hostname) {
 	    add_attr(ret_list, CM_IP_HOSTNAME, Attr_String,
-		     (attr_value) strdup(host_name));
+		     (attr_value)strdup(host_name));
 	} else if (IP == 0) {
 	    add_attr(ret_list, CM_IP_ADDR, Attr_Int4,
-		     (attr_value) INADDR_LOOPBACK);
+		     (attr_value)INADDR_LOOPBACK);
 	}
 	add_attr(ret_list, CM_IP_PORT, Attr_Int4,
-		 (attr_value) (long) int_port_num);
+		 (attr_value)(long)int_port_num);
 
 	return ret_list;
     }
 }
 
 #ifdef NEED_IOVEC_DEFINE
-struct iovec
-{
+struct iovec {
     void *iov_base;
     long iov_len;
 };
@@ -784,7 +784,7 @@ libcmudt4_LTX_writev_func(CMtrans_services svc, udt4_conn_data_ptr ucd,
 			  void *iovs, int iovcnt, attr_list attrs)
 {
     int left = 0;
-    struct iovec *iov = (struct iovec *) iovs;
+    struct iovec *iov = (struct iovec *)iovs;
     /* sum lengths */
     for (int i = 0; i < iovcnt; i++)
 	left += iov[i].iov_len;
@@ -796,7 +796,7 @@ libcmudt4_LTX_writev_func(CMtrans_services svc, udt4_conn_data_ptr ucd,
      *
      * we'll copy all the data into a single block, then send it with one send()
      */
-    char *buffer = (char *) malloc(left), *tmp;
+    char *buffer = (char *)malloc(left), *tmp;
     tmp = buffer;
     for (int i = 0; i < iovcnt; i++) {
 	memcpy(tmp, iov[i].iov_base, iov[i].iov_len);
@@ -822,7 +822,7 @@ libcmudt4_LTX_writev_func(CMtrans_services svc, udt4_conn_data_ptr ucd,
 static void
 free_udt4_data(CManager cm, void *utdv)
 {
-    udt4_transport_data_ptr utd = (udt4_transport_data_ptr) utdv;
+    udt4_transport_data_ptr utd = (udt4_transport_data_ptr)utdv;
     CMtrans_services svc = utd->svc;
     if (utd->hostname != NULL)
 	svc->free_func(utd->hostname);
@@ -849,9 +849,10 @@ libcmudt4_LTX_read_to_buffer_func(CMtrans_services svc,
 
     if (UDT::ERROR ==
 	(iget =
-	 UDT::recv(ucd->udtsock, (char *) buffer, requested_len, 0))) {
+	     UDT::recv(ucd->udtsock, (char *)buffer, requested_len, 0))) {
 	svc->trace_out(ucd->utd->cm, "CMUDT4 recv failed, error was %s\n",
-		       UDT::getlasterror().getErrorMessage());;
+		       UDT::getlasterror().getErrorMessage());
+	;
     }
     if ((iget == -1) || (iget == 0)) {
 	int lerrno = errno;
@@ -877,9 +878,9 @@ libcmudt4_LTX_read_to_buffer_func(CMtrans_services svc,
 	int lerrno;
 	if (UDT::ERROR ==
 	    (iget =
-	     UDT::recv(ucd->udtsock,
-		       ((char *) buffer) + requested_len - left, left,
-		       0))) {
+		 UDT::recv(ucd->udtsock,
+			   ((char *)buffer) + requested_len - left, left,
+			   0))) {
 	    svc->trace_out(ucd->utd->cm, "recv failed, message was %s\n",
 			   UDT::getlasterror().getErrorMessage());
 	}
@@ -899,7 +900,7 @@ libcmudt4_LTX_read_to_buffer_func(CMtrans_services svc,
 	    svc->trace_out(ucd->utd->cm,
 			   "Cmudt4 iget was 0, errno is %d, returning %d for read",
 			   lerrno, requested_len - left);
-	    return requested_len - left;	/* end of file */
+	    return requested_len - left; /* end of file */
 	}
 	left -= iget;
     }
@@ -909,19 +910,19 @@ libcmudt4_LTX_read_to_buffer_func(CMtrans_services svc,
 static void
 udt4_service_epoll(void *void_trans, void *not_used)
 {
-    transport_entry trans = (transport_entry) void_trans;
+    transport_entry trans = (transport_entry)void_trans;
     udt4_transport_data_ptr utd =
-	(udt4_transport_data_ptr) trans->trans_data;
+	(udt4_transport_data_ptr)trans->trans_data;
     CManager cm = utd->cm;
     CMtrans_services svc = utd->svc;
-    std::set < UDTSOCKET > readfds;
+    std::set<UDTSOCKET> readfds;
     if (!(CM_LOCKED(svc, utd->cm))) {
 	printf("UTD4 service network, CManager not locked\n");
     }
 
     int ret = UDT::epoll_wait(utd->eid, &readfds, NULL, 50);
     svc->trace_out(utd->cm, "Epoll_wait returned %d\n", ret);
-    for (std::set < UDTSOCKET >::iterator i = readfds.begin();
+    for (std::set<UDTSOCKET>::iterator i = readfds.begin();
 	 i != readfds.end(); ++i) {
 	if (*i == utd->listen_sock) {
 	    sockaddr_storage clientaddr;
@@ -930,7 +931,7 @@ udt4_service_epoll(void *void_trans, void *not_used)
 	    int remote_len = sizeof(remote);
 	    int addrlen = sizeof(clientaddr);
 	    UDTSOCKET new_sock =
-		UDT::accept(*i, (sockaddr *) & clientaddr, &addrlen);
+		UDT::accept(*i, (sockaddr *)&clientaddr, &addrlen);
 	    udt4_conn_data_ptr ucd = create_udt4_conn_data(svc);
 	    ucd->udtsock = new_sock;
 	    ucd->utd = utd;
@@ -938,18 +939,18 @@ udt4_service_epoll(void *void_trans, void *not_used)
 	    CMConnection conn =
 		svc->connection_create(trans, ucd, conn_attr_list);
 	    ucd->conn = conn;
-	    UDT::getpeername(ucd->udtsock, (struct sockaddr *) &remote,
+	    UDT::getpeername(ucd->udtsock, (struct sockaddr *)&remote,
 			     &remote_len);
 	    add_int_attr(conn_attr_list, CM_PEER_IP,
 			 ntohl(remote.sin_addr.s_addr));
-	    ucd->remote_IP = ntohl(remote.sin_addr.s_addr);	/* remote_IP 
+	    ucd->remote_IP = ntohl(remote.sin_addr.s_addr); /* remote_IP 
 								 * is in
 								 * host
 								 * byte
 								 * order */
 	    if (UDT::
-		recv(ucd->udtsock, (char *) &ucd->remote_contact_port, 4,
-		     0) < 0) {
+		    recv(ucd->udtsock, (char *)&ucd->remote_contact_port, 4,
+			 0) < 0) {
 		svc->trace_out(utd->cm,
 			       "Remote host dropped connection without data");
 		return;
@@ -957,7 +958,7 @@ udt4_service_epoll(void *void_trans, void *not_used)
 		ucd->remote_contact_port = ntohl(ucd->remote_contact_port);
 	    }
 	    add_attr(conn_attr_list, CM_PEER_LISTEN_PORT, Attr_Int4,
-		     (attr_value) (long) ucd->remote_contact_port);
+		     (attr_value)(long)ucd->remote_contact_port);
 	    struct in_addr addr;
 	    addr.s_addr = htonl(ucd->remote_IP);
 	    svc->trace_out(trans->cm,
@@ -976,13 +977,12 @@ udt4_service_epoll(void *void_trans, void *not_used)
 		}
 	    }
 	    if (ucd == NULL) {
-		printf
-		    ("Internal consistency error, conn data for sock %x not found\n",
-		     *i);
+		printf("Internal consistency error, conn data for sock %x not found\n",
+		       *i);
 	    }
 	    svc->trace_out(cm, "Calling data available on connection %p\n",
 			   ucd->conn);
-	    (trans->data_available) (trans, ucd->conn);
+	    (trans->data_available)(trans, ucd->conn);
 	}
     }
 }
@@ -993,7 +993,7 @@ libcmudt4_LTX_initialize(CManager cm, CMtrans_services svc,
 {
     static int atom_init = 0;
 
-    (void) trans;
+    (void)trans;
     udt4_transport_data_ptr udt4_data;
     svc->trace_out(cm, "Initialize UDP4 transport built in %s",
 		   EVPATH_MODULE_BUILD_DIR);
@@ -1015,8 +1015,7 @@ libcmudt4_LTX_initialize(CManager cm, CMtrans_services svc,
     }
     UDT::startup();
     udt4_data =
-	(udt4_transport_data_ptr) svc->
-	malloc_func(sizeof(struct udt4_transport_data));
+	(udt4_transport_data_ptr)svc->malloc_func(sizeof(struct udt4_transport_data));
     memset(udt4_data, 0, sizeof(struct udt4_transport_data));
     udt4_data->cm = cm;
     udt4_data->hostname = NULL;
@@ -1024,17 +1023,17 @@ libcmudt4_LTX_initialize(CManager cm, CMtrans_services svc,
     udt4_data->svc = svc;
     udt4_data->characteristics = create_attr_list();
     add_int_attr(udt4_data->characteristics, CM_TRANSPORT_RELIABLE, 1);
-    svc->add_shutdown_task(cm, free_udt4_data, (void *) udt4_data,
+    svc->add_shutdown_task(cm, free_udt4_data, (void *)udt4_data,
 			   FREE_TASK);
     udt4_data->eid = UDT::epoll_create();
     int localFD = UDT::epoll_getfd(udt4_data->eid);
     svc->trace_out(cm, "Adding FD %d to select list", localFD);
 
     svc->fd_add_select(cm, localFD, udt4_service_epoll,
-		       (void *) trans, (void *) udt4_data);
+		       (void *)trans, (void *)udt4_data);
     // svc->add_periodic_task(cm, 1, 0, (CMPollFunc) udt4_poll_epoll,
     // (void *)trans);
-    return (void *) udt4_data;
+    return (void *)udt4_data;
 }
 
 extern "C" attr_list
@@ -1042,7 +1041,7 @@ libcmudt4_LTX_get_transport_characteristics(transport_entry trans,
 					    CMtrans_services svc,
 					    void *vutd)
 {
-    struct udt4_transport_data *utd = (struct udt4_transport_data *) vutd;
+    struct udt4_transport_data *utd = (struct udt4_transport_data *)vutd;
     return utd->characteristics;
 }
 
@@ -1069,34 +1068,34 @@ cmudt4_add_static_transport(CManager cm, CMtrans_services svc)
 {
     transport_entry transport;
     transport =
-	(transport_entry) svc->malloc_func(sizeof(struct _transport_item));
+	(transport_entry)svc->malloc_func(sizeof(struct _transport_item));
     memset(transport, 0, sizeof(*transport));
     transport->trans_name = strdup("udt4");
     transport->cm = cm;
     transport->transport_init =
-	(CMTransport_func) libcmudt4_LTX_initialize;
+	(CMTransport_func)libcmudt4_LTX_initialize;
     transport->listen =
-	(CMTransport_listen_func) libcmudt4_LTX_non_blocking_listen;
+	(CMTransport_listen_func)libcmudt4_LTX_non_blocking_listen;
     transport->initiate_conn =
-	(CMTransport_conn_func) libcmudt4_LTX_initiate_conn;
+	(CMTransport_conn_func)libcmudt4_LTX_initiate_conn;
     transport->self_check =
-	(CMTransport_self_check_func) libcmudt4_LTX_self_check;
+	(CMTransport_self_check_func)libcmudt4_LTX_self_check;
     transport->connection_eq =
-	(CMTransport_connection_eq_func) libcmudt4_LTX_connection_eq;
+	(CMTransport_connection_eq_func)libcmudt4_LTX_connection_eq;
     transport->shutdown_conn =
-	(CMTransport_shutdown_conn_func) libcmudt4_LTX_shutdown_conn;
-    transport->read_block_func = (CMTransport_read_block_func) NULL;
+	(CMTransport_shutdown_conn_func)libcmudt4_LTX_shutdown_conn;
+    transport->read_block_func = (CMTransport_read_block_func)NULL;
     transport->read_to_buffer_func =
 	(CMTransport_read_to_buffer_func)
-	libcmudt4_LTX_read_to_buffer_func;
+	    libcmudt4_LTX_read_to_buffer_func;
     transport->writev_func =
-	(CMTransport_writev_func) libcmudt4_LTX_writev_func;
-    transport->NBwritev_func = (CMTransport_writev_func) NULL;
+	(CMTransport_writev_func)libcmudt4_LTX_writev_func;
+    transport->NBwritev_func = (CMTransport_writev_func)NULL;
 
-    transport->set_write_notify = (CMTransport_set_write_notify_func) NULL;
+    transport->set_write_notify = (CMTransport_set_write_notify_func)NULL;
     transport->get_transport_characteristics =
 	(CMTransport_get_transport_characteristics)
-	libcmudt4_LTX_get_transport_characteristics;
+	    libcmudt4_LTX_get_transport_characteristics;
     if (transport->transport_init) {
 	transport->trans_data =
 	    transport->transport_init(cm, svc, transport);

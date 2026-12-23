@@ -34,8 +34,8 @@
 static event_item *
 clone_event(CManager cm, event_item *event, CManager target_cm);
 
-extern void 
-thread_bridge_transfer(CManager source_cm, event_item *event, 
+extern void
+thread_bridge_transfer(CManager source_cm, event_item *event,
 		       CManager target_cm, EVstone target_stone)
 {
     event_item *new_event;
@@ -70,8 +70,8 @@ thread_bridge_transfer(CManager source_cm, event_item *event,
 static void
 free_master_event(void *event_data, void *event_struct)
 {
-    (void) event_data;
-    return_event(/*EVP*/NULL, (event_item*) event_struct);
+    (void)event_data;
+    return_event(/*EVP*/ NULL, (event_item *)event_struct);
 }
 
 static event_item *
@@ -93,7 +93,7 @@ clone_event(CManager cm, event_item *event, CManager target_cm)
     old_ID = get_server_ID_FMformat(event->reference_format, &id_len);
     new_event->reference_format = FMformat_from_ID(target_cm->evp->fmc, old_ID);
 
-    switch(event->contents) {
+    switch (event->contents) {
     case Event_CM_Owned:
 	/* 
 	 * Just return the event.  We'll ensure the CMbuffer gets
@@ -110,7 +110,7 @@ clone_event(CManager cm, event_item *event, CManager target_cm)
 	 */
 	return new_event;
     case Event_App_Owned:
-         /*
+	/*
 	  * Ugly.  This is a local EVsubmit of user-owned data.  They 
 	  * expect us not to return until they can overwrite their data.
 	  * Cheat and force the event to be CM-owned instead.

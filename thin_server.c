@@ -9,19 +9,21 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x) srand((unsigned int)(x))
 static int winsock_initialized = 0;
-static void ensure_winsock_initialized(void) {
+static void
+ensure_winsock_initialized(void)
+{
     if (!winsock_initialized) {
-        WSADATA wsaData;
-        int err = WSAStartup(MAKEWORD(2, 2), &wsaData);
-        if (err == 0) {
-            winsock_initialized = 1;
-        } else {
-            fprintf(stderr, "WSAStartup failed with error %d\n", err);
-        }
+	WSADATA wsaData;
+	int err = WSAStartup(MAKEWORD(2, 2), &wsaData);
+	if (err == 0) {
+	    winsock_initialized = 1;
+	} else {
+	    fprintf(stderr, "WSAStartup failed with error %d\n", err);
+	}
     }
 }
 #else
@@ -38,11 +40,11 @@ static void ensure_winsock_initialized(void) {
 #include "evpath.h"
 #include "cm_internal.h"
 
-#if defined (__INTEL_COMPILER)
+#if defined(__INTEL_COMPILER)
 //  Allow int conversions
-#  pragma warning (disable: 2259)
+#pragma warning(disable : 2259)
 #endif
-static void socket_accept_thin_client(void *cmv, void * sockv);
+static void socket_accept_thin_client(void *cmv, void *sockv);
 extern void CMget_qual_hostname(CManager cm, char *buf, int len);
 
 #ifndef SOCKET_ERROR
@@ -55,7 +57,7 @@ extern void
 CMget_port_range(CManager cm, int *high_bound, int *low_bound);
 
 extern int
-EVthin_socket_listen(CManager cm,  char **hostname_p, int *port_p)
+EVthin_socket_listen(CManager cm, char **hostname_p, int *port_p)
 {
 
     socklen_t length;
@@ -76,8 +78,8 @@ EVthin_socket_listen(CManager cm,  char **hostname_p, int *port_p)
     }
     sock_addr.sin_family = AF_INET;
     sock_addr.sin_addr.s_addr = INADDR_ANY;
-    sock_addr.sin_port = (unsigned short) (htons(port_num));
-    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEADDR, (char *) &sock_opt_val,
+    sock_addr.sin_port = (unsigned short)(htons(port_num));
+    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEADDR, (char *)&sock_opt_val,
 		   sizeof(sock_opt_val)) != 0) {
 	fprintf(stderr, "Failed to set 1REUSEADDR on INET socket\n");
 	return 0;
@@ -95,12 +97,13 @@ EVthin_socket_listen(CManager cm,  char **hostname_p, int *port_p)
 	    int target = low_bound + (int)(size * drand48());
 	    sock_addr.sin_port = htons((u_short)target);
 	    CMtrace_out(cm, CMConnectionVerbose, "CMSocket trying to bind port %d", target);
-	    result = bind(conn_sock, (struct sockaddr *) &sock_addr,
+	    result = bind(conn_sock, (struct sockaddr *)&sock_addr,
 			  sizeof sock_addr);
 	    int_port_num = target;
 	    tries--;
-	    if (result != SOCKET_ERROR) tries = 0;
-	    if (tries%5 == 4) {
+	    if (result != SOCKET_ERROR)
+		tries = 0;
+	    if (tries % 5 == 4) {
 		/* try reseeding in case we're in sync with another process */
 		srand48(seedval ^ (long)clock());
 	    }
@@ -120,13 +123,13 @@ EVthin_socket_listen(CManager cm,  char **hostname_p, int *port_p)
 	return 0;
 	}*/
     sock_opt_val = 1;
-    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEADDR, (char *) &sock_opt_val,
+    if (setsockopt(conn_sock, SOL_SOCKET, SO_REUSEADDR, (char *)&sock_opt_val,
 		   sizeof(sock_opt_val)) != 0) {
 	perror("Failed to set 2REUSEADDR on INET socket");
 	return 0;
     }
     length = sizeof sock_addr;
-    if (getsockname(conn_sock, (struct sockaddr *) &sock_addr, &length) < 0) {
+    if (getsockname(conn_sock, (struct sockaddr *)&sock_addr, &length) < 0) {
 	fprintf(stderr, "Cannot get socket name\n");
 	return 0;
     }
@@ -136,15 +139,15 @@ EVthin_socket_listen(CManager cm,  char **hostname_p, int *port_p)
 	return 0;
     }
     /* set the port num as one we can be contacted at */
-    
+
     CM_fd_add_select(cm, conn_sock, socket_accept_thin_client,
-		    (void *) cm, (void *) (intptr_t)conn_sock);
-    
+		     (void *)cm, (void *)(intptr_t)conn_sock);
+
 
     //    int_port_num = (unsigned short)(ntohs(sock_addr.sin_port));
 
     CMget_qual_hostname(cm, host_name, sizeof(host_name));
-	
+
     *hostname_p = strdup(host_name);
     *port_p = int_port_num;
     return 1;
@@ -161,36 +164,38 @@ typedef struct thin_conn {
     EVsource *src_list;
 } *thin_conn_data;
 
-static void thin_free_func(void *event_data, void *client_data)
+static void
+thin_free_func(void *event_data, void *client_data)
 {
-    (void) client_data;
+    (void)client_data;
     free(event_data);
 }
 
 static void
-thin_data_available(void *cmv, void * conn_datav)
+thin_data_available(void *cmv, void *conn_datav)
 {
     thin_conn_data cd = conn_datav;
-    CManager cm = (CManager) cmv;
+    CManager cm = (CManager)cmv;
     int i;
 
     CManager_unlock(cm);
-    switch(FFSnext_record_type(cd->ffsfile)) {
+    switch (FFSnext_record_type(cd->ffsfile)) {
     case FFSindex:
 	break;
     case FFSend:
     case FFSerror:
 	close_FFSfile(cd->ffsfile);
 	free_FFSfile(cd->ffsfile);
-	for (i=0; i < cd->format_count; i++) {
+	for (i = 0; i < cd->format_count; i++) {
 	    int j = 0;
-	    if (cd->format_list[i] == NULL) continue;
-	    while((cd->format_list[i])[j].format_name != NULL) {
+	    if (cd->format_list[i] == NULL)
+		continue;
+	    while ((cd->format_list[i])[j].format_name != NULL) {
 		int k = 0;
-		free((void*)cd->format_list[i][j].format_name);
+		free((void *)cd->format_list[i][j].format_name);
 		while (cd->format_list[i][j].field_list[k].field_name != NULL) {
-		    free((char*)cd->format_list[i][j].field_list[k].field_name);
-		    free((char*)cd->format_list[i][j].field_list[k].field_type);
+		    free((char *)cd->format_list[i][j].field_list[k].field_name);
+		    free((char *)cd->format_list[i][j].field_list[k].field_type);
 		    k++;
 		}
 		free(cd->format_list[i][j].field_list);
@@ -199,7 +204,7 @@ thin_data_available(void *cmv, void * conn_datav)
 	    free(cd->format_list[i]);
 	}
 	free(cd->format_list);
-	for (i=0; i <= cd->max_src_list; i++) {
+	for (i = 0; i <= cd->max_src_list; i++) {
 	    if (cd->src_list[i] != NULL) {
 		EVfree_source(cd->src_list[i]);
 	    }
@@ -210,10 +215,10 @@ thin_data_available(void *cmv, void * conn_datav)
 	break;
     case FFSformat: {
 	FFSTypeHandle next_format = FFSread_format(cd->ffsfile);
-	FMStructDescList formats = 
+	FMStructDescList formats =
 	    get_localized_formats(FMFormat_of_original(next_format));
-	FFSTypeHandle target = 
-	    FFSset_fixed_target(FFSContext_of_file(cd->ffsfile), 
+	FFSTypeHandle target =
+	    FFSset_fixed_target(FFSContext_of_file(cd->ffsfile),
 				formats);
 	int format_num = FMformat_index(FMFormat_of_original(target));
 	if (cd->format_list == NULL) {
@@ -221,11 +226,11 @@ thin_data_available(void *cmv, void * conn_datav)
 	    cd->format_count = 1;
 	}
 	if (cd->format_count < format_num) {
-	    cd->format_list = 
-		realloc(cd->format_list, 
+	    cd->format_list =
+		realloc(cd->format_list,
 			(format_num + 1) * sizeof(cd->format_list[0]));
 	    memset(cd->format_list + cd->format_count, 0,
-		   sizeof(cd->format_list[0]) * (format_num -cd->format_count +1));
+		   sizeof(cd->format_list[0]) * (format_num - cd->format_count + 1));
 	    cd->format_count = format_num + 1;
 	}
 	cd->format_list[format_num] = formats;
@@ -238,15 +243,15 @@ thin_data_available(void *cmv, void * conn_datav)
 	void *data = malloc(len);
 	FFSread(cd->ffsfile, data);
 	if (cd->max_src_list < format_num) {
-	    cd->src_list = realloc(cd->src_list, 
-				   (format_num+1) * sizeof(cd->src_list[0]));
+	    cd->src_list = realloc(cd->src_list,
+				   (format_num + 1) * sizeof(cd->src_list[0]));
 	    memset(&cd->src_list[cd->max_src_list], 0,
 		   (format_num - cd->max_src_list + 1) * sizeof(cd->src_list[0]));
 	    cd->max_src_list = format_num;
 	}
 	if (cd->src_list[format_num] == NULL) {
-	    cd->src_list[format_num] = 
-		EVcreate_submit_handle_free(cm, cd->target_stone, 
+	    cd->src_list[format_num] =
+		EVcreate_submit_handle_free(cm, cd->target_stone,
 					    cd->format_list[format_num],
 					    thin_free_func, cd);
 	}
@@ -268,10 +273,10 @@ thin_data_available(void *cmv, void * conn_datav)
 }
 
 static void
-socket_accept_thin_client(void *cmv, void * sockv)
+socket_accept_thin_client(void *cmv, void *sockv)
 {
-    CManager cm = (CManager) cmv;
-    SOCKET conn_sock = (SOCKET) (intptr_t)sockv;
+    CManager cm = (CManager)cmv;
+    SOCKET conn_sock = (SOCKET)(intptr_t)sockv;
     SOCKET sock;
     struct sockaddr sock_addr;
     socklen_t sock_len = sizeof(sock_addr);
@@ -286,45 +291,45 @@ socket_accept_thin_client(void *cmv, void * sockv)
 
     linger_val.l_onoff = 1;
     linger_val.l_linger = 60;
-    if ((sock = accept(conn_sock, (struct sockaddr *) 0, (socklen_t *) 0)) == INVALID_SOCKET) {
+    if ((sock = accept(conn_sock, (struct sockaddr *)0, (socklen_t *)0)) == INVALID_SOCKET) {
 	perror("Cannot accept socket connection");
 	CM_fd_remove_select(cm, conn_sock);
 	fprintf(stderr, "failure in CMsockets  removing socket connection\n");
 	return;
     }
     sock_opt_val = 1;
-    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (char *) &sock_opt_val,
+    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (char *)&sock_opt_val,
 	       sizeof(sock_opt_val));
-    if (setsockopt(sock, SOL_SOCKET, SO_LINGER, (char *) &linger_val,
+    if (setsockopt(sock, SOL_SOCKET, SO_LINGER, (char *)&linger_val,
 		   sizeof(struct linger)) != 0) {
 	perror("set SO_LINGER");
 	return;
     }
 #ifdef TCP_NODELAY
-    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *) &delay_value,
+    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&delay_value,
 	       sizeof(delay_value));
 #endif
 
     sock_len = sizeof(sock_addr);
     memset(&sock_addr, 0, sock_len);
-    getsockname(sock, (struct sockaddr *) &sock_addr, &sock_len);
-    int_port_num = (unsigned short) ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
+    getsockname(sock, (struct sockaddr *)&sock_addr, &sock_len);
+    int_port_num = (unsigned short)ntohs(((struct sockaddr_in *)&sock_addr)->sin_port);
 
     memset(&sock_addr, 0, sizeof(sock_addr));
     sock_len = sizeof(sock_addr);
     if (getpeername(sock, &sock_addr,
 		    &sock_len) == 0) {
-	int_port_num = (unsigned short) ntohs(((struct sockaddr_in *) &sock_addr)->sin_port);
+	int_port_num = (unsigned short)ntohs(((struct sockaddr_in *)&sock_addr)->sin_port);
     }
 
-    (void) int_port_num;
+    (void)int_port_num;
     cd = malloc(sizeof(*cd));
     memset(cd, 0, sizeof(*cd));
-    cd->ffsfile = open_FFSfd((void*)(intptr_t)sock, "r");
+    cd->ffsfile = open_FFSfd((void *)(intptr_t)sock, "r");
     cd->fd = sock;
     cd->src_list = malloc(sizeof(cd->src_list[0]));
     cd->src_list[0] = NULL;
     INT_CM_fd_add_select(cm, sock,
-		     (void (*)(void *, void *)) thin_data_available,
-		       (void *) cm, (void *) cd);
+			 (void (*)(void *, void *))thin_data_available,
+			 (void *)cm, (void *)cd);
 }

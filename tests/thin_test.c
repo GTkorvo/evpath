@@ -15,7 +15,7 @@
 #include "support.h"
 #ifdef HAVE_WINDOWS_H
 /* windows.h included via support.h */
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x)
 #else
@@ -32,31 +32,30 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {"short_field", "integer",
-     sizeof(short), FMOffset(simple_rec_ptr, short_field)},
-    {"long_field", "integer",
-     sizeof(long), FMOffset(simple_rec_ptr, long_field)},
-    {"double_field", "float",
-     sizeof(double), FMOffset(simple_rec_ptr, double_field)},
-    {"char_field", "char",
-     sizeof(char), FMOffset(simple_rec_ptr, char_field)},
-    {"scan_sum", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{"short_field", "integer",
+	 sizeof(short), FMOffset(simple_rec_ptr, short_field)},
+	{"long_field", "integer",
+	 sizeof(long), FMOffset(simple_rec_ptr, long_field)},
+	{"double_field", "float",
+	 sizeof(double), FMOffset(simple_rec_ptr, double_field)},
+	{"char_field", "char",
+	 sizeof(char), FMOffset(simple_rec_ptr, char_field)},
+	{"scan_sum", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec simple_format_list[] =
-{
-    {"thin_message", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"thin_message", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -65,13 +64,13 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     scan_sum = event->scan_sum;
     if (sum != scan_sum) {
 	printf("Received record checksum does not match. expected %d, got %d\n",
-	       (int) sum, (int) scan_sum);
+	       (int)sum, (int)scan_sum);
     }
     if ((quiet <= 0) || (sum != scan_sum)) {
 	printf("In the handler, event data is :\n");
@@ -81,17 +80,18 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("	double_field = %g\n", event->double_field);
 	printf("	char_field = %c\n", event->char_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     if (client_data != NULL) {
-	int tmp = *((int *) client_data);
-	*((int *) client_data) = tmp + 1;
+	int tmp = *((int *)client_data);
+	*((int *)client_data) = tmp + 1;
     }
     return 0;
 }
 
 static int do_regression_master_test();
-extern 	void EVthin_socket_listen(CManager cm,  char **hostname, int *thin_port);
+extern void EVthin_socket_listen(CManager cm, char **hostname, int *thin_port);
 
 
 int
@@ -102,19 +102,19 @@ main(int argc, char **argv)
 
     PARSE_ARGS();
 
-    argv0 = "./thin_client";  /* override */
+    argv0 = "./thin_client"; /* override */
     srand48(getpid());
     if (regression && regression_master) {
 	return do_regression_master_test();
     }
     cm = CManager_create();
-/*    (void) CMfork_comm_thread(cm);*/
+    /*    (void) CMfork_comm_thread(cm);*/
 
     if (argc == 1) {
 	EVstone stone;
 	int thin_port = 0;
 	char *hostname;
-	EVthin_socket_listen(cm,  &hostname, &thin_port);
+	EVthin_socket_listen(cm, &hostname, &thin_port);
 	stone = EValloc_stone(cm);
 	EVassoc_terminal_action(cm, stone, simple_format_list, simple_handler, NULL);
 	printf("Thin client contact: %s %d %d\n", hostname, thin_port, stone);
@@ -155,7 +155,7 @@ do_regression_master_test()
     char port_str[10];
     char stone_str[10];
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 300*1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 300 * 1000, (TIMERPROC)fail_and_die);
 #else
     struct sigaction sigact;
     sigact.sa_flags = 0;
@@ -166,9 +166,9 @@ do_regression_master_test()
     alarm(300);
 #endif
     cm = CManager_create();
-/*    forked = CMfork_comm_thread(cm);*/
+    /*    forked = CMfork_comm_thread(cm);*/
 
-    EVthin_socket_listen(cm,  &hostname, &thin_port);
+    EVthin_socket_listen(cm, &hostname, &thin_port);
 
     if (quiet <= 0) {
 	if (forked) {
@@ -181,7 +181,7 @@ do_regression_master_test()
 
     handle = EValloc_stone(cm);
     EVassoc_terminal_action(cm, handle, simple_format_list, simple_handler, &message_count);
-    
+
     args[1] = hostname;
     args[2] = &port_str[0];
     args[3] = &stone_str[0];
@@ -191,11 +191,12 @@ do_regression_master_test()
     free(hostname);
 
     /* give him time to start */
-    for (i=0; i< 100; i++) {
-	if (message_count == 1) break;
+    for (i = 0; i < 100; i++) {
+	if (message_count == 1)
+	    break;
 	CMsleep(cm, 1);
     }
-/* stuff */
+    /* stuff */
     if (quiet <= 0) {
 	printf("Waiting for remote....\n");
     }
@@ -216,6 +217,7 @@ do_regression_master_test()
     }
     EVfree_stone(cm, handle);
     CManager_close(cm);
-    if (message_count != 1) printf("Message count == %d\n", message_count);
+    if (message_count != 1)
+	printf("Message count == %d\n", message_count);
     return !(message_count == 1);
 }

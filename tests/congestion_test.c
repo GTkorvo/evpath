@@ -13,14 +13,14 @@
 #include "support.h"
 #ifdef HAVE_WINDOWS_H
 /* windows.h included via support.h */
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x)
 #else
 #include <sys/wait.h>
 #endif
 
-#define MSG_COUNT 50 
+#define MSG_COUNT 50
 static int msg_limit = MSG_COUNT;
 
 typedef struct _complex_rec {
@@ -33,16 +33,16 @@ typedef struct _nested_rec {
 } nested, *nested_ptr;
 
 static FMField nested_field_list[] =
-{
-    {"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
-    {NULL, NULL, 0, 0}
+    {
+	{"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMField complex_field_list[] =
-{
-    {"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
-    {"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
-    {NULL, NULL, 0, 0}
+    {
+	{"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
+	{"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
+	{NULL, NULL, 0, 0},
 };
 
 typedef struct _simple_rec {
@@ -58,90 +58,89 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 FMField event_vec_elem_fields[] =
-{
-    {"len", "integer", sizeof(((FFSEncodeVector)0)[0].iov_len), 
-     FMOffset(FFSEncodeVector, iov_len)},
-    {"elem", "char[len]", sizeof(char), FMOffset(FFSEncodeVector,iov_base)},
-    {(char *) 0, (char *) 0, 0, 0}
+    {
+	{"len", "integer", sizeof(((FFSEncodeVector)0)[0].iov_len),
+	 FMOffset(FFSEncodeVector, iov_len)},
+	{"elem", "char[len]", sizeof(char), FMOffset(FFSEncodeVector, iov_base)},
+	{(char *)0, (char *)0, 0, 0},
 };
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {"short_field", "integer",
-     sizeof(short), FMOffset(simple_rec_ptr, short_field)},
-    {"long_field", "integer",
-     sizeof(long), FMOffset(simple_rec_ptr, long_field)},
-    {"nested_field", "nested",
-     sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
-    {"double_field", "float",
-     sizeof(double), FMOffset(simple_rec_ptr, double_field)},
-    {"char_field", "char",
-     sizeof(char), FMOffset(simple_rec_ptr, char_field)},
-    {"scan_sum", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
-    {"vec_count", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, vec_count)},
-    {"vecs", "EventVecElem[vec_count]", sizeof(struct FFSEncodeVec), 
-     FMOffset(simple_rec_ptr, vecs)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{"short_field", "integer",
+	 sizeof(short), FMOffset(simple_rec_ptr, short_field)},
+	{"long_field", "integer",
+	 sizeof(long), FMOffset(simple_rec_ptr, long_field)},
+	{"nested_field", "nested",
+	 sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
+	{"double_field", "float",
+	 sizeof(double), FMOffset(simple_rec_ptr, double_field)},
+	{"char_field", "char",
+	 sizeof(char), FMOffset(simple_rec_ptr, char_field)},
+	{"scan_sum", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
+	{"vec_count", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, vec_count)},
+	{"vecs", "EventVecElem[vec_count]", sizeof(struct FFSEncodeVec),
+	 FMOffset(simple_rec_ptr, vecs)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {"complex", complex_field_list, sizeof(complex), NULL},
-    {"nested", nested_field_list, sizeof(nested), NULL},
-    {"EventVecElem", event_vec_elem_fields, sizeof(struct FFSEncodeVec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{"complex", complex_field_list, sizeof(complex), NULL},
+	{"nested", nested_field_list, sizeof(nested), NULL},
+	{"EventVecElem", event_vec_elem_fields, sizeof(struct FFSEncodeVec), NULL},
+	{NULL, NULL},
 };
 
 static FMStructDescRec *simple_format_lists[] = {
     simple_format_list,
-    NULL
+    NULL,
 };
 
 static int size = 400;
 static int vecs = 400;
 
-static
-void 
+static void
 generate_record(simple_rec_ptr event)
 {
     int i;
     long sum = 0;
-    event->integer_field = (int) lrand48() % 100;
+    event->integer_field = (int)lrand48() % 100;
     sum += event->integer_field % 100;
-    event->short_field = ((short) lrand48());
+    event->short_field = ((short)lrand48());
     sum += event->short_field % 100;
-    event->long_field = ((long) lrand48());
+    event->long_field = ((long)lrand48());
     sum += event->long_field % 100;
 
     event->nested_field.item.r = drand48();
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
     event->nested_field.item.i = drand48();
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
 
     event->double_field = drand48();
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     event->char_field = lrand48() % 128;
     sum += event->char_field;
     sum = sum % 100;
-    event->scan_sum = (int) sum;
+    event->scan_sum = (int)sum;
     event->vec_count = vecs;
     event->vecs = malloc(sizeof(event->vecs[0]) * vecs);
-    if (quiet <= 0) printf("Sending %d vecs of size %d\n", vecs, size/vecs);
-    for (i=0; i < vecs; i++) {
-	event->vecs[i].iov_len = size/vecs;
+    if (quiet <= 0)
+	printf("Sending %d vecs of size %d\n", vecs, size / vecs);
+    for (i = 0; i < vecs; i++) {
+	event->vecs[i].iov_len = size / vecs;
 	event->vecs[i].iov_base = calloc(1, event->vecs[i].iov_len);
     }
 }
 
 static int msg_count = 0;
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -150,15 +149,15 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     scan_sum = event->scan_sum;
     if (sum != scan_sum) {
 	printf("Received record checksum does not match. expected %d, got %d\n",
-	       (int) sum, (int) scan_sum);
+	       (int)sum, (int)scan_sum);
     }
     msg_count++;
     usleep(10000);
@@ -170,11 +169,12 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("	double_field = %g\n", event->double_field);
 	printf("	char_field = %c\n", event->char_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     if (client_data != NULL) {
-	int tmp = *((int *) client_data);
-	*((int *) client_data) = tmp + 1;
+	int tmp = *((int *)client_data);
+	*((int *)client_data) = tmp + 1;
     }
 
     printf("Waiting to cause stall...\n");
@@ -196,7 +196,7 @@ return 0;\n\
 static void
 data_free(void *event_data, void *client_data)
 {
-    (void) client_data;
+    (void)client_data;
     free(event_data);
 }
 
@@ -235,14 +235,16 @@ main(int argc, char **argv)
 	char *string_list;
 	EVstone stone;
 	if ((transport = getenv("CMTransport")) != NULL) {
-	    if (listen_list == NULL) listen_list = create_attr_list();
+	    if (listen_list == NULL)
+		listen_list = create_attr_list();
 	    add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		     (attr_value) strdup(transport));
+		     (attr_value)strdup(transport));
 	}
 	if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	    if (listen_list == NULL) listen_list = create_attr_list();
+	    if (listen_list == NULL)
+		listen_list = create_attr_list();
 	    add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		     (attr_value) strdup(postfix));
+		     (attr_value)strdup(postfix));
 	}
 	CMlisten_specific(cm, listen_list);
 	contact_list = CMget_contact_list(cm);
@@ -254,22 +256,22 @@ main(int argc, char **argv)
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	    int addr;
-	    (void) inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
+	    (void)inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
 	    contact_list = create_attr_list();
 	    add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		     (attr_value) (long)addr);
+		     (attr_value)(long)addr);
 	    add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		     (attr_value) HELLO_PORT);
+		     (attr_value)HELLO_PORT);
 	    add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		     (attr_value) "multicast");
-/*	    conn = CMinitiate_conn(cm, contact_list);*/
+	    /*	    conn = CMinitiate_conn(cm, contact_list);*/
 	    string_list = attr_list_to_string(contact_list);
 	    free_attr_list(contact_list);
-	}	
+	}
 	stone = EValloc_stone(cm);
 	EVassoc_terminal_action(cm, stone, simple_format_list, simple_handler, NULL);
 	printf("Contact list \"%d:%s\"\n", stone, string_list);
-	while(msg_count != msg_limit) {
+	while (msg_count != msg_limit) {
 	    if (quiet <= 0) {
 		printf(",");
 		fflush(stdout);
@@ -294,8 +296,8 @@ main(int argc, char **argv)
 	    stone = EValloc_stone(cm);
 	    EVassoc_bridge_action(cm, stone, contact_list, remote_stone);
 
-            source_handle = EVcreate_submit_handle_free(cm, stone, simple_format_list,
-						    data_free, NULL);
+	    source_handle = EVcreate_submit_handle_free(cm, stone, simple_format_list,
+							data_free, NULL);
 	    filter = create_multityped_action_spec(simple_format_lists, congest);
 	    EVassoc_congestion_action(cm, stone, filter, NULL);
 	}
@@ -306,7 +308,7 @@ main(int argc, char **argv)
 	add_attr(attrs, CMDEMO_TEST_ATOM, Attr_Int4, (attr_value)45678);
 	source_handle = EVcreate_submit_handle_free(cm, stone, simple_format_list,
 						    data_free, NULL);
-	for (i=0; i < msg_limit; i++) {
+	for (i = 0; i < msg_limit; i++) {
 	    simple_rec_ptr new_data = calloc(1, sizeof(simple_rec));
 	    data->integer_field++;
 	    data->long_field--;
@@ -316,7 +318,8 @@ main(int argc, char **argv)
 	    EVsubmit(source_handle, new_data, attrs);
 	    CMusleep(cm, 100000);
 	}
-	if (quiet <= 0) printf("Write %d messages\n", msg_limit);
+	if (quiet <= 0)
+	    printf("Write %d messages\n", msg_limit);
 	CMsleep(cm, 30);
     }
     CManager_close(cm);
@@ -352,7 +355,7 @@ do_regression_master_test()
     int expected_count = msg_limit;
     int done = 0;
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 300*1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 300 * 1000, (TIMERPROC)fail_and_die);
 #else
     struct sigaction sigact;
     sigact.sa_flags = 0;
@@ -366,12 +369,13 @@ do_regression_master_test()
     if ((transport = getenv("CMTransport")) != NULL) {
 	listen_list = create_attr_list();
 	add_attr(listen_list, CM_TRANSPORT, Attr_String,
-		 (attr_value) strdup(transport));
+		 (attr_value)strdup(transport));
     }
     if ((postfix = getenv("CMNetworkPostfix")) != NULL) {
-	if (listen_list == NULL) listen_list = create_attr_list();
+	if (listen_list == NULL)
+	    listen_list = create_attr_list();
 	add_attr(listen_list, CM_NETWORK_POSTFIX, Attr_String,
-		 (attr_value) strdup(postfix));
+		 (attr_value)strdup(postfix));
     }
     CMlisten_specific(cm, listen_list);
     contact_list = CMget_contact_list(cm);
@@ -383,18 +387,18 @@ do_regression_master_test()
 #define HELLO_PORT 12345
 #define HELLO_GROUP "225.0.0.37"
 	int addr;
-	(void) inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
+	(void)inet_aton(HELLO_GROUP, (struct in_addr *)&addr);
 	contact_list = create_attr_list();
 	add_attr(contact_list, CM_MCAST_ADDR, Attr_Int4,
-		 (attr_value) (long)addr);
+		 (attr_value)(long)addr);
 	add_attr(contact_list, CM_MCAST_PORT, Attr_Int4,
-		 (attr_value) HELLO_PORT);
+		 (attr_value)HELLO_PORT);
 	add_attr(contact_list, CM_TRANSPORT, Attr_String,
 		 (attr_value) "multicast");
-	(void) CMinitiate_conn(cm, contact_list);
+	(void)CMinitiate_conn(cm, contact_list);
 	string_list = attr_list_to_string(contact_list);
 	free_attr_list(contact_list);
-    }	
+    }
     args[2] = "-size";
     sprintf(&size_str[0], "%d", size);
     args[3] = size_str;
@@ -426,7 +430,7 @@ do_regression_master_test()
 	    printf(",");
 	    fflush(stdout);
 	}
-	while(msg_count != msg_limit) {
+	while (msg_count != msg_limit) {
 	    if (quiet <= 0) {
 		printf(",");
 		fflush(stdout);
@@ -472,8 +476,8 @@ do_regression_master_test()
     atl_free(string_list);
     CManager_close(cm);
     if (message_count != expected_count) {
-	printf ("failure, received %d messages instead of %d\n",
-		message_count, expected_count);
+	printf("failure, received %d messages instead of %d\n",
+	       message_count, expected_count);
     }
     return !(message_count == expected_count);
 }

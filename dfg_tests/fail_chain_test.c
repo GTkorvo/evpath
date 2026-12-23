@@ -35,7 +35,7 @@ on_failure(void)
     if (received_count != -1) {
 	printf("I'm the sink, got only %d events\n", received_count);
     }
-    for (i=0; i < test_master->node_count; i++) {
+    for (i = 0; i < test_master->node_count; i++) {
 	printf("NODE %d status is :", i);
 	switch (test_master->nodes[i].shutdown_status_contribution) {
 	case STATUS_UNDETERMINED:
@@ -49,14 +49,13 @@ on_failure(void)
 	    break;
 	default:
 	    printf("READY for shutdown, FAILURE %d\n",
-			test_master->nodes[i].shutdown_status_contribution);
+		   test_master->nodes[i].shutdown_status_contribution);
 	    break;
-	}	    
+	}
     }
 }
 
-static
-int
+static int
 simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     simple_rec_ptr event = vevent;
@@ -73,12 +72,14 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     count++;
     received_count = count;
     if (count == REPEAT_COUNT) {
-	if (!quiet) printf("SINK complete\n");
-        EVclient_shutdown(test_client, 0);
+	if (!quiet)
+	    printf("SINK complete\n");
+	EVclient_shutdown(test_client, 0);
     } else {
-//        printf("."); fflush(stdout);
+	//        printf("."); fflush(stdout);
     }
-    if (!quiet) printf("\nreceived had %d hops\n", hop_count);
+    if (!quiet)
+	printf("\nreceived had %d hops\n", hop_count);
     return 0;
 }
 
@@ -94,8 +95,9 @@ fail_handler(EVdfg dfg, char *failed_node_name, int failed_stone)
     int failed_node = -1;
     int dest_node;
     EVdfg_stone dest_stone;
-    if (!quiet) printf("Master knows about the failure of node %s, stone %d\n", failed_node_name, failed_stone);
-    for(i = 0; i < node_count; i++) {
+    if (!quiet)
+	printf("Master knows about the failure of node %s, stone %d\n", failed_node_name, failed_stone);
+    for (i = 0; i < node_count; i++) {
 	if (!nodes) {
 	    printf("Why is NODES NULL?\n");
 	}
@@ -104,16 +106,20 @@ fail_handler(EVdfg dfg, char *failed_node_name, int failed_stone)
 	    free(nodes[i]);
 	    nodes[i] = NULL;
 	    stones[i] = NULL;
-	    if (!quiet)printf("Failed node is %d\n", failed_node);
+	    if (!quiet)
+		printf("Failed node is %d\n", failed_node);
 	}
     }
-    if (failed_node == -1) return;  /* repeat notification */
+    if (failed_node == -1)
+	return; /* repeat notification */
 
-    dest_node = failed_node+1;
-    while ((dest_stone = stones[dest_node]) == NULL) dest_node++;
-    
-    EVdfg_link_dest(stones[failed_node-1], dest_stone);
-    if (!quiet) printf("Linking stone %p on node %d to stone on node %d\n", stones[failed_node+1], failed_node-1, dest_node);
+    dest_node = failed_node + 1;
+    while ((dest_stone = stones[dest_node]) == NULL)
+	dest_node++;
+
+    EVdfg_link_dest(stones[failed_node - 1], dest_stone);
+    if (!quiet)
+	printf("Linking stone %p on node %d to stone on node %d\n", stones[failed_node + 1], failed_node - 1, dest_node);
     EVdfg_realize(dfg);
 }
 
@@ -139,7 +145,7 @@ be_test_master(int argc, char **argv)
     EVclient_sources source_capabilities;
 
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 1000, (TIMERPROC)fail_and_die);
 #else
     struct sigaction sigact;
     sigact.sa_flags = 0;
@@ -147,18 +153,18 @@ be_test_master(int argc, char **argv)
     sigemptyset(&sigact.sa_mask);
     sigaddset(&sigact.sa_mask, SIGALRM);
     sigaction(SIGALRM, &sigact, NULL);
-    alarm(240);  /* reset time limit to 4 minutes */
+    alarm(240); /* reset time limit to 4 minutes */
 #endif
     if (argc == 1) {
 	sscanf(argv[0], "%d", &node_count);
     }
     on_exit_handler = on_failure;
-    nodes = malloc(sizeof(nodes[0]) * (node_count+1));
-    stones = malloc(sizeof(stones[0]) * (node_count+1));
-    for (i=0; i < node_count; i++) {
+    nodes = malloc(sizeof(nodes[0]) * (node_count + 1));
+    stones = malloc(sizeof(stones[0]) * (node_count + 1));
+    for (i = 0; i < node_count; i++) {
 	nodes[i] = malloc(20);
-	if (i == ( node_count / 2 )) {
-	    sprintf(nodes[i], "D%d", i);  /* this one will die early */
+	if (i == (node_count / 2)) {
+	    sprintf(nodes[i], "D%d", i); /* this one will die early */
 	} else {
 	    sprintf(nodes[i], "N%d", i);
 	}
@@ -167,16 +173,16 @@ be_test_master(int argc, char **argv)
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", source_handle);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
 
-/*
+    /*
 **  DFG CREATION
 */
     test_master = EVmaster_create(cm);
@@ -191,7 +197,7 @@ be_test_master(int argc, char **argv)
     stones[0] = last = src;
     filter = create_filter_action_spec(NULL, filter_func);
 
-    for (i=1; i < node_count -1; i++) {
+    for (i = 1; i < node_count - 1; i++) {
 	stones[i] = tmp = EVdfg_create_stone(test_dfg, filter);
 	EVdfg_link_dest(last, tmp);
 	EVdfg_assign_node(tmp, nodes[i]);
@@ -199,16 +205,16 @@ be_test_master(int argc, char **argv)
     }
     free(filter);
     sink = EVdfg_create_sink_stone(test_dfg, "simple_handler");
-    stones[node_count-1] = sink;
+    stones[node_count - 1] = sink;
     EVdfg_link_dest(last, sink);
-    EVdfg_assign_node(sink, nodes[node_count-1]);
+    EVdfg_assign_node(sink, nodes[node_count - 1]);
 
     EVdfg_realize(test_dfg);
 
-/* We're node 0 in the DFG */
+    /* We're node 0 in the DFG */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     free(str_contact);
@@ -218,13 +224,13 @@ be_test_master(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVclient_active_sink_count(test_client) == 0) {
 	EVclient_ready_for_shutdown(test_client);
     }
 
     if (EVclient_source_active(source_handle)) {
-	for (i=0 ; i < REPEAT_COUNT + 20; i++) {
+	for (i = 0; i < REPEAT_COUNT + 20; i++) {
 	    simple_rec rec;
 	    atom_t hop_count_atom;
 	    attr_list attrs = create_attr_list();
@@ -236,14 +242,15 @@ be_test_master(int argc, char **argv)
 	    free_attr_list(attrs);
 	    CMsleep(cm, 1);
 	}
-	if (!quiet) printf("Source complete\n");
+	if (!quiet)
+	    printf("Source complete\n");
     }
     EVfree_source(source_handle);
 
     status = EVclient_wait_for_shutdown(test_client);
 
     wait_for_children(nodes);
-    for (i=0; i < node_count; i++) {
+    for (i = 0; i < node_count; i++) {
 	free(nodes[i]);
     }
     free(nodes);
@@ -264,9 +271,9 @@ be_test_child(int argc, char **argv)
     EVclient_sources source_capabilities;
 
 #ifdef HAVE_WINDOWS_H
-    SetTimer(NULL, 5, 1000, (TIMERPROC) fail_and_die);
+    SetTimer(NULL, 5, 1000, (TIMERPROC)fail_and_die);
 #else
-    alarm(240);   /* reset time limit to 4 minutes */
+    alarm(240); /* reset time limit to 4 minutes */
 #endif
     cm = CManager_create();
     if (argc != 3) {
@@ -277,7 +284,7 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, simple_format_list);
     source_capabilities = EVclient_register_source("master_source", src);
     sink_capabilities = EVclient_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, NULL);
+						       (EVSimpleHandlerFunc)simple_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 
@@ -286,7 +293,7 @@ be_test_child(int argc, char **argv)
     }
 
     if (argv[1][0] == 'D') {
-      	/* Only the good die young */
+	/* Only the good die young */
 	die_early++;
     }
     if (EVclient_source_active(src)) {
@@ -298,7 +305,8 @@ be_test_child(int argc, char **argv)
     EVfree_source(src);
     if (die_early) {
 	CMsleep(cm, 15);
-	if (!quiet) printf("Node %s exiting early\n", argv[1]);
+	if (!quiet)
+	    printf("Node %s exiting early\n", argv[1]);
 	exit(0);
     } else {
 	return EVclient_wait_for_shutdown(test_client);

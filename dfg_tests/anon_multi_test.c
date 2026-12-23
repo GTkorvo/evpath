@@ -17,7 +17,7 @@
 #include "test_support.h"
 #ifdef HAVE_WINDOWS_H
 #include <windows.h>
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x)
 #else
@@ -33,16 +33,16 @@ typedef struct _rec_a {
 } rec_a, *rec_a_ptr;
 
 static FMField a_field_list[] =
-{
-    {"a_field", "integer",
-     sizeof(int), FMOffset(rec_a_ptr, a_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"a_field", "integer",
+	 sizeof(int), FMOffset(rec_a_ptr, a_field)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec a_format_list[] =
-{
-    {"a_rec", a_field_list, sizeof(rec_a), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"a_rec", a_field_list, sizeof(rec_a), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 typedef struct _rec_b {
@@ -50,16 +50,16 @@ typedef struct _rec_b {
 } rec_b, *rec_b_ptr;
 
 static FMField b_field_list[] =
-{
-    {"b_field", "integer",
-     sizeof(int), FMOffset(rec_b_ptr, b_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"b_field", "integer",
+	 sizeof(int), FMOffset(rec_b_ptr, b_field)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec b_format_list[] =
-{
-    {"b_rec", b_field_list, sizeof(rec_b), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"b_rec", b_field_list, sizeof(rec_b), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 typedef struct _rec_c {
@@ -67,16 +67,16 @@ typedef struct _rec_c {
 } rec_c, *rec_c_ptr;
 
 static FMField c_field_list[] =
-{
-    {"c_field", "integer",
-     sizeof(int), FMOffset(rec_c_ptr, c_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"c_field", "integer",
+	 sizeof(int), FMOffset(rec_c_ptr, c_field)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec c_format_list[] =
-{
-    {"c_rec", c_field_list, sizeof(rec_c), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"c_rec", c_field_list, sizeof(rec_c), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 typedef struct _rec_command {
@@ -84,22 +84,22 @@ typedef struct _rec_command {
 } rec_command, *rec_command_ptr;
 
 static FMField command_field_list[] =
-{
-    {"command_field", "integer",
-     sizeof(int), FMOffset(rec_command_ptr, command_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"command_field", "integer",
+	 sizeof(int), FMOffset(rec_command_ptr, command_field)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec command_format_list[] =
-{
-    {"command", command_field_list, sizeof(rec_command), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"command", command_field_list, sizeof(rec_command), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static FMStructDescRec anonymous_format_list[] =
-{
-    {"anonymous", NULL, 0, NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"anonymous", NULL, 0, NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 /*
@@ -112,51 +112,49 @@ static FMStructDescList queue_list[] = {a_format_list, command_format_list, anon
 
 static int sequence_num = 0;
 
-static
-void
+static void
 generate_a_record(rec_a_ptr event)
 {
-    event->a_field = ((int) lrand48() % 50) * 2 + 10000*++sequence_num;
+    event->a_field = ((int)lrand48() % 50) * 2 + 10000 * ++sequence_num;
 }
 
-static
-void
+static void
 generate_b_record(rec_b_ptr event)
 {
     /* always odd */
-    event->b_field = ((int) lrand48() % 50) * 2 + 1 * 2 + 10000*++sequence_num;
+    event->b_field = ((int)lrand48() % 50) * 2 + 1 * 2 + 10000 * ++sequence_num;
 }
 
-static
-void
+static void
 generate_c_record(rec_c_ptr event)
 {
     /* always odd */
-    event->c_field = ((int) lrand48() % 50) * 2 + 1 * 2 + 10000*++sequence_num;
+    event->c_field = ((int)lrand48() % 50) * 2 + 1 * 2 + 10000 * ++sequence_num;
 }
 
-static int expected_sequences[20]  = {10,1,6,7,20,18,16,15,14,12, 19,17,13,11,9,2,3,4,5,8};
+static int expected_sequences[20] = {10, 1, 6, 7, 20, 18, 16, 15, 14, 12, 19, 17, 13, 11, 9, 2, 3, 4, 5, 8};
 static int received_sequences[EVENT_COUNT];
 
 static int message_count = 0;
 
-static void check_termination(int sequence)
+static void
+check_termination(int sequence)
 {
     int i;
     int result = 0;
-    received_sequences[message_count++] = sequence/10000;
-    if (message_count < EVENT_COUNT) return;
-    for (i=0; i < EVENT_COUNT; i++) {
+    received_sequences[message_count++] = sequence / 10000;
+    if (message_count < EVENT_COUNT)
+	return;
+    for (i = 0; i < EVENT_COUNT; i++) {
 	if (expected_sequences[i] != received_sequences[i]) {
 	    printf("In slot %d, expected event %d, got %d\n", i, expected_sequences[i], received_sequences[i]);
-	    result=1;
+	    result = 1;
 	}
     }
     EVclient_shutdown(test_client, result);
 }
 
-static
-int
+static int
 a_output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     rec_a_ptr event = vevent;
@@ -165,14 +163,14 @@ a_output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("In the handler, event data is :\n");
 	printf("	a_field = %d\n", event->a_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     check_termination(event->a_field);
     return 0;
 }
 
-static
-int
+static int
 b_output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     rec_b_ptr event = vevent;
@@ -181,14 +179,14 @@ b_output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("In the handler, event data is :\n");
 	printf("	b_field = %d\n", event->b_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     check_termination(event->b_field);
     return 0;
 }
 
-static
-int
+static int
 c_output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     rec_c_ptr event = vevent;
@@ -197,7 +195,8 @@ c_output_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 	printf("In the handler, event data is :\n");
 	printf("	c_field = %d\n", event->c_field);
 	printf("Data was received with attributes : \n");
-	if (attrs) dump_attr_list(attrs);
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     check_termination(event->c_field);
     return 0;
@@ -244,7 +243,7 @@ static char *trans = "{\n\
 static void
 data_free(void *event_data, void *client_data)
 {
-    (void) client_data;
+    (void)client_data;
     free(event_data);
 }
 
@@ -259,19 +258,19 @@ raw_handler(CManager cm, void *vevent, int len, void *client_data,
     if (c == NULL) {
 	c = create_FFSContext();
     }
-    
+
     f = FFSTypeHandle_from_encode(c, vevent);
     if (!FFShas_conversion(f)) {
 	establish_conversion(c, f, simple_format_list);
     }
     FFSdecode_to_buffer(c, vevent, &incoming);
-    return c_output_handler(cm, (void*) &incoming, client_data, attrs);
+    return c_output_handler(cm, (void *)&incoming, client_data, attrs);
 }
 
 extern void
 generate_event_sequence(EVsource a_handle, EVsource b_handle, EVsource c_handle, EVsource command_handle)
 {
-/*
+    /*
   generate event sequence:  
 0: a=1
 1: c=2
@@ -324,7 +323,7 @@ submit any remaining anon from bottom (oldest)
 */
     /* we know the sources are here, just do submits */
     int i;
-    for (i=0; i < EVENT_COUNT + COMMAND_COUNT; i++) {
+    for (i = 0; i < EVENT_COUNT + COMMAND_COUNT; i++) {
 	switch (i) {
 	case 0:
 	case 5:
@@ -333,41 +332,47 @@ submit any remaining anon from bottom (oldest)
 	case 11:
 	case 13:
 	case 17:
-	case 19:{
+	case 19: {
 	    rec_a_ptr a = malloc(sizeof(*a));
 	    a->a_field = 1;
 	    generate_a_record(a);
-	    
-	    if (quiet <=0) {printf("submitting a -> %d\n", a->a_field);}
+
+	    if (quiet <= 0) {
+		printf("submitting a -> %d\n", a->a_field);
+	    }
 	    EVsubmit_general(a_handle, a, (EVFreeFunction)free, NULL);
 	    break;
 	}
 	case 3:
 	case 4:
-	case 7: 
+	case 7:
 	case 14:
 	case 15:
 	case 18: {
 	    rec_b_ptr b = malloc(sizeof(*b));
 	    b->b_field = 2;
 	    generate_b_record(b);
-	    
-	    if (quiet <=0) {printf("submitting b -> %d\n", b->b_field);}
+
+	    if (quiet <= 0) {
+		printf("submitting b -> %d\n", b->b_field);
+	    }
 	    EVsubmit_general(b_handle, b, (EVFreeFunction)free, NULL);
 
 	    break;
 	}
 	case 1:
 	case 2:
-	case 8:	
+	case 8:
 	case 12:
 	case 16:
 	case 20: {
 	    rec_c_ptr c = malloc(sizeof(*c));
 	    c->c_field = 3;
 	    generate_c_record(c);
-	    
-	    if (quiet <=0) {printf("submitting c -> %d\n", c->c_field);}
+
+	    if (quiet <= 0) {
+		printf("submitting c -> %d\n", c->c_field);
+	    }
 	    EVsubmit_general(c_handle, c, (EVFreeFunction)free, NULL);
 
 	    break;
@@ -396,7 +401,7 @@ be_test_master(int argc, char **argv)
     char *str_contact;
     EVdfg_stone srca, srcb, srcc, srccommand, multiq, sink;
     EVsource a_handle, b_handle, c_handle, command_handle;
-    char * q_action_spec;
+    char *q_action_spec;
     int node_count = 3;
     char *src_node = "a";
     char *queue_node = "b";
@@ -406,15 +411,17 @@ be_test_master(int argc, char **argv)
     EVclient_sinks sink_capabilities;
     EVclient_sources source_capabilities;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     if (argc == 1) {
-	if (!sscanf(argv[0], "%d", &node_count)) printf("arg \"%s\" not understood\n", argv[0]);
+	if (!sscanf(argv[0], "%d", &node_count))
+	    printf("arg \"%s\" not understood\n", argv[0]);
 	if ((node_count < 1) || (node_count > 3)) {
 	    printf("bad node count %d\n", node_count);
 	    node_count = 3;
 	}
-	nodes[node_count] = NULL;  /* slice off last few nodes */
+	nodes[node_count] = NULL; /* slice off last few nodes */
 	switch (node_count) {
 	case 1:
 	    src_node = nodes[0];
@@ -431,11 +438,11 @@ be_test_master(int argc, char **argv)
 	    queue_node = nodes[1];
 	    terminal_node = nodes[2];
 	    break;
-	} 
+	}
     }
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
@@ -446,20 +453,20 @@ be_test_master(int argc, char **argv)
     c_handle = EVcreate_submit_handle_free(cm, DFG_SOURCE, c_format_list,
 					   data_free, NULL);
     command_handle = EVcreate_submit_handle_free(cm, DFG_SOURCE, command_format_list,
-					   data_free, NULL);
-    (void) EVclient_register_source("a_source", a_handle);
-    (void) EVclient_register_source("b_source", b_handle);
-    (void) EVclient_register_source("c_source", c_handle);
+						 data_free, NULL);
+    (void)EVclient_register_source("a_source", a_handle);
+    (void)EVclient_register_source("b_source", b_handle);
+    (void)EVclient_register_source("c_source", c_handle);
     source_capabilities = EVclient_register_source("command_source", command_handle);
-    (void) EVclient_register_sink_handler(cm, "a_output_handler", a_format_list,
-						       (EVSimpleHandlerFunc) a_output_handler, NULL);
-    (void) EVclient_register_sink_handler(cm, "b_output_handler", b_format_list,
-				(EVSimpleHandlerFunc) b_output_handler, NULL);
-    (void) EVclient_register_sink_handler(cm, "c_output_handler", c_format_list,
-				(EVSimpleHandlerFunc) c_output_handler, NULL);
+    (void)EVclient_register_sink_handler(cm, "a_output_handler", a_format_list,
+					 (EVSimpleHandlerFunc)a_output_handler, NULL);
+    (void)EVclient_register_sink_handler(cm, "b_output_handler", b_format_list,
+					 (EVSimpleHandlerFunc)b_output_handler, NULL);
+    (void)EVclient_register_sink_handler(cm, "c_output_handler", c_format_list,
+					 (EVSimpleHandlerFunc)c_output_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "raw_output_handler", NULL,
-				(EVSimpleHandlerFunc) raw_handler, NULL);
-/*
+						       (EVSimpleHandlerFunc)raw_handler, NULL);
+    /*
 **  MASTER AND DFG CREATION
 */
     test_master = EVmaster_create(cm);
@@ -492,10 +499,10 @@ be_test_master(int argc, char **argv)
 
     EVdfg_realize(test_dfg);
 
-/* We're node 0 in the DFG */
+    /* We're node 0 in the DFG */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     if (EVclient_ready_wait(test_client) != 1) {
@@ -539,12 +546,12 @@ be_test_child(int argc, char **argv)
 	exit(1);
     }
 
-    (void) EVclient_register_sink_handler(cm, "a_output_handler", a_format_list,
-				(EVSimpleHandlerFunc) a_output_handler, NULL);
-    (void) EVclient_register_sink_handler(cm, "b_output_handler", b_format_list,
-				(EVSimpleHandlerFunc) b_output_handler, NULL);
+    (void)EVclient_register_sink_handler(cm, "a_output_handler", a_format_list,
+					 (EVSimpleHandlerFunc)a_output_handler, NULL);
+    (void)EVclient_register_sink_handler(cm, "b_output_handler", b_format_list,
+					 (EVSimpleHandlerFunc)b_output_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "c_output_handler", c_format_list,
-				(EVSimpleHandlerFunc) c_output_handler, NULL);
+						       (EVSimpleHandlerFunc)c_output_handler, NULL);
     a_handle = EVcreate_submit_handle_free(cm, DFG_SOURCE, a_format_list,
 					   data_free, NULL);
     b_handle = EVcreate_submit_handle_free(cm, DFG_SOURCE, b_format_list,
@@ -552,10 +559,10 @@ be_test_child(int argc, char **argv)
     c_handle = EVcreate_submit_handle_free(cm, DFG_SOURCE, c_format_list,
 					   data_free, NULL);
     command_handle = EVcreate_submit_handle_free(cm, DFG_SOURCE, command_format_list,
-					   data_free, NULL);
-    (void) EVclient_register_source("a_source", a_handle);
-    (void) EVclient_register_source("b_source", b_handle);
-    (void) EVclient_register_source("c_source", c_handle);
+						 data_free, NULL);
+    (void)EVclient_register_source("a_source", a_handle);
+    (void)EVclient_register_source("b_source", b_handle);
+    (void)EVclient_register_source("c_source", c_handle);
     source_capabilities = EVclient_register_source("command_source", command_handle);
 
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);

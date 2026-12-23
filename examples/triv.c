@@ -8,14 +8,14 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 static int
@@ -26,7 +26,8 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     return 1;
 }
 
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
     CManager cm;
     simple_rec data;

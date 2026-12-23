@@ -9,14 +9,14 @@ typedef struct _simple_rec {
 } simple_rec, *simple_rec_ptr;
 
 static FMField simple_field_list[] =
-{
-    {"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer", sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{NULL, NULL, 0, 0},
 };
 static FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{NULL, NULL},
 };
 
 static int
@@ -28,7 +28,8 @@ simple_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 }
 
 /* this file is evpath/examples/net_recv.c */
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
     CManager cm;
     char *str_contact;
@@ -36,19 +37,20 @@ int main(int argc, char **argv)
     EVsource source_handle;
     EVdfg test_dfg;
 
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
     test_dfg = EVdfg_create(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, -1, simple_format_list);
     EVdfg_register_source("event source", source_handle);
     EVdfg_register_sink_handler(cm, "simple_handler", simple_format_list,
-				(EVSimpleHandlerFunc) simple_handler, (void*)test_dfg);
+				(EVSimpleHandlerFunc)simple_handler, (void *)test_dfg);
 
     /* We're node argv[1] in the DFG, contact list is argv[2] */
     EVdfg_join_dfg(test_dfg, argv[1], argv[2]);
@@ -58,7 +60,7 @@ int main(int argc, char **argv)
 	exit(1);
     }
 
-    
+
     if (EVdfg_source_active(source_handle)) {
 	simple_rec rec;
 	rec.integer_field = 318;

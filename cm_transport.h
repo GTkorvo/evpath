@@ -15,7 +15,7 @@ extern "C" {
 #include "sys/types.h"
 #ifdef _MSC_VER
 #include <BaseTsd.h>
-    typedef SSIZE_T ssize_t;
+typedef SSIZE_T ssize_t;
 #else
 #include <unistd.h>
 #ifndef SOCKET
@@ -36,17 +36,30 @@ typedef struct _CMbuffer {
 } *CMbuffer;
 
 typedef enum _CMTraceType {
-    CMAlwaysTrace, CMControlVerbose, CMConnectionVerbose, CMLowLevelVerbose, CMDataVerbose, CMTransportVerbose, CMFormatVerbose, CMFreeVerbose, CMAttrVerbose, CMBufferVerbose, EVerbose, EVWarning, CMSelectVerbose, EVdfgVerbose, 
+    CMAlwaysTrace,
+    CMControlVerbose,
+    CMConnectionVerbose,
+    CMLowLevelVerbose,
+    CMDataVerbose,
+    CMTransportVerbose,
+    CMFormatVerbose,
+    CMFreeVerbose,
+    CMAttrVerbose,
+    CMBufferVerbose,
+    EVerbose,
+    EVWarning,
+    CMSelectVerbose,
+    EVdfgVerbose,
     CMLastTraceType /* add before this one */
 } CMTraceType;
 
 typedef void *(*CMTransport_malloc_func)(size_t);
-typedef void *(*CMTransport_realloc_func)(void*, size_t);
-typedef void (*CMTransport_free_func)(void*);
+typedef void *(*CMTransport_realloc_func)(void *, size_t);
+typedef void (*CMTransport_free_func)(void *);
 typedef void (*CMTransport_wake_comm_thread_func)(CManager cm);
 typedef void (*CMTransport_condition_signal_func)(CManager cm, int condition);
 
-typedef void (*select_list_func)(void *, void*);
+typedef void (*select_list_func)(void *, void *);
 
 typedef void (*CMAddSelectFunc)(void *svcs, void *select_data, SOCKET fd,
 				select_list_func func,
@@ -60,9 +73,9 @@ typedef void (*CMTransport_verbose)(CManager cm, CMTraceType trace, const char *
 typedef CMConnection (*CMTransport_conn_create)(transport_entry trans,
 						void *transport_data,
 						attr_list conn_attrs);
-typedef void (*CMTransport_add_shut_task)(CManager cm, CMPollFunc func, 
+typedef void (*CMTransport_add_shut_task)(CManager cm, CMPollFunc func,
 					  void *client_data, int task_type);
-typedef CMTaskHandle (*CMTransport_add_period_task)(CManager cm, 
+typedef CMTaskHandle (*CMTransport_add_period_task)(CManager cm,
 						    int period_sec,
 						    int period_usec,
 						    CMPollFunc func,
@@ -82,12 +95,11 @@ typedef void (*CMTransport_cond_wait_CM_lock)(CManager cm, void *cond, char *fil
 typedef void (*CMRemoveSelectFunc)(void *svcs, void *select_data, SOCKET fd);
 typedef struct _periodic_task *periodic_task_handle;
 
-typedef periodic_task_handle (*CMAddPeriodicFunc) 
-   (void *svcs, void *select_data, int period_sec, int period_usec,
-	  select_list_func func, void *param1, void *param2);
+typedef periodic_task_handle (*CMAddPeriodicFunc)(void *svcs, void *select_data, int period_sec, int period_usec,
+						  select_list_func func, void *param1, void *param2);
 
-typedef void (*CMRemovePeriodicFunc)(void *svcs, void *select_data, 
-					   periodic_task_handle handle);
+typedef void (*CMRemovePeriodicFunc)(void *svcs, void *select_data,
+				     periodic_task_handle handle);
 
 typedef void (*CMWakeSelectFunc)(void *svcs, void *select_data);
 
@@ -137,9 +149,9 @@ typedef void *(*CMTransport_read_block_func)(CMtrans_services svc,
 					     void *conn_data,
 					     ssize_t *actual, ssize_t *offset);
 typedef ssize_t (*CMTransport_read_to_buffer_func)(CMtrans_services svc,
-					       void *conn_data,
-					       void *buffer,
-					       ssize_t len, int block_flag);
+						   void *conn_data,
+						   void *buffer,
+						   ssize_t len, int block_flag);
 typedef int (*CMTransport_writev_func)(CMtrans_services svc,
 				       void *transport_data,
 				       void *buffer, ssize_t len,
@@ -154,22 +166,22 @@ typedef int (*CMTransport_writev_complete_notify_func)(CMtrans_services svc,
 typedef void (*CMTransport_shutdown_conn_func)(CMtrans_services svc,
 					       void *conn_data);
 
-typedef CMConnection (*CMTransport_conn_func)(CManager cm, 
+typedef CMConnection (*CMTransport_conn_func)(CManager cm,
 					      CMtrans_services svc,
-					      transport_entry trans, 
+					      transport_entry trans,
 					      attr_list attrs);
 
-typedef CMConnection (*CMTransport_NBconn_func)(CManager cm, 
-					        CMtrans_services svc,
-					        transport_entry trans, 
-                                                attr_list attrs,
-                                                int condition);
+typedef CMConnection (*CMTransport_NBconn_func)(CManager cm,
+						CMtrans_services svc,
+						transport_entry trans,
+						attr_list attrs,
+						int condition);
 
-typedef CMConnection (*CMTransport_NBconn_final_func)(CManager cm, 
-                                                      CMtrans_services svc,
-                                                      transport_entry trans, 
-                                                      void *client_data,
-                                                      int result);
+typedef CMConnection (*CMTransport_NBconn_final_func)(CManager cm,
+						      CMtrans_services svc,
+						      transport_entry trans,
+						      void *client_data,
+						      int result);
 
 typedef int (*CMTransport_self_check_func)(CManager cm,
 					   CMtrans_services svc,
@@ -182,17 +194,17 @@ typedef int (*CMTransport_connection_eq_func)(CManager cm,
 					      attr_list attrs,
 					      void *conn_data);
 
-typedef int (*CMTransport_set_write_notify_func) (transport_entry trans, 
-						  CMtrans_services svc, 
-						  void *conn_data, int enable);
+typedef int (*CMTransport_set_write_notify_func)(transport_entry trans,
+						 CMtrans_services svc,
+						 void *conn_data, int enable);
 
-typedef attr_list (*CMTransport_get_transport_characteristics) (transport_entry trans, 
-								CMtrans_services svc, 
-								void *conn_data);
+typedef attr_list (*CMTransport_get_transport_characteristics)(transport_entry trans,
+							       CMtrans_services svc,
+							       void *conn_data);
 typedef int (*CMTransport_install_pull_schedule)(CMtrans_services svc,
 						 void *transport_data,
-						 struct timeval *base_time, 
-						 struct timeval *period, 
+						 struct timeval *base_time,
+						 struct timeval *period,
 						 CMavail_period_ptr avail);
 
 typedef void (*DataAvailableCallback)(transport_entry trans, CMConnection conn);
@@ -205,14 +217,14 @@ struct _transport_item {
     void *dlhandle;
     DataAvailableCallback data_available;
     WritePossibleCallback write_possible;
-    CMTransport_func  transport_init;
-    CMTransport_listen_func  listen;
-    CMTransport_conn_func  initiate_conn;
-    CMTransport_NBconn_func  initiate_conn_nonblocking;
-    CMTransport_NBconn_final_func  finalize_conn_nonblocking;
-    CMTransport_self_check_func  self_check;
-    CMTransport_connection_eq_func  connection_eq;
-    CMTransport_shutdown_conn_func  shutdown_conn;
+    CMTransport_func transport_init;
+    CMTransport_listen_func listen;
+    CMTransport_conn_func initiate_conn;
+    CMTransport_NBconn_func initiate_conn_nonblocking;
+    CMTransport_NBconn_final_func finalize_conn_nonblocking;
+    CMTransport_self_check_func self_check;
+    CMTransport_connection_eq_func connection_eq;
+    CMTransport_shutdown_conn_func shutdown_conn;
     CMTransport_read_to_buffer_func read_to_buffer_func;
     CMTransport_read_block_func read_block_func;
     CMTransport_writev_func writev_func;
@@ -241,7 +253,7 @@ struct _select_item {
 };
 
 extern void
-get_IP_config(char *hostname_buf, int len, int* IP_p, int *port_range_low_p, int *port_range_high_p, 
+get_IP_config(char *hostname_buf, int len, int *IP_p, int *port_range_low_p, int *port_range_high_p,
 	      int *use_hostname_p, attr_list attrs, CMTransport_trace trace_func, void *trace_data);
 
 extern char *

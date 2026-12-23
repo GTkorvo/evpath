@@ -86,8 +86,12 @@ typedef struct _EVdfg_deploy_msg {
     deploy_msg_stone stone_list;
 } EVdfg_deploy_msg, *EVdfg_deploy_ptr;
 
-typedef enum {DFGnode_join=0, DFGdeploy_ack=1, DFGshutdown_contrib=2, DFGconn_shutdown=3, DFGflush_reconfig=4, DFGlast_msg} 
-    EVmaster_msg_type;
+typedef enum { DFGnode_join = 0,
+	       DFGdeploy_ack = 1,
+	       DFGshutdown_contrib = 2,
+	       DFGconn_shutdown = 3,
+	       DFGflush_reconfig = 4,
+	       DFGlast_msg } EVmaster_msg_type;
 
 /*
  * data structure used to maintain master's incoming message queue
@@ -96,7 +100,7 @@ typedef struct _EVmaster_msg {
     EVmaster_msg_type msg_type;
     CMConnection conn;
     union {
-	EVnode_join_msg  node_join;
+	EVnode_join_msg node_join;
 	EVdeploy_ack_msg deploy_ack;
 	EVshutdown_contribution_msg shutdown_contrib;
 	EVconn_shutdown_msg conn_shutdown;
@@ -116,9 +120,20 @@ struct _EVdfg_stone {
     int stone_id;
 };
 
-typedef enum {ACT_no_op, ACT_create, ACT_add_action, ACT_set_auto_period, ACT_link_port, ACT_link_dest, 
-	      ACT_unlink_port, ACT_unlink_dest, ACT_set_attrs, ACT_destroy, ACT_freeze, ACT_unfreeze, 
-	      ACT_assign_node, ACT_create_bridge} EVconfig_action_type;
+typedef enum { ACT_no_op,
+	       ACT_create,
+	       ACT_add_action,
+	       ACT_set_auto_period,
+	       ACT_link_port,
+	       ACT_link_dest,
+	       ACT_unlink_port,
+	       ACT_unlink_dest,
+	       ACT_set_attrs,
+	       ACT_destroy,
+	       ACT_freeze,
+	       ACT_unfreeze,
+	       ACT_assign_node,
+	       ACT_create_bridge } EVconfig_action_type;
 
 extern char *ACT_string[];
 
@@ -151,7 +166,11 @@ typedef struct _EVdfg_config_action {
     } u;
 } EVdfg_config_action;
 
-typedef enum {EVstone_Undeployed = 0, EVstone_Deployed, EVstone_Frozen, EVstone_Lost, EVstone_condition_last} EVstone_condition;
+typedef enum { EVstone_Undeployed = 0,
+	       EVstone_Deployed,
+	       EVstone_Frozen,
+	       EVstone_Lost,
+	       EVstone_condition_last } EVstone_condition;
 extern char *stone_condition_str[];
 
 typedef struct _EVdfg_stone_state {
@@ -169,7 +188,7 @@ typedef struct _EVdfg_stone_state {
     char *action;
     char **extra_actions;
     int bridge_target;
-	
+
     /* dynamic reconfiguration structures below */
     EVstone_condition condition;
     EVevent_list fetched_events;
@@ -193,7 +212,12 @@ typedef struct _EVint_node_rec {
     int needs_ready;
 } *EVint_node_list;
 
-typedef enum {DFG_Joining=0, DFG_Starting=1, DFG_Running=2, DFG_Reconfiguring=3, DFG_Shutting_Down=4, DFG_Last_State=5} DFG_State;
+typedef enum { DFG_Joining = 0,
+	       DFG_Starting = 1,
+	       DFG_Running = 2,
+	       DFG_Reconfiguring = 3,
+	       DFG_Shutting_Down = 4,
+	       DFG_Last_State = 5 } DFG_State;
 extern char *str_state[];
 
 #define STATUS_FAILED -3
@@ -226,7 +250,7 @@ struct _EVmaster {
     int reconfig;
     int old_node_count;
     int sig_reconfig_bool;
-	
+
     int no_deployment;
 };
 
@@ -256,58 +280,57 @@ struct _EVdfg {
     int deploy_ack_condition;
     EVdfg_configuration deployed_state;
     EVdfg_configuration working_state;
-	
+
     int transfer_events_count;
     int delete_count;
     int **transfer_events_list;
     int **delete_list;
 };
 
-extern int INT_EVclient_active_sink_count ( EVclient client );
-extern void INT_EVdfg_add_action ( EVdfg_stone stone, char *action_spec );
+extern int INT_EVclient_active_sink_count(EVclient client);
+extern void INT_EVdfg_add_action(EVdfg_stone stone, char *action_spec);
 extern void INT_EVdfg_add_sink_action(EVdfg_stone stone, char *sink_name);
-extern int INT_EVmaster_assign_canonical_name ( EVmaster master, char *given_name, char *canonical_name );
-extern int INT_EVdfg_assign_node ( EVdfg_stone stone, char *node );
-extern EVmaster INT_EVmaster_create ( CManager cm );
-extern EVclient INT_EVclient_assoc ( CManager cm, char *node_name, char *master_contact,
-					     EVclient_sources source_capabilities, EVclient_sinks sink_capabilities);
-extern EVclient INT_EVclient_assoc_local ( CManager cm, char *node_name, EVmaster master,
-					     EVclient_sources source_capabilities, EVclient_sinks sink_capabilities);
-extern EVdfg INT_EVdfg_create ( EVmaster master );
-extern EVdfg_stone INT_EVdfg_create_sink_stone ( EVdfg dfg, char *handler_name );
-extern EVdfg_stone INT_EVdfg_create_source_stone ( EVdfg, char *source_name );
-extern EVdfg_stone INT_EVdfg_create_stone ( EVdfg dfg, char *action_spec );
-extern void INT_EVdfg_enable_auto_stone ( EVdfg_stone stone, int period_sec, int period_usec );
-extern void INT_EVdfg_freeze_next_bridge_stone ( EVdfg dfg, int stone_index );
-extern char* INT_EVmaster_get_contact_list ( EVmaster master );
-extern void INT_EVdfg_join_dfg ( EVdfg dfg, char *node_name, char *master_contact );
-extern int INT_EVdfg_link_port ( EVdfg_stone source, int source_port, EVdfg_stone destination );
-extern int INT_EVdfg_link_dest ( EVdfg_stone source, EVdfg_stone destination );
-extern int INT_EVdfg_unlink_port ( EVdfg_stone source, int source_port );
-extern int INT_EVdfg_unlink_dest ( EVdfg_stone source, EVdfg_stone destination );
-extern void INT_EVmaster_node_fail_handler ( EVmaster master, EVmasterFailHandlerFunc func );
-extern void INT_EVmaster_node_reconfig_handler ( EVmaster master, EVmasterReconfigHandlerFunc func );
-extern void INT_EVmaster_node_join_handler ( EVmaster master, EVmasterJoinHandlerFunc func );
-extern void INT_EVclient_ready_for_shutdown ( EVclient client );
-extern int INT_EVclient_ready_wait ( EVclient client );
-extern int INT_EVdfg_realize ( EVdfg dfg );
-extern void INT_EVdfg_reconfig_delete_link ( EVdfg dfg, int src_index, int dest_index );
-extern void INT_EVdfg_reconfig_insert ( EVdfg dfg, int src_stone_id, EVdfg_stone new_stone, int dest_stone_id, EVevent_list q_event );
+extern int INT_EVmaster_assign_canonical_name(EVmaster master, char *given_name, char *canonical_name);
+extern int INT_EVdfg_assign_node(EVdfg_stone stone, char *node);
+extern EVmaster INT_EVmaster_create(CManager cm);
+extern EVclient INT_EVclient_assoc(CManager cm, char *node_name, char *master_contact,
+				   EVclient_sources source_capabilities, EVclient_sinks sink_capabilities);
+extern EVclient INT_EVclient_assoc_local(CManager cm, char *node_name, EVmaster master,
+					 EVclient_sources source_capabilities, EVclient_sinks sink_capabilities);
+extern EVdfg INT_EVdfg_create(EVmaster master);
+extern EVdfg_stone INT_EVdfg_create_sink_stone(EVdfg dfg, char *handler_name);
+extern EVdfg_stone INT_EVdfg_create_source_stone(EVdfg, char *source_name);
+extern EVdfg_stone INT_EVdfg_create_stone(EVdfg dfg, char *action_spec);
+extern void INT_EVdfg_enable_auto_stone(EVdfg_stone stone, int period_sec, int period_usec);
+extern void INT_EVdfg_freeze_next_bridge_stone(EVdfg dfg, int stone_index);
+extern char *INT_EVmaster_get_contact_list(EVmaster master);
+extern void INT_EVdfg_join_dfg(EVdfg dfg, char *node_name, char *master_contact);
+extern int INT_EVdfg_link_port(EVdfg_stone source, int source_port, EVdfg_stone destination);
+extern int INT_EVdfg_link_dest(EVdfg_stone source, EVdfg_stone destination);
+extern int INT_EVdfg_unlink_port(EVdfg_stone source, int source_port);
+extern int INT_EVdfg_unlink_dest(EVdfg_stone source, EVdfg_stone destination);
+extern void INT_EVmaster_node_fail_handler(EVmaster master, EVmasterFailHandlerFunc func);
+extern void INT_EVmaster_node_reconfig_handler(EVmaster master, EVmasterReconfigHandlerFunc func);
+extern void INT_EVmaster_node_join_handler(EVmaster master, EVmasterJoinHandlerFunc func);
+extern void INT_EVclient_ready_for_shutdown(EVclient client);
+extern int INT_EVclient_ready_wait(EVclient client);
+extern int INT_EVdfg_realize(EVdfg dfg);
+extern void INT_EVdfg_reconfig_delete_link(EVdfg dfg, int src_index, int dest_index);
+extern void INT_EVdfg_reconfig_insert(EVdfg dfg, int src_stone_id, EVdfg_stone new_stone, int dest_stone_id, EVevent_list q_event);
 extern void INT_EVdfg_reconfig_insert_on_port(EVdfg dfg, EVdfg_stone src_stone, int port, EVdfg_stone new_stone, EVevent_list q_events);
-extern void INT_EVdfg_reconfig_link_port ( EVdfg_stone src, int port, EVdfg_stone dest, EVevent_list q_events );
-extern void INT_EVdfg_reconfig_link_port_from_stone ( EVdfg dfg, EVdfg_stone src_stone, int port, int target_index, EVevent_list q_events );
-extern void INT_EVdfg_reconfig_link_port_to_stone ( EVdfg dfg, int src_stone_index, int port, EVdfg_stone target_stone, EVevent_list q_events );
-extern void INT_EVdfg_reconfig_transfer_events ( EVdfg dfg, int src_stone_index, int src_port, int dest_stone_index, int dest_port );
-extern void INT_EVmaster_register_node_list ( EVmaster master, char** list );
-extern EVclient_sinks INT_EVclient_register_raw_sink_handler ( CManager cm, char *name, EVRawHandlerFunc handler, void* client_data );
-extern EVclient_sinks INT_EVclient_register_sink_handler ( CManager cm, char *name, FMStructDescList list, EVSimpleHandlerFunc handler, void *client_data );
-extern EVclient_sources INT_EVclient_register_source ( char *name, EVsource src );
-extern int INT_EVdfg_set_attr_list ( EVdfg_stone stone, attr_list attrs );
-extern attr_list INT_EVdfg_get_attr_list ( EVdfg_stone stone );
-extern int INT_EVclient_shutdown ( EVclient client, int result );
-extern int INT_EVclient_force_shutdown ( EVclient client, int result );
-extern int INT_EVclient_source_active ( EVsource src );
-extern int INT_EVclient_wait_for_shutdown ( EVclient client );
-extern int INT_EVclient_test_for_shutdown ( EVclient client );
+extern void INT_EVdfg_reconfig_link_port(EVdfg_stone src, int port, EVdfg_stone dest, EVevent_list q_events);
+extern void INT_EVdfg_reconfig_link_port_from_stone(EVdfg dfg, EVdfg_stone src_stone, int port, int target_index, EVevent_list q_events);
+extern void INT_EVdfg_reconfig_link_port_to_stone(EVdfg dfg, int src_stone_index, int port, EVdfg_stone target_stone, EVevent_list q_events);
+extern void INT_EVdfg_reconfig_transfer_events(EVdfg dfg, int src_stone_index, int src_port, int dest_stone_index, int dest_port);
+extern void INT_EVmaster_register_node_list(EVmaster master, char **list);
+extern EVclient_sinks INT_EVclient_register_raw_sink_handler(CManager cm, char *name, EVRawHandlerFunc handler, void *client_data);
+extern EVclient_sinks INT_EVclient_register_sink_handler(CManager cm, char *name, FMStructDescList list, EVSimpleHandlerFunc handler, void *client_data);
+extern EVclient_sources INT_EVclient_register_source(char *name, EVsource src);
+extern int INT_EVdfg_set_attr_list(EVdfg_stone stone, attr_list attrs);
+extern attr_list INT_EVdfg_get_attr_list(EVdfg_stone stone);
+extern int INT_EVclient_shutdown(EVclient client, int result);
+extern int INT_EVclient_force_shutdown(EVclient client, int result);
+extern int INT_EVclient_source_active(EVsource src);
+extern int INT_EVclient_wait_for_shutdown(EVclient client);
+extern int INT_EVclient_test_for_shutdown(EVclient client);
 extern void INT_EVdfg_dump_graph(EVdfg_state_type which, EVdfg dfg);
-

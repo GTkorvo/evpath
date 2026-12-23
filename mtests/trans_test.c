@@ -24,8 +24,8 @@
 #include <direct.h>
 #include <sys/timeb.h>
 #include <time.h>
-#define getcwd(x,y) _getcwd(x,y)
-#define kill(x,y) TerminateProcess((HANDLE)(x), y)
+#define getcwd(x, y) _getcwd(x, y)
+#define kill(x, y) TerminateProcess((HANDLE)(x), y)
 #endif
 
 static atom_t CM_TRANS_TEST_SIZE = 10240;
@@ -50,7 +50,7 @@ static int received_count = 0;
 static int *received_counts = NULL;
 static int taken_corrupt = 0;
 static int expected_count = -1;
-static size_t write_size = (size_t)( - 1);
+static size_t write_size = (size_t)(-1);
 static int verbose = 0;
 static int take = 0;
 static int size_error = 0;
@@ -72,7 +72,7 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 {
     static buf_list buffer_list = NULL;
     static int buffer_count = 0;
-    switch(type) {
+    switch (type) {
     case 0:
 	/* test init */
 	if (verbose) {
@@ -91,26 +91,27 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 	}
 	if (list) {
 	    get_int_attr(list, CM_TRANS_TEST_REPEAT, &expected_count);
-	    get_long_attr(list, CM_TRANS_TEST_SIZE, (ssize_t*) &write_size);
+	    get_long_attr(list, CM_TRANS_TEST_SIZE, (ssize_t *)&write_size);
 	    get_int_attr(list, CM_TRANS_TEST_VERBOSE, &verbose);
 	    get_int_attr(list, CM_TRANS_TEST_TAKE_RECEIVE_BUFFER, &take);
 	}
 	return NULL;
     case 1:
 	/* body message */
-	if (verbose) printf("Body message %d received from node %d, length %zd\n", *(int*)buffer, 
-			    ((int*)buffer)[1], length);
+	if (verbose)
+	    printf("Body message %d received from node %d, length %zd\n", *(int *)buffer,
+		   ((int *)buffer)[1], length);
 	if (length != (write_size - 12 /* test protocol swallows a little as header */)) {
 	    printf("Error in body delivery size, expected %zd, got %zd\n", write_size - 12, length);
 	    size_error++;
 	}
 	if (use_mpi) {
-	    received_count = received_counts[((int*)buffer)[1]];
+	    received_count = received_counts[((int *)buffer)[1]];
 	}
-	if (*(int*)buffer != received_count) {
+	if (*(int *)buffer != received_count) {
 	    static int warned = 0;
 	    if (verbose && !warned) {
-		printf("Data missing or out of order, expected msg %d and got %d, from node %d\n", received_count, *(int*)buffer, ((int*)buffer)[1]);
+		printf("Data missing or out of order, expected msg %d and got %d, from node %d\n", received_count, *(int *)buffer, ((int *)buffer)[1]);
 		warned++;
 	    }
 	}
@@ -119,10 +120,10 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 	    if (!buffer_list) {
 		buffer_list = malloc(sizeof(buffer_list[0]));
 	    } else {
-		buffer_list = realloc(buffer_list, (buffer_count+1)*sizeof(buffer_list[0]));
+		buffer_list = realloc(buffer_list, (buffer_count + 1) * sizeof(buffer_list[0]));
 	    }
-	    for(size_t si=0; si < length/sizeof(int); si++) {
-		sum += ((int*)buffer)[si];
+	    for (size_t si = 0; si < length / sizeof(int); si++) {
+		sum += ((int *)buffer)[si];
 	    }
 	    buffer_list[buffer_count].buffer = buffer;
 	    buffer_list[buffer_count].length = length;
@@ -132,7 +133,7 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 	}
 	received_count++;
 	if (use_mpi) {
-	    received_counts[((int*)buffer)[1]]++;
+	    received_counts[((int *)buffer)[1]]++;
 	}
 	return NULL;
     case 2: {
@@ -142,7 +143,7 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 	int buf;
 	if (use_mpi) {
 	    int i;
-	    for (i=1; i < np; i++) {
+	    for (i = 1; i < np; i++) {
 		if (received_counts[i] < expected_count) {
 		    return NULL;
 		}
@@ -151,11 +152,11 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 	chr_timer_stop(&bandwidth_start_time);
 	for (buf = 0; buf < buffer_count; buf++) {
 	    int sum = 0;
-	    for(size_t si=0; si < buffer_list[buf].length/sizeof(int); si++) {
-		sum += ((int*)buffer_list[buf].buffer)[si];
+	    for (size_t si = 0; si < buffer_list[buf].length / sizeof(int); si++) {
+		sum += ((int *)buffer_list[buf].buffer)[si];
 	    }
 	    if (buffer_list[buf].checksum != sum) {
-		printf("taken data corrupted, calc checksum %d, stored %d, first entry %d\n", sum, buffer_list[buf].checksum, ((int*)buffer_list[buf].buffer)[0]);
+		printf("taken data corrupted, calc checksum %d, stored %d, first entry %d\n", sum, buffer_list[buf].checksum, ((int *)buffer_list[buf].buffer)[0]);
 		taken_corrupt++;
 	    }
 	    CMreturn_buffer(cm, buffer_list[buf].buffer);
@@ -169,12 +170,12 @@ trans_test_upcall(CManager cm, void *buffer, size_t length, int type, attr_list 
 	set_double_attr(list, CM_TRANS_TEST_DURATION,
 			chr_time_to_secs(&bandwidth_start_time));
 	if (get_double_attr(list, CM_TRANS_TEST_DURATION, &secs)) {
-	    size_t size = received_count * write_size * (np-1);
-	    double megabits = (double)size*8 / ((double)1000*1000);
+	    size_t size = received_count * write_size * (np - 1);
+	    double megabits = (double)size * 8 / ((double)1000 * 1000);
 	    double megabits_sec = megabits / secs;
 	    set_double_attr(ret, CM_TRANS_MEGABITS_SEC, megabits_sec);
 	    set_double_attr(ret, CM_TRANS_TEST_DURATION, secs);
-//	    printf("Megabits/sec is %g\n", megabits_sec);
+	    //	    printf("Megabits/sec is %g\n", megabits_sec);
 	} else {
 	    printf("No test duration attr\n");
 	}
@@ -212,8 +213,7 @@ fail_and_die(int signal)
     exit(1);
 }
 
-static
-pid_t
+static pid_t
 run_subprocess(char **args)
 {
 #ifdef HAVE_WINDOWS_H
@@ -231,28 +231,27 @@ run_subprocess(char **args)
     strcpy(comm_line, module);
     strcat(comm_line, " ");
     while (args[i] != NULL) {
-        strcat(comm_line, args[i]);
-        strcat(comm_line, " ");
-        i++;
+	strcat(comm_line, args[i]);
+	strcat(comm_line, " ");
+	i++;
     }
     if (!CreateProcess(module,
-                       comm_line,
-                       NULL,           // Process handle not inheritable
-                       NULL,           // Thread handle not inheritable
-                       FALSE,          // Set handle inheritance to FALSE
-                       0,              // No creation flags
-                       NULL,           // Use parent's environment block
-                       NULL,           // Use parent's starting directory
-                       &si,            // Pointer to STARTUPINFO structure
-                       &pi))
-    {
-        printf("CreateProcess failed (%lu).\n", (unsigned long)GetLastError());
-        return 0;
+		       comm_line,
+		       NULL, // Process handle not inheritable
+		       NULL, // Thread handle not inheritable
+		       FALSE, // Set handle inheritance to FALSE
+		       0, // No creation flags
+		       NULL, // Use parent's environment block
+		       NULL, // Use parent's starting directory
+		       &si, // Pointer to STARTUPINFO structure
+		       &pi)) {
+	printf("CreateProcess failed (%lu).\n", (unsigned long)GetLastError());
+	return 0;
     }
-    return (intptr_t) pi.hProcess;
+    return (intptr_t)pi.hProcess;
 #else
     pid_t child = fork();
-/*    int i = 0;
+    /*    int i = 0;
     printf("Running : ");
     while (args[i] != NULL) {
 	printf("%s ", args[i++]);
@@ -309,7 +308,7 @@ main(int argc, char **argv)
 #endif
 
     if (getcwd(&path[0], sizeof(path)) == NULL) {
-        printf("Couldn't get pwd\n");
+	printf("Couldn't get pwd\n");
 	MPI_Finalize();
 	exit(1);
     }
@@ -348,7 +347,8 @@ main(int argc, char **argv)
 		usage();
 	    }
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "size") == 0) {
 	    char *endptr;
 	    if (!argv[2]) {
@@ -372,7 +372,8 @@ main(int argc, char **argv)
 		}
 	    }
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "ssh") == 0) {
 	    char *destination_host;
 	    if (!argv[2]) {
@@ -380,17 +381,18 @@ main(int argc, char **argv)
 		usage();
 	    }
 	    destination_host = strdup(argv[2]);
-	    start_subproc_arg_count-=2;
+	    start_subproc_arg_count -= 2;
 	    if (strlen(SSH_PATH) == 0) {
 		printf("SSH_PATH in config.h is empty!  Can't run ssh\n");
 		exit(1);
 	    }
 	    subproc_args[start_subproc_arg_count] = strdup(SSH_PATH);
-	    subproc_args[start_subproc_arg_count+1] = destination_host;
+	    subproc_args[start_subproc_arg_count + 1] = destination_host;
 	    cur_subproc_arg--;
 	    free(subproc_args[cur_subproc_arg]);
 	    subproc_args[cur_subproc_arg] = NULL;
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "transport") == 0) {
 	    if (!argv[2]) {
 		printf("missing -transport\n");
@@ -398,28 +400,32 @@ main(int argc, char **argv)
 	    }
 	    transport = strdup(argv[2]);
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "msg_count") == 0) {
 	    if (!argv[2] || (sscanf(argv[2], "%d", &msg_count) != 1)) {
 		printf("Bad -msg_count argument \"%s\"\n", argv[2]);
 		usage();
 	    }
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "timeout") == 0) {
 	    if (!argv[2] || (sscanf(argv[2], "%d", &timeout) != 1)) {
 		printf("Bad -timeout argument \"%s\"\n", argv[2]);
 		usage();
 	    }
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "reuse_write_buffers") == 0) {
 	    if (!argv[2] || (sscanf(argv[2], "%d", &reuse_write) != 1)) {
 		printf("Bad -reuse_write argument \"%s\"\n", argv[2]);
 		usage();
 	    }
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "install_schedule") == 0) {
 	    install_schedule++;
 	} else if (strcmp(&argv[1][1], "take_receive_buffer") == 0) {
@@ -428,7 +434,8 @@ main(int argc, char **argv)
 		usage();
 	    }
 	    subproc_args[cur_subproc_arg++] = strdup(argv[2]);
-	    argv++; argc--;
+	    argv++;
+	    argc--;
 	} else if (strcmp(&argv[1][1], "n") == 0) {
 	    start_subprocess = 0;
 	    verbose = 1;
@@ -451,9 +458,9 @@ main(int argc, char **argv)
 
 #ifdef BUILD_WITH_MPI
     if (use_mpi) {
-	MPI_Init(&argc, &argv);                /* Initialize MPI */
-	MPI_Comm_size(MPI_COMM_WORLD, &np);    /* Get nr of processes */
-	MPI_Comm_rank(MPI_COMM_WORLD, &me);    /* Get own identifier */
+	MPI_Init(&argc, &argv); /* Initialize MPI */
+	MPI_Comm_size(MPI_COMM_WORLD, &np); /* Get nr of processes */
+	MPI_Comm_rank(MPI_COMM_WORLD, &me); /* Get own identifier */
     } else {
 	me = 0;
     }
@@ -474,7 +481,7 @@ main(int argc, char **argv)
 
     cm = CManager_create();
     CMinstall_perf_upcall(cm, trans_test_upcall);
-    (void) CMfork_comm_thread(cm);
+    (void)CMfork_comm_thread(cm);
 
     if (atom_init == 0) {
 	CM_TRANS_TEST_SIZE = attr_atom_from_string("CM_TRANS_TEST_SIZE");
@@ -497,7 +504,8 @@ main(int argc, char **argv)
 	attr_list contact_list, listen_list = NULL;
 	if (transport == NULL) {
 	    transport = getenv("CMTransport");
-	    if (transport) transport=strdup(transport);
+	    if (transport)
+		transport = strdup(transport);
 	}
 	if (transport != NULL) {
 	    listen_list = create_attr_list();
@@ -513,7 +521,8 @@ main(int argc, char **argv)
 	if (transport != NULL) {
 	    char *actual_transport = NULL;
 	    get_string_attr(contact_list, CM_TRANSPORT, &actual_transport);
-	    if (!actual_transport) actual_transport = "sockets";
+	    if (!actual_transport)
+		actual_transport = "sockets";
 	    if (strncmp(actual_transport, transport, strlen(actual_transport)) != 0) {
 		printf("Failed to load transport \"%s\"\n", transport);
 		exit(1);
@@ -523,43 +532,50 @@ main(int argc, char **argv)
 	subproc_args[cur_subproc_arg] = NULL;
 	global_exit_condition = CMCondition_get(cm, NULL);
 	if (install_schedule) {
-	    struct timeval now, period = {10,0};
+	    struct timeval now, period = {10, 0};
 	    struct _avail_period openings[3];
 	    printf("Installing schedule\n");
-	    openings[0].offset.tv_sec = 2; openings[0].offset.tv_usec = 0;
-	    openings[0].duration.tv_sec = 2; openings[0].duration.tv_usec = 0;
-	    openings[1].offset.tv_sec = 5; openings[1].offset.tv_usec = 0;
-	    openings[1].duration.tv_sec = 4; openings[1].duration.tv_usec = 0;
-	    openings[2].offset.tv_sec = 0; openings[2].offset.tv_usec = 0;
-	    openings[2].duration.tv_sec = 0; openings[2].duration.tv_usec = 0;
+	    openings[0].offset.tv_sec = 2;
+	    openings[0].offset.tv_usec = 0;
+	    openings[0].duration.tv_sec = 2;
+	    openings[0].duration.tv_usec = 0;
+	    openings[1].offset.tv_sec = 5;
+	    openings[1].offset.tv_usec = 0;
+	    openings[1].duration.tv_sec = 4;
+	    openings[1].duration.tv_usec = 0;
+	    openings[2].offset.tv_sec = 0;
+	    openings[2].offset.tv_usec = 0;
+	    openings[2].duration.tv_sec = 0;
+	    openings[2].duration.tv_usec = 0;
 #ifdef HAVE_GETTIMEOFDAY
-	    gettimeofday((struct timeval*)&now, NULL);
+	    gettimeofday((struct timeval *)&now, NULL);
 #else
 	    /* GSE...  No gettimeofday on windows.
 	     * Must use _ftime, get millisec time, convert to usec.  Bleh.
 	     */
 	    struct _timeb nowb;
 	    _ftime(&nowb);
-	    ((struct timeval*)&now)->tv_sec = (long)nowb.time;
-	    ((struct timeval*)&now)->tv_usec = nowb.millitm * 1000;
+	    ((struct timeval *)&now)->tv_sec = (long)nowb.time;
+	    ((struct timeval *)&now)->tv_usec = nowb.millitm * 1000;
 #endif
 	    now.tv_sec--;
 	    CMinstall_pull_schedule(cm, &now, &period, &openings[0]);
 	}
-	if (use_mpi) start_subprocess = 0;
+	if (use_mpi)
+	    start_subprocess = 0;
 	if (start_subprocess) {
 	    subproc_proc = run_subprocess(&subproc_args[start_subproc_arg_count]);
 #ifdef BUILD_WITH_MPI
 	} else if (use_mpi) {
-	    char master_contact[CONTACTLEN];             /* Local host name string */
+	    char master_contact[CONTACTLEN]; /* Local host name string */
 	    strcpy(master_contact, attr_list_to_string(contact_list));
-	    MPI_Bcast(master_contact,CONTACTLEN,MPI_CHAR,0,MPI_COMM_WORLD);
+	    MPI_Bcast(master_contact, CONTACTLEN, MPI_CHAR, 0, MPI_COMM_WORLD);
 	    MPI_Barrier(MPI_COMM_WORLD);
 #endif
 	} else {
 	    int i;
 	    printf("Would have run: \n");
-	    for (i=start_subproc_arg_count; i<cur_subproc_arg; i++) {
+	    for (i = start_subproc_arg_count; i < cur_subproc_arg; i++) {
 		printf(" %s", subproc_args[i]);
 	    }
 	    printf("\n");
@@ -567,11 +583,11 @@ main(int argc, char **argv)
 	/* print stats */
 	CMCondition_wait(cm, global_exit_condition);
 	if (global_test_result) {
-	  double secs, mbps;
-	  get_double_attr(global_test_result, CM_TRANS_TEST_DURATION, &secs);
-	  get_double_attr(global_test_result, CM_TRANS_MEGABITS_SEC, &mbps);
-	  printf("transport = %s size = %ld, count = %d, secs = %g, Mbps = %g\n",
-		 transport, size, msg_count, secs, mbps);
+	    double secs, mbps;
+	    get_double_attr(global_test_result, CM_TRANS_TEST_DURATION, &secs);
+	    get_double_attr(global_test_result, CM_TRANS_MEGABITS_SEC, &mbps);
+	    printf("transport = %s size = %ld, count = %d, secs = %g, Mbps = %g\n",
+		   transport, size, msg_count, secs, mbps);
 	}
 	free_attr_list(contact_list);
     } else {
@@ -591,8 +607,8 @@ main(int argc, char **argv)
 	    }
 	} else {
 #ifdef BUILD_WITH_MPI
-	    char master_contact[CONTACTLEN];             /* Local host name string */
-	    MPI_Bcast(master_contact,CONTACTLEN,MPI_CHAR,0,MPI_COMM_WORLD);
+	    char master_contact[CONTACTLEN]; /* Local host name string */
+	    MPI_Bcast(master_contact, CONTACTLEN, MPI_CHAR, 0, MPI_COMM_WORLD);
 	    contact_list = attr_list_from_string(master_contact);
 #else
 	    exit(1);
@@ -610,16 +626,16 @@ main(int argc, char **argv)
 	free_attr_list(contact_list);
 
 
-	test_list = create_attr_list();	    
-	    
-	add_int_attr(test_list, CM_TRANS_TEST_SIZE, size); 
-	add_int_attr(test_list, CM_TRANS_TEST_VECS, vec_count); 
-	add_int_attr(test_list, CM_TRANS_TEST_REPEAT, msg_count); 
-	add_int_attr(test_list, CM_TRANS_TEST_REUSE_WRITE_BUFFER, reuse_write); 
-	add_int_attr(test_list, CM_TRANS_TEST_TAKE_RECEIVE_BUFFER, take); 
+	test_list = create_attr_list();
+
+	add_int_attr(test_list, CM_TRANS_TEST_SIZE, size);
+	add_int_attr(test_list, CM_TRANS_TEST_VECS, vec_count);
+	add_int_attr(test_list, CM_TRANS_TEST_REPEAT, msg_count);
+	add_int_attr(test_list, CM_TRANS_TEST_REUSE_WRITE_BUFFER, reuse_write);
+	add_int_attr(test_list, CM_TRANS_TEST_TAKE_RECEIVE_BUFFER, take);
 	add_int_attr(test_list, CM_TRANS_TEST_VERBOSE, verbose);
 	add_int_attr(test_list, CM_TRANS_TEST_NODE, me);
-		
+
 #ifdef BUILD_WITH_MPI
 	if (use_mpi) {
 	    MPI_Barrier(MPI_COMM_WORLD);
@@ -631,10 +647,11 @@ main(int argc, char **argv)
     }
     CMsleep(cm, 2);
     CManager_close(cm);
-    if (transport) free(transport);
+    if (transport)
+	free(transport);
     {
 	int i;
-	for (i=0; i < cur_subproc_arg; i++) {
+	for (i = 0; i < cur_subproc_arg; i++) {
 	    if (subproc_args[i]) {
 		free(subproc_args[i]);
 	    }
@@ -643,14 +660,17 @@ main(int argc, char **argv)
     free(subproc_args);
 
     if (!global_test_result) {
-	if (use_mpi) MPI_Finalize();
+	if (use_mpi)
+	    MPI_Finalize();
 	return 0;
     }
     ret = 0;
-    if (!get_int_attr(global_test_result, CM_TRANS_TEST_RECEIVED_COUNT, &actual_count)) ret = 1;
-    if (actual_count != msg_count) ret = 1;
+    if (!get_int_attr(global_test_result, CM_TRANS_TEST_RECEIVED_COUNT, &actual_count))
+	ret = 1;
+    if (actual_count != msg_count)
+	ret = 1;
     free_attr_list(global_test_result);
-    if (use_mpi) MPI_Finalize();
+    if (use_mpi)
+	MPI_Finalize();
     return ret;
 }
-

@@ -14,15 +14,15 @@
 #include <sys/timeb.h>
 #endif
 #ifndef timersub
-#define timersub(a, b, result) \
-        do { \
-                (result)->tv_sec = (a)->tv_sec - (b)->tv_sec; \
-                (result)->tv_usec = (a)->tv_usec - (b)->tv_usec; \
-                if ((result)->tv_usec < 0) { \
-                        --(result)->tv_sec; \
-                        (result)->tv_usec += 1000000; \
-                } \
-        } while (0)
+#define timersub(a, b, result)                           \
+    do {                                                 \
+	(result)->tv_sec = (a)->tv_sec - (b)->tv_sec;    \
+	(result)->tv_usec = (a)->tv_usec - (b)->tv_usec; \
+	if ((result)->tv_usec < 0) {                     \
+	    --(result)->tv_sec;                          \
+	    (result)->tv_usec += 1000000;                \
+	}                                                \
+    } while (0)
 #endif // timersub
 
 #include "evpath.h"
@@ -34,16 +34,16 @@ typedef struct _outbound {
 } outbound, *outbound_ptr;
 
 static FMField time_list[] =
-{
-    {"submit_sec", "integer", sizeof(((struct timeval*)0)->tv_sec), FMOffset(struct timeval *, tv_sec)}, 
-    {"submit_usec", "integer", sizeof(((struct timeval*)0)->tv_usec), FMOffset(struct timeval *, tv_usec)}, 
-    {NULL, NULL, 0, 0}
+    {
+	{"submit_sec", "integer", sizeof(((struct timeval *)0)->tv_sec), FMOffset(struct timeval *, tv_sec)},
+	{"submit_usec", "integer", sizeof(((struct timeval *)0)->tv_usec), FMOffset(struct timeval *, tv_usec)},
+	{NULL, NULL, 0, 0},
 };
 
 static FMStructDescRec time_format_list[] =
-{
-    {"outbound", time_list, sizeof(struct timeval), NULL},
-    {NULL, NULL, 0, NULL}
+    {
+	{"outbound", time_list, sizeof(struct timeval), NULL},
+	{NULL, NULL, 0, NULL},
 };
 
 static FMStructDescList queue_list[] = {time_format_list, NULL};
@@ -51,8 +51,7 @@ static FMStructDescList queue_list[] = {time_format_list, NULL};
 static int status;
 static EVclient test_client;
 
-static
-int
+static int
 event_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     outbound_ptr event = vevent;
@@ -61,32 +60,33 @@ event_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     struct timeval now, delay;
     (void)cm;
     (void)client_data;
-    if (quiet <= 0) printf("In handler for stone %d\n", EVexecuting_stone(cm));
+    if (quiet <= 0)
+	printf("In handler for stone %d\n", EVexecuting_stone(cm));
 #ifdef HAVE_GETTIMEOFDAY
-    gettimeofday((struct timeval*)&now, NULL);
+    gettimeofday((struct timeval *)&now, NULL);
 #else
     /* GSE...  No gettimeofday on windows.
      * Must use _ftime, get millisec time, convert to usec.  Bleh.
      */
     struct _timeb nowb;
     _ftime(&nowb);
-    ((struct timeval*)&now)->tv_sec = (long)nowb.time;
-    ((struct timeval*)&now)->tv_usec = nowb.millitm * 1000;
+    ((struct timeval *)&now)->tv_sec = (long)nowb.time;
+    ((struct timeval *)&now)->tv_usec = nowb.millitm * 1000;
 #endif
     timersub(&now, &event->submit_time, &delay);
     if (quiet <= 0) {
-        printf("Now is %ld.%06d, sent %ld.%06d\n", (long)now.tv_sec, (int)now.tv_usec, (long)event->submit_time.tv_sec, (int)event->submit_time.tv_usec);
+	printf("Now is %ld.%06d, sent %ld.%06d\n", (long)now.tv_sec, (int)now.tv_usec, (long)event->submit_time.tv_sec, (int)event->submit_time.tv_usec);
 	printf("Delay is %ld.%06d\n", (long)delay.tv_sec, (int)delay.tv_usec);
     }
     if ((message_count % 2) == 0) {
-	if (labs(delay.tv_sec *1000000 + delay.tv_usec - 1000000) > 200000) {
-	    printf("Message delayed too much, %ld\n", labs(delay.tv_sec *1000000 + delay.tv_usec - 1000000));
+	if (labs(delay.tv_sec * 1000000 + delay.tv_usec - 1000000) > 200000) {
+	    printf("Message delayed too much, %ld\n", labs(delay.tv_sec * 1000000 + delay.tv_usec - 1000000));
 	    failure = 1;
 	}
     }
     if ((message_count % 2) == 1) {
-	if (labs(delay.tv_sec *1000000 + delay.tv_usec - 1500000) > 200000) {
-	    printf("Message delayed too much, %ld\n", labs(delay.tv_sec *1000000 + delay.tv_usec - 1500000));
+	if (labs(delay.tv_sec * 1000000 + delay.tv_usec - 1500000) > 200000) {
+	    printf("Message delayed too much, %ld\n", labs(delay.tv_sec * 1000000 + delay.tv_usec - 1500000));
 	    failure = 1;
 	}
     }
@@ -97,15 +97,14 @@ event_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
     return 0;
 }
 
-static
-int
+static int
 result_handler(CManager cm, void *vevent, void *client_data, attr_list attrs)
 {
     outbound *event = vevent;
     (void)cm;
     if (quiet <= 0) {
 	printf("In the handler, event data is :\n");
-	printf("	submit_time = %ld sec, %d usec\n", (long)event->submit_time.tv_sec, 
+	printf("	submit_time = %ld sec, %d usec\n", (long)event->submit_time.tv_sec,
 	       (int)event->submit_time.tv_usec);
     }
     return 0;
@@ -124,22 +123,23 @@ be_test_master(int argc, char **argv)
     EVclient_sinks sink_capabilities;
     EVclient_sources source_capabilities;
     char *M1_action_spec;
-    (void)argc; (void)argv;
+    (void)argc;
+    (void)argv;
     cm = CManager_create();
     CMlisten(cm);
 
-/*
+    /*
 **  LOCAL DFG SUPPORT   Sources and sinks that might or might not be utilized.
 */
 
     source_handle = EVcreate_submit_handle(cm, DFG_SOURCE, time_format_list);
     source_capabilities = EVclient_register_source("master_source", source_handle);
     (void)EVclient_register_sink_handler(cm, "event_handler", time_format_list,
-				(EVSimpleHandlerFunc) event_handler, NULL);
+					 (EVSimpleHandlerFunc)event_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "result_handler", time_format_list,
-				(EVSimpleHandlerFunc) result_handler, NULL);
+						       (EVSimpleHandlerFunc)result_handler, NULL);
 
-/*
+    /*
 **  MASTER and DFG CREATION
 */
     test_master = EVmaster_create(cm);
@@ -157,7 +157,7 @@ be_test_master(int argc, char **argv)
 	 has been performed.
     */
 
-char *COD_multi = "{\n\
+    char *COD_multi = "{\n\
     outbound m2, *m1;\n\
     timeval t;\n\
     timeval delay;\n\
@@ -189,10 +189,10 @@ char *COD_multi = "{\n\
 
     EVdfg_realize(test_dfg);
 
-/* We're node 0 in the process group */
+    /* We're node 0 in the process group */
     test_client = EVclient_assoc_local(cm, nodes[0], test_master, source_capabilities, sink_capabilities);
 
-/* Fork the others */
+    /* Fork the others */
     test_fork_children(&nodes[0], str_contact);
 
     free(str_contact);
@@ -239,9 +239,9 @@ be_test_child(int argc, char **argv)
     src = EVcreate_submit_handle(cm, DFG_SOURCE, time_format_list);
     source_capabilities = EVclient_register_source("master_source", src);
     (void)EVclient_register_sink_handler(cm, "event_handler", time_format_list,
-				(EVSimpleHandlerFunc) event_handler, NULL);
+					 (EVSimpleHandlerFunc)event_handler, NULL);
     sink_capabilities = EVclient_register_sink_handler(cm, "result_handler", time_format_list,
-				(EVSimpleHandlerFunc) result_handler, NULL);
+						       (EVSimpleHandlerFunc)result_handler, NULL);
     test_client = EVclient_assoc(cm, argv[1], argv[2], source_capabilities, sink_capabilities);
     EVclient_ready_wait(test_client);
 

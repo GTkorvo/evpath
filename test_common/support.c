@@ -14,7 +14,7 @@
 #endif
 
 #ifdef HAVE_WINDOWS_H
-#define drand48() (((double)rand())/((double)RAND_MAX))
+#define drand48() (((double)rand()) / ((double)RAND_MAX))
 #define lrand48() rand()
 #define srand48(x)
 #endif
@@ -71,7 +71,8 @@ usage(void)
 }
 
 #ifdef _MSC_VER
-int inet_aton(const char* cp, struct in_addr* addr)
+int
+inet_aton(const char *cp, struct in_addr *addr)
 {
     addr->s_addr = inet_addr(cp);
     return (addr->s_addr == INADDR_NONE) ? 0 : 1;
@@ -86,83 +87,85 @@ run_subprocess(char **args)
     PROCESS_INFORMATION pi;
     char comm_line[8191];
 
-    ZeroMemory( &si, sizeof(si) );
+    ZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
-    ZeroMemory( &pi, sizeof(pi) );
+    ZeroMemory(&pi, sizeof(pi));
     char module[MAX_PATH];
     GetModuleFileName(NULL, &module[0], MAX_PATH);
     int i = 1;
     strcpy(comm_line, module);
     strcat(comm_line, " ");
     while (args[i] != NULL) {
-      strcat(comm_line, args[i]);
-      strcat(comm_line, " ");
-      i++;
-
+	strcat(comm_line, args[i]);
+	strcat(comm_line, " ");
+	i++;
     }
     if (quiet <= 0) {
-        printf("Subproc arguments are: %s\n", comm_line);
+	printf("Subproc arguments are: %s\n", comm_line);
     }
     if (no_fork) {
 	/* caller will start the child by hand, as in the Unix path below */
-	return (pid_t) -1;
+	return (pid_t)-1;
     }
     if (!CreateProcess(module,
 		       comm_line,
-        NULL,           // Process handle not inheritable
-        NULL,           // Thread handle not inheritable
-        FALSE,          // Set handle inheritance to FALSE
-        0,              // No creation flags
-        NULL,           // Use parent's environment block
-        NULL,           // Use parent's starting directory
-        &si,            // Pointer to STARTUPINFO structure
-		       &pi )
-    )
-    {
-        printf( "CreateProcess failed (%lu).\n", GetLastError() );
+		       NULL, // Process handle not inheritable
+		       NULL, // Thread handle not inheritable
+		       FALSE, // Set handle inheritance to FALSE
+		       0, // No creation flags
+		       NULL, // Use parent's environment block
+		       NULL, // Use parent's starting directory
+		       &si, // Pointer to STARTUPINFO structure
+		       &pi)) {
+	printf("CreateProcess failed (%lu).\n", GetLastError());
 	printf("Args were argv[0] = %s\n", args[0]);
 	printf("Args were argv[1] = %s, argv[2] = %s\n", args[1], args[2]);
-        return 0;
+	return 0;
     }
-    return (intptr_t) pi.hProcess;
+    return (intptr_t)pi.hProcess;
 #else
     pid_t child;
     char **run_args = args;
-    if (quiet <=0) {printf("Forking subprocess\n");}
+    if (quiet <= 0) {
+	printf("Forking subprocess\n");
+    }
     if (ssh_args[0] != NULL) {
-        int i=0, j=0;
-        int count = 0;
-	while(args[count] != NULL) count++;
-	count+= 6; /* enough */
+	int i = 0, j = 0;
+	int count = 0;
+	while (args[count] != NULL)
+	    count++;
+	count += 6; /* enough */
 	run_args = malloc(count * sizeof(run_args[0]));
-	while(ssh_args[i]) {
+	while (ssh_args[i]) {
 	    run_args[i] = ssh_args[i];
 	    i++;
 	}
 	if (remote_directory[0] != 0) {
-	  if (strrchr(argv0, '/')) argv0 = strrchr(argv0, '/') + 1;
-	  run_args[i] = malloc(strlen(remote_directory) +
-			       strlen(argv0) + 4);
-	  strcpy(run_args[i], remote_directory);
-	  if (remote_directory[strlen(remote_directory)-1] != '/')
-	    strcat(run_args[i], "/");
-	  strcat(run_args[i], argv0);
+	    if (strrchr(argv0, '/'))
+		argv0 = strrchr(argv0, '/') + 1;
+	    run_args[i] = malloc(strlen(remote_directory) +
+				 strlen(argv0) + 4);
+	    strcpy(run_args[i], remote_directory);
+	    if (remote_directory[strlen(remote_directory) - 1] != '/')
+		strcat(run_args[i], "/");
+	    strcat(run_args[i], argv0);
 	} else {
-	  run_args[i] = argv0;
+	    run_args[i] = argv0;
 	}
 	i++;
-	while(args[j+1]) {
-	    run_args[i] = args[j+1];
-	    i++; j++;
+	while (args[j + 1]) {
+	    run_args[i] = args[j + 1];
+	    i++;
+	    j++;
 	}
 	run_args[i] = NULL;
     } else {
-        run_args[0] = argv0;
+	run_args[0] = argv0;
     }
     if (quiet <= 0) {
-        int i=0;
+	int i = 0;
 	printf("Subproc arguments are: ");
-	while(run_args[i]) {
+	while (run_args[i]) {
 	    printf("%s ", run_args[i++]);
 	}
 	printf("\n");
@@ -170,7 +173,7 @@ run_subprocess(char **args)
     if (no_fork) {
 	child = -1;
     } else {
-        child = fork();
+	child = fork();
 	if (child == 0) {
 	    /* I'm the child */
 	    execv(run_args[0], run_args);
@@ -218,9 +221,9 @@ verify_simple_record(simple_rec_ptr event)
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     return (sum == event->scan_sum);
@@ -233,67 +236,68 @@ checksum_simple_record(simple_rec_ptr event, attr_list attrs, int quiet_level)
     sum += event->integer_field % 100;
     sum += event->short_field % 100;
     sum += event->long_field % 100;
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     sum += event->char_field;
     sum = sum % 100;
     scan_sum = event->scan_sum;
     if (sum != scan_sum) {
-        printf("Received record checksum does not match. expected %d, got %d\n",
-               (int) sum, (int) scan_sum);
+	printf("Received record checksum does not match. expected %d, got %d\n",
+	       (int)sum, (int)scan_sum);
     }
     if ((quiet_level <= 0) || (sum != scan_sum)) {
-        printf("In the handler, event data is :\n");
-        printf("	integer_field = %d\n", event->integer_field);
-        printf("	short_field = %d\n", event->short_field);
-        printf("	long_field = %ld\n", event->long_field);
-        printf("	double_field = %g\n", event->double_field);
-        printf("	char_field = %c\n", event->char_field);
-        printf("Data was received with attributes : \n");
-        if (attrs) dump_attr_list(attrs);
+	printf("In the handler, event data is :\n");
+	printf("	integer_field = %d\n", event->integer_field);
+	printf("	short_field = %d\n", event->short_field);
+	printf("	long_field = %ld\n", event->long_field);
+	printf("	double_field = %g\n", event->double_field);
+	printf("	char_field = %c\n", event->char_field);
+	printf("Data was received with attributes : \n");
+	if (attrs)
+	    dump_attr_list(attrs);
     }
     return (sum == scan_sum);
 }
 
 FMField nested_field_list[] =
-{
-    {"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
-    {NULL, NULL, 0, 0}
+    {
+	{"item", "complex", sizeof(complex), FMOffset(nested_ptr, item)},
+	{NULL, NULL, 0, 0},
 };
 
 FMField complex_field_list[] =
-{
-    {"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
-    {"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
-    {NULL, NULL, 0, 0}
+    {
+	{"r", "double", sizeof(double), FMOffset(complex_ptr, r)},
+	{"i", "double", sizeof(double), FMOffset(complex_ptr, i)},
+	{NULL, NULL, 0, 0},
 };
 
 FMField simple_field_list[] =
-{
-    {"integer_field", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
-    {"short_field", "integer",
-     sizeof(short), FMOffset(simple_rec_ptr, short_field)},
-    {"long_field", "integer",
-     sizeof(long), FMOffset(simple_rec_ptr, long_field)},
-    {"nested_field", "nested",
-     sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
-    {"double_field", "float",
-     sizeof(double), FMOffset(simple_rec_ptr, double_field)},
-    {"char_field", "char",
-     sizeof(char), FMOffset(simple_rec_ptr, char_field)},
-    {"scan_sum", "integer",
-     sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
-    {NULL, NULL, 0, 0}
+    {
+	{"integer_field", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, integer_field)},
+	{"short_field", "integer",
+	 sizeof(short), FMOffset(simple_rec_ptr, short_field)},
+	{"long_field", "integer",
+	 sizeof(long), FMOffset(simple_rec_ptr, long_field)},
+	{"nested_field", "nested",
+	 sizeof(nested), FMOffset(simple_rec_ptr, nested_field)},
+	{"double_field", "float",
+	 sizeof(double), FMOffset(simple_rec_ptr, double_field)},
+	{"char_field", "char",
+	 sizeof(char), FMOffset(simple_rec_ptr, char_field)},
+	{"scan_sum", "integer",
+	 sizeof(int), FMOffset(simple_rec_ptr, scan_sum)},
+	{NULL, NULL, 0, 0},
 };
 
 FMStructDescRec simple_format_list[] =
-{
-    {"simple", simple_field_list, sizeof(simple_rec), NULL},
-    {"complex", complex_field_list, sizeof(complex), NULL},
-    {"nested", nested_field_list, sizeof(nested), NULL},
-    {NULL, NULL}
+    {
+	{"simple", simple_field_list, sizeof(simple_rec), NULL},
+	{"complex", complex_field_list, sizeof(complex), NULL},
+	{"nested", nested_field_list, sizeof(nested), NULL},
+	{NULL, NULL},
 };
 
 void
@@ -301,24 +305,24 @@ generate_simple_record(simple_rec_ptr event)
 {
     long sum = 0;
     memset(event, 0, sizeof(*event));
-    event->integer_field = (int) lrand48() % 100;
+    event->integer_field = (int)lrand48() % 100;
     sum += event->integer_field % 100;
-    event->short_field = ((short) lrand48());
+    event->short_field = ((short)lrand48());
     sum += event->short_field % 100;
-    event->long_field = ((long) lrand48());
+    event->long_field = ((long)lrand48());
     sum += event->long_field % 100;
 
     event->nested_field.item.r = drand48();
-    sum += ((int) (event->nested_field.item.r * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.r * 100.0)) % 100;
     event->nested_field.item.i = drand48();
-    sum += ((int) (event->nested_field.item.i * 100.0)) % 100;
+    sum += ((int)(event->nested_field.item.i * 100.0)) % 100;
 
     event->double_field = drand48();
-    sum += ((int) (event->double_field * 100.0)) % 100;
+    sum += ((int)(event->double_field * 100.0)) % 100;
     event->char_field = lrand48() % 128;
     sum += event->char_field;
     sum = sum % 100;
-    event->scan_sum = (int) sum;
+    event->scan_sum = (int)sum;
 }
 
 /*
@@ -334,19 +338,21 @@ set_subproc_args(int argc, char **argv)
 
     /* Set up the initial subprocess command (argv0) */
     if (remote_directory[0] != 0) {
-        char *base = argv0;
-        if (strrchr(base, '/')) base = strrchr(base, '/') + 1;
-        if (strrchr(base, '\\')) base = strrchr(base, '\\') + 1;
-        subproc_args[cur_subproc_arg] = malloc(strlen(remote_directory) + strlen(base) + 4);
-        strcpy(subproc_args[cur_subproc_arg], remote_directory);
-        if (remote_directory[strlen(remote_directory)-1] != '/' &&
-            remote_directory[strlen(remote_directory)-1] != '\\')
-            strcat(subproc_args[cur_subproc_arg], "/");
-        strcat(subproc_args[cur_subproc_arg], base);
+	char *base = argv0;
+	if (strrchr(base, '/'))
+	    base = strrchr(base, '/') + 1;
+	if (strrchr(base, '\\'))
+	    base = strrchr(base, '\\') + 1;
+	subproc_args[cur_subproc_arg] = malloc(strlen(remote_directory) + strlen(base) + 4);
+	strcpy(subproc_args[cur_subproc_arg], remote_directory);
+	if (remote_directory[strlen(remote_directory) - 1] != '/' &&
+	    remote_directory[strlen(remote_directory) - 1] != '\\')
+	    strcat(subproc_args[cur_subproc_arg], "/");
+	strcat(subproc_args[cur_subproc_arg], base);
     } else {
-        subproc_args[cur_subproc_arg] = argv0;
+	subproc_args[cur_subproc_arg] = argv0;
     }
-    subproc_args[cur_subproc_arg+1] = NULL;
+    subproc_args[cur_subproc_arg + 1] = NULL;
     cur_subproc_arg++;
 }
 
@@ -358,26 +364,28 @@ test_fork_children(char **list, char *master_contact)
     int list_index = 1;
     static int pid_index = 1;
 
-    if (!subproc_args) return;
+    if (!subproc_args)
+	return;
 
     /* assume that we are list[0] */
-    while(subproc_args[start_subproc_arg_count + i] != NULL) {
-        args[i] = subproc_args[start_subproc_arg_count+i];
-        i++;
+    while (subproc_args[start_subproc_arg_count + i] != NULL) {
+	args[i] = subproc_args[start_subproc_arg_count + i];
+	i++;
     }
     if (quiet < 1) {
-        args[i++] = "-v";
+	args[i++] = "-v";
     }
     args[i++] = "-c";
-    args[i+1] = master_contact;
-    args[i+2] = NULL;
-    if (!pid_list) pid_list = malloc(sizeof(pid_list[0]));
-    while(list[list_index] != NULL) {
-        args[i] = list[list_index];
-        pid_list[pid_index - 1] = run_subprocess(args);
-        list_index++;
-        pid_index++;
-        pid_list = realloc(pid_list, sizeof(pid_list[0]) * pid_index);
+    args[i + 1] = master_contact;
+    args[i + 2] = NULL;
+    if (!pid_list)
+	pid_list = malloc(sizeof(pid_list[0]));
+    while (list[list_index] != NULL) {
+	args[i] = list[list_index];
+	pid_list[pid_index - 1] = run_subprocess(args);
+	list_index++;
+	pid_index++;
+	pid_list = realloc(pid_list, sizeof(pid_list[0]) * pid_index);
     }
     pid_list[pid_index - 1] = 0;
 }
@@ -389,8 +397,8 @@ extern CMTaskHandle CMadd_delayed_task(void *cm, int secs, int usecs, CMPollFunc
 static void
 delay_fork_wrapper(void *cm, void *client_data)
 {
-    delay_struct *str = (delay_struct*)client_data;
-    (void) cm;
+    delay_struct *str = (delay_struct *)client_data;
+    (void)cm;
     test_fork_children(str->list, str->master_contact);
     free(str);
 }
@@ -401,8 +409,8 @@ delayed_fork_children(struct _CManager *cm, char **list, char *master_contact, i
     delay_struct *str = malloc(sizeof(delay_struct));
     str->list = list;
     str->master_contact = master_contact;
-    CMTaskHandle handle = CMadd_delayed_task((void*)cm, delay_seconds, 0, delay_fork_wrapper, (void*) str);
-    (void) handle;
+    CMTaskHandle handle = CMadd_delayed_task((void *)cm, delay_seconds, 0, delay_fork_wrapper, (void *)str);
+    (void)handle;
 }
 
 int
@@ -410,9 +418,9 @@ wait_for_children(char **list)
 {
     int i = 0, stat;
     (void)list;
-    while(pid_list && pid_list[i] != 0) {
-        wait_for_subprocess(pid_list[i], &stat, 1);
-        i++;
+    while (pid_list && pid_list[i] != 0) {
+	wait_for_subprocess(pid_list[i], &stat, 1);
+	i++;
     }
     free(pid_list);
     pid_list = NULL;

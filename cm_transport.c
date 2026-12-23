@@ -75,7 +75,7 @@ add_transport_to_cm(CManager cm, transport_entry transport)
 	    num_trans++;
 	cm->transports = INT_CMrealloc(cm->transports,
 				       sizeof(transport_entry) *
-				       (num_trans + 2));
+					   (num_trans + 2));
     }
     cm->transports[num_trans] =
 	INT_CMmalloc(sizeof(struct _transport_item));
@@ -142,8 +142,7 @@ load_transport(CManager cm, const char *trans_name, int quiet)
     libname =
 	INT_CMmalloc(strlen(trans_name) +
 		     strlen("lib" CM_LIBRARY_PREFIX "cm") +
-		     strlen(MODULE_EXT)
-		     + 1);
+		     strlen(MODULE_EXT) + 1);
 
 #ifndef HAVE_WINDOWS_H
     strcpy(libname, "lib" CM_LIBRARY_PREFIX "cm");
@@ -174,9 +173,9 @@ load_transport(CManager cm, const char *trans_name, int quiet)
     transport->trans_name = strdup(trans_name);
     transport->cm = cm;
     transport->dlhandle = handle;
-    transport->data_available = CMDataAvailable;	/* callback
+    transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-    transport->write_possible = CMWriteQueuedData;	/* callback
+    transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
     transport->transport_init = (CMTransport_func)
 	lt_dlsym(handle, "initialize");
@@ -188,9 +187,9 @@ load_transport(CManager cm, const char *trans_name, int quiet)
 	lt_dlsym(handle, "initiate_conn_nonblocking");
     transport->finalize_conn_nonblocking = (CMTransport_NBconn_final_func)
 	lt_dlsym(handle, "finalize_conn_nonblocking");
-    transport->self_check = (CMTransport_self_check_func) lt_dlsym(handle, "self_check");
+    transport->self_check = (CMTransport_self_check_func)lt_dlsym(handle, "self_check");
     transport->connection_eq =
-	(CMTransport_connection_eq_func) lt_dlsym(handle, "connection_eq");
+	(CMTransport_connection_eq_func)lt_dlsym(handle, "connection_eq");
     transport->shutdown_conn = (CMTransport_shutdown_conn_func)
 	lt_dlsym(handle, "shutdown_conn");
     transport->read_to_buffer_func = (CMTransport_read_to_buffer_func)
@@ -201,100 +200,100 @@ load_transport(CManager cm, const char *trans_name, int quiet)
 	lt_dlsym(handle, "writev_func");
     transport->writev_complete_notify_func =
 	(CMTransport_writev_complete_notify_func)
-	lt_dlsym(handle, "writev_complete_notify_func");
+	    lt_dlsym(handle, "writev_complete_notify_func");
     transport->install_pull_schedule_func =
 	(CMTransport_install_pull_schedule)
-	lt_dlsym(handle, "install_pull_schedule");
+	    lt_dlsym(handle, "install_pull_schedule");
     transport->NBwritev_func = (CMTransport_writev_func)
 	lt_dlsym(handle, "NBwritev_func");
     transport->set_write_notify = (CMTransport_set_write_notify_func)
 	lt_dlsym(handle, "set_write_notify");
     transport->get_transport_characteristics =
 	(CMTransport_get_transport_characteristics)
-	lt_dlsym(handle, "get_transport_characteristics");
+	    lt_dlsym(handle, "get_transport_characteristics");
     if (transport->transport_init) {
 	transport->trans_data =
 	    transport->transport_init(cm, &CMstatic_trans_svcs, transport);
     }
     transport = add_transport_to_cm(cm, transport);
-    free(transport_to_free);	/* returned transport is a copy */
+    free(transport_to_free); /* returned transport is a copy */
 #else
     if (strcmp(trans_name, "sockets") == 0) {
 	transport =
 	    cmsockets_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
     if (strcmp(trans_name, "udp") == 0) {
 	transport = cmudp_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #ifdef EVPATH_HAS_NNTI
     if (strcmp(trans_name, "nnti") == 0) {
 	transport = cmnnti_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #endif
 #ifdef EVPATH_HAS_LIBFABRIC
     if (strcmp(trans_name, "fabric") == 0) {
 	transport =
 	    cmfabric_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #endif
 #ifdef EVPATH_HAS_IB
     if (strcmp(trans_name, "ib") == 0) {
 	transport = cmib_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #endif
 #ifdef EVPATH_HAS_ENET
     if (strcmp(trans_name, "enet") == 0) {
 	transport = cmenet_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #endif
 #ifdef EVPATH_HAS_ZPL_ENET
     if (strcmp(trans_name, "zplenet") == 0) {
 	transport = cmzplenet_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #endif
 #ifdef EVPATH_HAS_UDT4
     if (strcmp(trans_name, "udt4") == 0) {
 	transport = cmudt4_add_static_transport(cm, &CMstatic_trans_svcs);
-	transport->data_available = CMDataAvailable;	/* callback
+	transport->data_available = CMDataAvailable; /* callback
 							 * pointer */
-	transport->write_possible = CMWriteQueuedData;	/* callback
+	transport->write_possible = CMWriteQueuedData; /* callback
 							 * pointer */
-	(void) add_transport_to_cm(cm, transport);
+	(void)add_transport_to_cm(cm, transport);
     }
 #endif
     if (!transport)
@@ -309,7 +308,7 @@ load_transport(CManager cm, const char *trans_name, int quiet)
     } else {
 	global_transports =
 	    INT_CMmalloc(sizeof(global_transports) * (i + 2));
-/*	atexit(free_global_transports);*/
+	/*	atexit(free_global_transports);*/
     }
     global_transports[i] = transport;
     global_transports[i + 1] = NULL;

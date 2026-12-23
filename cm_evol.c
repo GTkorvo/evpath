@@ -44,13 +44,12 @@ CMidentify_rollbackCMformat(CManager cm, char *data_buffer)
     for (i = 0; i < cm->reg_format_count; i++) {
 	if (cm->reg_formats[i]->registration_pending)
 	    CMcomplete_format_registration(cm->reg_formats[i], 0);
-
     }
     format = FFS_target_from_encode(cm->FFScontext, data_buffer);
 
     cm->in_formats = INT_CMrealloc(cm->in_formats,
-			       sizeof(struct _CMincoming_format) *
-			       (cm->in_format_count + 1));
+				   sizeof(struct _CMincoming_format) *
+				       (cm->in_format_count + 1));
     cm->in_formats[cm->in_format_count].format = format;
     cm->in_formats[cm->in_format_count].handler =
 	cm->reg_formats[nearest_format]->handler;
@@ -94,10 +93,8 @@ CMcreate_conversion(CManager cm, CMincoming_format_list cm_format)
 						older_format->prior_format,
 						native_field_list,
 						native_subformat_list,
-						&cm_format->
-						local_prior_format,
-						&cm_format->
-						f1_struct_size);
+						&cm_format->local_prior_format,
+						&cm_format->f1_struct_size);
     cm_format->code =
 	gen_rollback_code(local_f0_formats, local_f1_formats,
 			  older_format->xform_code);
@@ -124,7 +121,7 @@ CMcreate_conversion(CManager cm, CMincoming_format_list cm_format)
 #ifdef EVOL
 extern int
 process_old_format_data(CManager cm, CMincoming_format_list cm_format,
-			char **decode_buff, CMbuffer * cm_decode_buffer)
+			char **decode_buff, CMbuffer *cm_decode_buffer)
 {
     int encoded_buf_size;
     char *encoded_buf, *f1_buffer, *decode_buffer = *decode_buff;
@@ -138,7 +135,7 @@ process_old_format_data(CManager cm, CMincoming_format_list cm_format,
     f1_buffer = cm_f1_buf->buffer;
 
     memset(f1_buffer, 0, cm_format->f1_struct_size);
-    func = (int(*)())cm_format->code->func;
+    func = (int (*)())cm_format->code->func;
     func(decode_buffer, f1_buffer);
 
     assert(has_conversion_IOformat(f1_format));
@@ -159,14 +156,14 @@ process_old_format_data(CManager cm, CMincoming_format_list cm_format,
     }
     if (decode_in_place_possible(f1_format)) {
 	if (!decode_in_place_IOcontext(local_iocontext, encoded_buf,
-				       (void **) (long) &decode_buffer)) {
+				       (void **)(long)&decode_buffer)) {
 	    printf("Decode failed at line:%d\n", __LINE__);
 	    {
 		CManager cm = NULL;
 		printf("Stopped at line:%d\n", __LINE__);
 		printf("%p\n", cm->IOcontext);
 	    }
-	    return 0;		/* FAILED */
+	    return 0; /* FAILED */
 	}
     } else {
 	int decoded_length =
@@ -179,6 +176,6 @@ process_old_format_data(CManager cm, CMincoming_format_list cm_format,
     }
     *cm_decode_buffer = cm_decode_buf;
     *decode_buff = decode_buffer;
-    return 1;			/* SUCCESS */
+    return 1; /* SUCCESS */
 }
 #endif
